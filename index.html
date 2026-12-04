@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Bootcamp">
+<meta name="theme-color" content="#0c0e0d">
+<title>Žiga's Bootcamp</title>
+<meta name="apple-mobile-web-app-title" content="Žiga's Bootcamp">
+<meta name="application-name" content="Žiga's Bootcamp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly, focused gym coach; short words, big numbers.
+   IDEA: a coach's whiteboard card: pick, see the plan, press start.
+   PICTURE: stick-figure schematics of each move; in session the move fills the screen.
+   COLOUR and TYPE: cast-iron ink, vermilion for work, blue for rest; Archivo heavy numerals.
+   LAYOUT: one phone column; setup, plan list, full-screen session. */
+.ask{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9}.ask .card{max-width:360px;width:100%}.ask h2{margin:0 0 6px}.src.two{grid-template-columns:1fr 1fr}.ask .src button{min-height:56px;font-size:18px}
+body.man{--bg:#0b0d10;--ink:#eef2f7;--mut:#9ba5b1;--card:#15191e;--line:#2a313a;--acc:#4da3ff;--on:#04101f;--rest:#172231}
+body.man #ses{--kbs:#4da3ff}body.man #ses.work{background:#1f6fd1;--kbs:#04101f}body.man #ses.champ.work{background:linear-gradient(160deg,#e0a800,#1f6fd1)}body.man #ses.champ.rest{background:linear-gradient(160deg,#a87a00,#172231)}
+.dif{display:inline-block;font-size:12px;font-weight:800;padding:1px 8px;border-radius:999px;margin-right:4px;border:1.5px solid}.dif.de{color:var(--mut);border-color:var(--line)}.dif.dm{color:var(--acc);border-color:var(--acc)}.dif.dh{color:var(--on);background:var(--acc);border-color:var(--acc)}
+.mywk{display:block;margin:10px auto 0;color:var(--acc);font:inherit;font-weight:800;background:none;border:0;min-height:44px;cursor:pointer}.svrow{display:flex;gap:8px;align-items:stretch;margin-bottom:8px}.svrow .row{flex:1;margin:0}.svdel{width:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--mut);font-size:18px;cursor:pointer}
+:root{color-scheme:dark;--bg:#0c0e0d;--ink:#eef3ef;--mut:#9aa69d;--card:#161a17;--line:#2a312c;--acc:#35d96b;--on:#06140b;--rest:#1b2a20;--kb:#eef3ef}
+/* black and green theme, always dark */
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.view{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}[hidden]{display:none!important}
+#vHome{min-height:100svh;display:flex;flex-direction:column;gap:6px}
+.hhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.hhead h1{font-size:30px;margin:0}.hhead svg{width:76px;height:76px;color:var(--ink)}
+.wkline{background:none;border:0;padding:4px 0;font:inherit;font-size:14px;color:var(--mut);cursor:pointer;text-align:left;min-height:32px}
+.lab{font-weight:800;margin:10px 0 2px}
+.sumcard{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font:inherit;color:var(--ink);text-align:left;cursor:pointer;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px}
+.sumcard b{font-size:20px;font-weight:800}.sumcard small{color:var(--mut);font-size:14px}.sumcard i{font-style:normal;color:var(--acc);font-weight:800;font-size:14px}
+.btn.big{width:100%;min-height:64px;font-size:21px;margin-top:12px}
+.nav{margin-top:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding-top:14px}.nav button{min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.myway{display:flex;justify-content:space-between;align-items:center;gap:8px;background:color-mix(in srgb,var(--acc) 10%,var(--card));border:2px solid var(--acc);border-radius:14px;padding:6px 12px;margin-top:8px;font-size:15px}
+.vtop{display:flex;align-items:center;gap:10px;margin-bottom:10px}.vtop h2{margin:0;flex:1}.back{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:26px;line-height:1;cursor:pointer}
+.btn.sm{min-height:44px;padding:8px 16px;font-size:15px}
+.tweak{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:10px}.tweak .qchips{margin-top:0}
+.stick{position:sticky;bottom:0;padding:8px 0 calc(8px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.fav{display:block;margin:0 0 10px auto;min-height:40px;border-radius:999px;border:2px solid #f2b705;background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:14px;padding:4px 14px;cursor:pointer}.fav[aria-pressed=true]{background:#ffd54a;color:#2a1c00}
+.src{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}.src button{min-height:42px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}.src button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+.lf{display:flex;gap:6px;margin-bottom:6px}.lf button{min-height:40px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;padding:4px 14px;cursor:pointer}.lf button[aria-pressed=true]{border-color:#f2b705;background:#ffd54a;color:#2a1c00}
+.swap2{margin-top:10px;min-height:44px;border-radius:999px;border:2px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;padding:6px 16px;cursor:pointer}
+.search{width:100%;font:inherit;font-size:16px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px;margin-bottom:10px}
+.lgrp{font-weight:800;color:var(--mut);font-size:14px;margin:16px 0 6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}.card h3{margin:0 0 6px;font-size:18px}.card p{margin:0 0 6px}
+h1{font-size:34px;line-height:1.05;margin:4px 0 6px;font-weight:800;text-wrap:balance}
+h2{font-size:20px;margin:26px 0 10px;font-weight:800}
+p{margin:0 0 10px}.mut{color:var(--mut)}.small{font-size:14px}
+.hero{display:grid;grid-template-columns:1fr 120px;gap:8px;align-items:center}
+.hero svg{width:120px;height:120px;color:var(--ink)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opt{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px 8px;font:inherit;text-align:center;cursor:pointer;min-height:64px}
+.opt b{display:block;font-size:20px;font-weight:800}.opt span{font-size:13px;color:var(--mut)}
+.opt[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card))}
+.opt:focus-visible,.btn:focus-visible,.row:focus-visible{outline:3px solid #8ff0ad;outline-offset:2px}
+.btn{font:inherit;font-weight:800;border:0;border-radius:999px;padding:14px 22px;min-height:52px;cursor:pointer;background:var(--acc);color:var(--on);font-size:18px}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;gap:10px;justify-content:center}
+.bar .btn{flex:1;max-width:330px}.bar .ghost{flex:0 0 auto}
+.sum{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0 4px}.sum div b{display:block;font-size:28px;font-weight:800;line-height:1.1}.sum div{font-size:13px;color:var(--mut)}
+.sec{font-size:14px;font-weight:800;color:var(--mut);margin:20px 0 6px;display:flex;justify-content:space-between}
+.row{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 12px 6px 6px;margin-bottom:6px;cursor:pointer;width:100%;font:inherit;color:inherit;text-align:left}
+.row svg{width:64px;height:64px}.newt{color:#7fe3ff;font-weight:800}.crown{color:#f2b705;font-weight:800}.row .nm{font-weight:600;line-height:1.25}.row .tg{font-size:13px;color:var(--mut)}.row .du{font-weight:800;white-space:nowrap}
+.det{background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;margin:-12px 0 8px;padding:16px 14px 12px}
+.poses{display:flex;gap:6px;justify-content:center}.poses figure{margin:0;flex:1;max-width:210px;text-align:center}.poses svg{width:100%;height:auto;aspect-ratio:100/116;background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:12px}.poses figcaption{font-size:13px;color:var(--mut);margin-top:2px}.n1 figure{max-width:240px}
+.det h4,.how h4{font-size:15px;margin:14px 0 4px}.det p,.how p{margin:0 0 6px}.meta{font-size:13px;color:var(--mut);margin-top:10px!important}.det ul,.how ul{margin:4px 0;padding-left:20px}
+#how{position:fixed;inset:0;z-index:7;background:var(--bg);color:var(--ink);overflow-y:auto;padding:calc(10px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}#how[hidden]{display:none}.howtop{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;background:var(--bg);padding:6px 0 8px}.howtop h3{margin:0;font-size:22px;line-height:1.15}.howtop .x{background:var(--ink);color:var(--bg);flex:none}.how{max-width:560px;margin:0 auto}.hc{font-size:14px;color:var(--mut)}
+.hbtn{margin-top:6px;border:2px solid rgba(255,255,255,.7);background:transparent;color:#fff;border-radius:999px;min-height:44px;padding:6px 18px;font:inherit;font-weight:800;cursor:pointer}
+ol{margin:8px 0 8px;padding-left:22px}li{margin-bottom:4px}.tip{font-size:14px;background:color-mix(in srgb,var(--acc) 9%,transparent);border-radius:10px;padding:8px 10px}
+.toggles{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px}.toggles label{display:flex;gap:8px;align-items:center;min-height:44px}.toggles input{width:22px;height:22px;accent-color:var(--acc)}
+.seg.four{grid-template-columns:repeat(4,minmax(0,1fr))}.seg.four .opt{padding:12px 4px}.seg.four b{font-size:18px}
+#cust{margin-top:12px}#cIn,#tIn{font:inherit;font-size:16px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px}
+.qchips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.qchips button{min-height:40px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;padding:4px 12px;cursor:pointer}.qchips button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.vrow.three{grid-template-columns:auto 1fr auto}.mic{width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:var(--card);font-size:20px;cursor:pointer}.mic.on{background:var(--acc);color:var(--on);border-color:var(--acc);animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.6}}
+.vrow{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:6px}.vrow label{grid-column:1/-1}.vrow select{font:inherit;font-size:16px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}.tv{min-height:48px;padding:8px 18px;font-size:16px}
+.note{font-size:14px;color:var(--mut);border-top:1px solid var(--line);margin-top:28px;padding-top:14px}
+/* session */
+#ses{position:fixed;inset:0;display:none;flex-direction:column;color:#fff;background:#0c0e0d;--kbs:#35d96b;transition:background .4s;padding:calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));z-index:5}
+#ses.on{display:flex}#ses.work{background:#1d9e4b;--kbs:#06140b}#ses.rest{background:var(--rest)}#ses.done{background:#0c0e0d}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;opacity:.9}
+.x{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:999px;width:44px;height:44px;font-size:22px;cursor:pointer}
+.prog{height:4px;background:rgba(255,255,255,.25);border-radius:4px;margin:10px 0 6px;overflow:hidden}.prog i{display:block;height:100%;background:#fff;width:0}
+.mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:4px;min-height:0}
+.phase{font-size:15px;font-weight:800;letter-spacing:.02em;background:rgba(0,0,0,.18);border-radius:999px;padding:4px 14px}
+.clock{font-size:clamp(84px,26vw,140px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.exn{font-size:clamp(24px,7vw,34px);font-weight:800;line-height:1.1;text-wrap:balance}
+.cue{font-size:16px;opacity:.92;max-width:30em;min-height:1.5em}
+.stage{position:relative;width:min(62vw,240px,32vh);aspect-ratio:100/116}.stage svg{position:absolute;inset:0;width:100%;height:100%;color:#fff;transition:opacity .35s}
+.stage svg.hid{opacity:0}
+.nxt{font-size:15px;opacity:.9;margin-top:4px}
+.ctl{display:flex;gap:14px;justify-content:center;align-items:center;margin-top:10px}
+.ctl button{border:0;cursor:pointer;font:inherit;font-weight:800;color:#fff;background:rgba(255,255,255,.2);border-radius:999px;min-width:56px;height:56px;font-size:20px}
+.ctl .pp{background:#fff;color:#17181a;min-width:150px;height:64px;font-size:20px}
+.swap{font-size:14px;font-weight:600;background:rgba(0,0,0,.22);border-radius:10px;padding:6px 10px;margin-top:4px}
+#ses.done{overflow-y:auto}#ses.done .stage,#ses.done .ctl button:not(.pp){display:none}#ses.done .mid{justify-content:flex-start;padding-top:8px;flex:none}.dark .btn.ghost{color:#fff;border-color:rgba(255,255,255,.45)}#ses.done .clock{font-size:64px}
+#rate{width:100%;max-width:420px;text-align:center}.rq{font-weight:800;margin:16px 0 8px}.rq span{font-weight:400;opacity:.8}
+.stars{display:flex;gap:8px;justify-content:center}.stars button{width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;font:inherit;font-size:22px;font-weight:800;cursor:pointer}
+.stars button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.chips button{min-height:44px;border-radius:999px;border:2px solid rgba(255,255,255,.45);background:transparent;color:#fff;font:inherit;font-size:15px;padding:6px 14px;cursor:pointer}
+.chips button[aria-pressed=true]{background:#fff;color:#17181a;border-color:#fff}
+.lnk{background:none;border:0;color:var(--acc);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:6px 0;min-height:44px}
+/* weekly stats */
+.wk{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:18px}
+.wk h2{margin:0 0 2px}.per{display:flex;gap:4px;background:var(--bg);border-radius:999px;padding:4px;margin-bottom:12px}.per button{flex:1;min-height:40px;border:0;border-radius:999px;background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}.per button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+.sc{font-weight:800;white-space:nowrap}.sc small{font-weight:400;color:var(--mut);font-size:13px}.wkg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:14px;align-items:center}
+.av{width:100%;height:auto}.av text{font:600 9px Archivo,sans-serif;fill:var(--mut)}
+.gl{display:grid;gap:7px}.gr{display:grid;grid-template-columns:1fr auto;font-size:14px;gap:2px 8px}.gr b{font-weight:800;white-space:nowrap}
+.gb{grid-column:1/-1;height:7px;border-radius:4px;background:var(--line);overflow:hidden}.gb i{display:block;height:100%;background:var(--acc);border-radius:4px}
+.gr.zero{color:var(--mut)}
+.hist{margin-top:12px;font-size:14px}.hist summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+.wr{display:grid;grid-template-columns:4.6em 1fr 3.6em;gap:8px;align-items:center;margin:4px 0}.wr .gb{grid-column:auto}.wr span:last-child{text-align:right;font-weight:800;white-space:nowrap}.wr .gb{height:12px}.wr .gb i{background:var(--ink)}.wr.now .gb i{background:var(--acc)}
+@media(max-width:400px){.wkg{grid-template-columns:1fr}.av{max-width:260px;margin:0 auto;display:block}}
+.pd{margin-top:10px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 14px}.pd summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}.pd>div{padding-bottom:14px}
+.pl{display:grid;gap:8px;text-align:left}.pl input{font:inherit;font-size:16px;min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;width:100%}
+.dark .pl input{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.35);color-scheme:dark}
+.pl .row2{display:flex;gap:6px;flex-wrap:wrap}.pl .row2 button{min-height:40px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:14px;padding:4px 12px;cursor:pointer}
+.dark .pl .row2 button{border-color:rgba(255,255,255,.45)}
+.cal{display:block;text-align:center;text-decoration:none;font-weight:800;border-radius:999px;padding:13px 18px;background:var(--acc);color:var(--on)}
+.pl .small{font-size:13px;opacity:.85;margin:0}
+#ses.offer .ctl,#ses.offer .phase,#ses.offer .stage,#ses.offer .exn,#ses.offer .cue,#ses.offer .nxt{display:none}#ses.offer .clock{font-size:64px}#ses.offer .mid{justify-content:center}
+#ses.champ.work{background:linear-gradient(160deg,#e0a800,#1d9e4b);--kbs:#06140b}#ses.champ.rest{background:linear-gradient(160deg,#a87a00,#1b2a20)}
+.champ{max-width:380px;width:100%;animation:pop .4s ease-out}.champ h3{font-size:30px;margin:0 0 6px}.champ p{margin:0 0 14px;opacity:.9}
+.cmain{width:100%;min-height:60px;border:0;border-radius:999px;background:#fff;color:#17181a;font:inherit;font-weight:800;font-size:19px;cursor:pointer}
+.cauto{font-size:13px;opacity:.7;margin:8px 0 22px!important}
+.cextra{display:block;margin:0 auto 6px;border:0;border-radius:999px;padding:10px 16px;min-height:44px;font:inherit;font-size:14px;font-weight:700;color:#2a1c00;background:linear-gradient(120deg,#ffd54a,#ffa726);cursor:pointer;opacity:.95}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+@media(prefers-reduced-motion:reduce){.stage svg,#ses{transition:none}}
+</style>
+</head>
+<body>
+<div id="sexAsk" class="ask" hidden><div class="card"><h2>Who is training?</h2><p class="small mut">This sets the exercise mix. You can change it any time in Customize.</p><div class="src two"><button data-v="w">Woman</button><button data-v="m">Man</button></div></div></div>
+<!-- HOME: pick time and level, press Start -->
+<main class="view" id="vHome">
+  <div class="hhead"><div><h1>Žiga's Bootcamp</h1><button class="wkline" id="homeWk" data-go="vHist"></button></div><div id="heroFig"></div></div>
+  <p class="lab">Time</p>
+  <div class="seg" id="tSeg">
+    <button class="opt" data-v="q"><b>10</b><span>min</span></button>
+    <button class="opt" data-v="s"><b>20</b><span>min</span></button>
+    <button class="opt" data-v="l"><b>40</b><span>min</span></button>
+  </div>
+  <div class="myway" id="myway" hidden><span><b>My way:</b> <span id="mwText"></span></span><button class="lnk" id="mwClear">Clear</button></div>
+  <p class="lab">Level</p>
+  <div class="seg" id="lSeg">
+    <button class="opt" data-v="e"><b>Easy</b><span>30 s work, 30 s rest</span></button>
+    <button class="opt" data-v="m"><b>Medium</b><span>40 s work, 20 s rest</span></button>
+    <button class="opt" data-v="h"><b>Hard</b><span>45 s work, 15 s rest</span></button>
+  </div>
+  <div class="src" id="srcSeg"><button data-v="all">Coach's mix</button><button data-v="fav">★ Favorites</button><button data-v="favnew">★ + new ✨</button></div>
+  <button class="sumcard" id="homeSum" data-go="vMoves"></button>
+  <button class="btn big" id="go">Start workout</button>
+  <button class="lnk mywk" id="myWk" data-go="vSaved" hidden></button>
+  <nav class="nav"><button data-go="vCustom">Customize</button><button data-go="vLib">Library</button><button data-go="vHist">History</button></nav>
+</main>
+
+<!-- SAVED WORKOUTS -->
+<section class="view" id="vSaved" hidden>
+  <div class="vtop"><button class="back" data-go="vHome" aria-label="Back">‹</button><h2>My workouts</h2></div>
+  <p class="small mut">Workouts you saved at the end of a session. Tap one to do it again.</p>
+  <div id="savedL"></div>
+</section>
+
+<!-- MOVES: the generated workout, with full instructions -->
+<section class="view" id="vMoves" hidden>
+  <div class="vtop"><button class="back" data-go="vHome" aria-label="Back">‹</button><h2>This session</h2><button class="btn ghost sm" id="mix">New mix</button></div>
+  <div class="tweak">
+    <div class="qchips" id="tChips"><button data-t="legs">More legs</button><button data-t="core">More core</button><button data-t="arms">More arms</button><button data-t="+5">+5 min</button><button data-t="-5">−5 min</button><button data-t="easier">Easier</button><button data-t="harder">Harder</button></div>
+    <div class="vrow three"><button class="mic" id="tMic" aria-label="Speak a change">🎤</button><input id="tIn" autocomplete="off" placeholder='Or say it: "more legs, 5 minutes longer"'><button class="btn tv" id="tGo">Change</button></div>
+    <p class="small mut" id="tSum"></p>
+  </div>
+  <p class="small mut">Tap a move to learn it before you start. Don't like one? Open it and swap it.</p>
+  <div id="plan"></div>
+  <div class="stick"><button class="btn big" id="go2">Start workout</button></div>
+</section>
+
+<!-- LIBRARY: every move with its full guide -->
+<section class="view" id="vLib" hidden>
+  <div class="vtop"><button class="back" data-go="vHome" aria-label="Back">‹</button><h2>Exercise library</h2></div>
+  <div class="lf" id="libF"><button data-v="all" aria-pressed="true">All moves</button><button data-v="fav" aria-pressed="false">★ My favorites</button></div>
+  <input id="libQ" class="search" placeholder="Search, e.g. squat, plank, kettlebell" autocomplete="off">
+  <div id="lib"></div>
+</section>
+
+<!-- CUSTOMIZE -->
+<section class="view" id="vCustom" hidden>
+  <div class="vtop"><button class="back" data-go="vHome" aria-label="Back">‹</button><h2>Customize</h2></div>
+  <div class="card"><h3>Training for</h3><div class="src two" id="sexSeg"><button data-v="w">Woman</button><button data-v="m">Man</button></div><p class="small mut">Man: about 20% more arms and upper body, and blue colors.</p></div>
+  <div class="card" id="cust">
+    <h3>My way</h3>
+    <label for="cIn" class="small mut">Say or type what you want, for example "15 minutes core, legs, little arms, medium"</label>
+    <div class="vrow three"><button class="mic" id="cMic" aria-label="Speak your request">🎤</button><input id="cIn" autocomplete="off" placeholder="core, legs, 10 minutes, hard"><button class="btn tv" id="cGo">Use</button></div>
+    <div class="qchips" id="cChips"><button>core</button><button>legs</button><button>glutes</button><button>arms</button><button>cardio</button><button>full body</button><button>no kettlebell</button><button>10 minutes</button><button>15 minutes</button><button>30 minutes</button><button>easy</button><button>medium</button><button>hard</button></div>
+    <p class="small mut" id="cSum"></p>
+  </div>
+  <div class="card">
+    <h3>Coach</h3>
+    <div class="toggles">
+      <label><input type="checkbox" id="vOn" checked> Voice</label>
+      <label><input type="checkbox" id="bOn" checked> Beeps</label>
+      <label><input type="checkbox" id="sqOn" checked> Squat goal</label>
+    </div>
+    <div class="vrow"><label for="vSel" class="small mut">Voice</label><select id="vSel"><option>Phone default voice</option></select><button class="btn ghost tv" id="vTest">Test</button></div>
+  </div>
+  <div class="card">
+    <h3>Ratings</h3>
+    <p class="small">After each workout she can rate it. Next workouts favour moves from good sessions, skip moves she marked, and adjust work and rest. <span id="hInfo"></span></p>
+    <button class="lnk" id="hReset">Reset ratings</button>
+  </div>
+  <div class="card small">
+    <p><b>Kettlebell:</b> planned for one 8 kg bell. On hard, the coach says when to switch to the 6 kg one.</p>
+    <p><b>On iPhone:</b> turn the silent switch off to hear the voice and beeps.</p>
+    <p>Stop any move that hurts (not the good burn kind).</p>
+  </div>
+</section>
+
+<!-- HISTORY -->
+<section class="view" id="vHist" hidden>
+  <div class="vtop"><button class="back" data-go="vHome" aria-label="Back">‹</button><h2>History</h2></div>
+  <section class="wk" id="wk"></section>
+  <details class="pd"><summary>Plan the next workout in the calendar</summary><div id="pn2"></div></details>
+</section>
+
+<div id="how" hidden><div class="how"><div class="howtop"><div><h3 id="howName"></h3><span class="hc" id="howClock"></span></div><button class="x" id="howX" aria-label="Close">×</button></div><div id="howBody"></div></div></div>
+<div id="ses" aria-live="polite">
+  <div class="top"><span id="sSec">Warm-up</span><span id="sCount"></span><button class="x" id="stop" aria-label="Stop workout">×</button></div>
+  <div class="prog"><i id="sProg"></i></div>
+  <div class="mid">
+    <div class="phase" id="sPhase">GET READY</div>
+    <div class="clock" id="sClock">15</div>
+    <div class="exn" id="sName"></div>
+    <button class="hbtn" id="howBtn" hidden>How to do it</button>
+    <div class="stage" id="sStage"></div>
+    <div class="cue" id="sCue"></div>
+    <div class="champ" id="champ" hidden>
+      <h3>Main workout complete! 🎉</h3>
+      <p>Great work. Only a short cool-down stretch left.</p>
+      <button id="cNo" class="cmain">Continue to cool-down</button>
+      <p class="cauto" id="cAuto"></p>
+      <button id="cYes" class="cextra">Feeling particularly strong today? 💪<br>Add a championship round 🏆</button>
+    </div>
+    <div class="swap" id="sSwap" hidden>Too heavy? Switch to the 6 kg bell and keep going!</div>
+    <div class="nxt" id="sNext"></div>
+    <div id="rate" hidden>
+      <p class="rq">How was this workout?</p>
+      <div class="stars" id="rStars"><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button></div>
+      <p class="rq">How did it feel?</p>
+      <div class="chips" id="rFeel"><button data-v="easy">Too easy</button><button data-v="ok">Just right</button><button data-v="hard">Too hard</button></div>
+      <p class="rq">Any moves you didn't like? <span>(optional)</span></p>
+      <div class="chips" id="rMoves"></div>
+      <p class="rq">Add moves to your favorites <span>(optional)</span></p>
+      <div class="chips" id="rFav"></div>
+      <div class="chips" style="margin-top:12px"><button id="rSave">★ Save this workout</button></div>
+      <p class="rq">Plan the next workout</p>
+      <div id="pn1" class="dark"></div>
+    </div>
+  </div>
+  <div class="ctl" id="ctl"><button id="back" aria-label="Previous">⏮</button><button class="pp" id="pp">Pause</button><button id="skip" aria-label="Next">⏭</button></div>
+</div>
+
+<script>
+{
+/* ---------- drawings ---------- */
+const P=s=>s.split(/\s+/);
+function pose(str){
+  const t=P(str.trim()),pts=[];for(let i=0;i<11;i++)pts.push(t[i]==='_'?null:t[i].split(',').map(Number));
+  if(!pts[5])pts[5]=pts[3];if(!pts[6])pts[6]=pts[4];if(!pts[9])pts[9]=pts[7];if(!pts[10])pts[10]=pts[8];
+  const o={h:pts[0],s:pts[1],p:pts[2],e1:pts[3],w1:pts[4],e2:pts[5],w2:pts[6],k1:pts[7],f1:pts[8],k2:pts[9],f2:pts[10]};
+  for(const x of t.slice(11)){if(x.startsWith('bn'))o.bn=x.slice(2).split(',').map(Number);if(x.startsWith('kb'))o.kb=x.slice(2).split(',').map(Number);if(x.startsWith('q'))o.q=x.slice(1).split(',').map(Number)}
+  return o;
+}
+/* stick figure with body proportions: thick torso and thighs, thinner arms, feet, hands; far limbs faded.
+   With prev, an arrow shows how the main point (bell, hand, hip, knee) travels from the previous phase. */
+function fig(str,prev){
+  const o=pose(str),{h,s,p,e1,w1,e2,w2,k1,f1,k2,f2,kb,q,bn}=o;
+  const bench=bn?`<g fill="currentColor" stroke="none" opacity=".22"><rect x="${bn[0]}" y="${bn[1]}" width="${bn[2]}" height="5" rx="2"/><rect x="${bn[0]+2}" y="${bn[1]+4}" width="4" height="${94-bn[1]-4}"/><rect x="${bn[0]+bn[2]-6}" y="${bn[1]+4}" width="4" height="${94-bn[1]-4}"/></g>`:'';
+  const seg=(a,b,w)=>`<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" stroke-width="${w}"/>`;
+  const foot=(k,f)=>f[1]>=86&&k[1]<f[1]-3?seg(f,[f[0]+5,f[1]+.5],4.5):'';
+  const hand=w=>`<circle cx="${w[0]}" cy="${w[1]}" r="2.7" fill="currentColor" stroke="none"/>`;
+  const far=`<g opacity=".35">${seg(s,e2,5.5)}${seg(e2,w2,4.5)}${hand(w2)}${seg(p,k2,7.5)}${seg(k2,f2,6)}${foot(k2,f2)}</g>`;
+  const torso=`<path d="M${s[0]} ${s[1]}${q?`Q${q[0]} ${q[1]} `:'L'}${p[0]} ${p[1]}" stroke-width="10"/>`;
+  const near=`${seg(p,k1,7.5)}${seg(k1,f1,6)}${foot(k1,f1)}${torso}${seg(h,s,5)}${seg(s,e1,5.5)}${seg(e1,w1,4.5)}${hand(w1)}`;
+  const bell=kb?`<g fill="var(--acc)" stroke="var(--acc)"><path d="M${kb[0]-4} ${kb[1]-3}Q${kb[0]} ${kb[1]-13} ${kb[0]+4} ${kb[1]-3}" fill="none" stroke-width="3"/><circle cx="${kb[0]}" cy="${kb[1]+1}" r="6" stroke="none"/></g>`:'';
+  let arrow='';
+  if(prev){const a=pose(prev);let best=null,bd=7;
+    for(const k of ['kb','w1','p','k1','f1','h']){if(!a[k]||!o[k])continue;const d=Math.hypot(o[k][0]-a[k][0],o[k][1]-a[k][1]);const dd=d+(k==='kb'||k==='p'?3:0);if(dd>bd){bd=dd;best=k}}
+    if(best){const A=a[best],B=o[best],mx=(A[0]+B[0])/2,my=(A[1]+B[1])/2,dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy),c=[mx-dy/L*9,my+dx/L*9];
+      const tx=B[0]-c[0],ty=B[1]-c[1],tl=Math.hypot(tx,ty),ux=tx/tl,uy=ty/tl,hx=B[0]-ux*3,hy=B[1]-uy*3;
+      arrow=`<g stroke="var(--acc)" stroke-width="2.2" fill="none" opacity=".95"><path d="M${A[0]} ${A[1]}Q${c[0]} ${c[1]} ${hx} ${hy}" stroke-dasharray="3 3"/><path d="M${hx-ux*5-uy*4} ${hy-uy*5+ux*4}L${hx} ${hy}L${hx-ux*5+uy*4} ${hy-uy*5-ux*4}"/></g>`}}
+  return `<svg viewBox="0 -18 100 116" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="94" width="96" height="3" rx="1.5" fill="currentColor" stroke="none" opacity=".14"/>${bench}${far}${near}<circle cx="${h[0]}" cy="${h[1]}" r="7" fill="currentColor" stroke="none"/>${bell}${arrow}</svg>`;
+}
+const ST="50,13 50,24 50,52 50,38 50,53 _ _ 50,72 50,92 _ _",HIPS="50,13 50,24 50,52 57,38 50,52 _ _ 50,72 50,92 _ _";
+const SUP="14,84 24,88 50,88 36,90 46,90 _ _ 64,70 72,92 _ _",PLK="87,57 78,62 46,77 78,76 78,91 _ _ 30,84 14,91 _ _",FOURS="80,60 72,66 42,66 72,78 72,91 _ _ 42,90 22,91 _ _";
+const OHP="50,13 50,24 50,52 52,10 52,-3 50,38 50,53 50,72 50,92 _ _ kb54,-9";
+
+/* ---------- exercise library ----------
+ c: warm | squat | hinge | lunge | push | pull | core | cardio | tgu | cool
+ l: levels; t: kb or bw; sd: 1 = switch sides at halfway; burn: offer the 6 kg switch on hard */
+const X=[
+ {id:'march',n:'March with arm swings',c:'warm',l:'em',t:'bw',p:["50,13 50,24 50,52 44,37 40,50 56,37 62,46 62,54 62,74 50,72 50,92","50,13 50,24 50,52 56,37 62,46 44,37 40,50 50,72 50,92 62,54 62,74"],d:['Stand tall and march on the spot.','Lift each knee to hip height.','Swing the arms in rhythm.'],tip:'Easy pace, just warm up.'},
+ {id:'jacks',n:'Jumping jacks',c:'warm',l:'h',t:'bw',p:["50,13 50,24 50,52 44,38 42,52 56,38 58,52 47,72 46,92 53,72 54,92","50,13 50,24 50,52 39,14 33,3 61,14 67,3 42,72 37,92 58,72 63,92"],d:['Start with feet together, arms down.','Jump the feet wide and swing arms overhead.','Jump back in. Keep it light.'],tip:'Step side to side instead of jumping if you prefer.'},
+ {id:'circles',n:'Arm circles',c:'warm',l:'emh',t:'bw',p:["50,13 50,24 50,52 37,24 23,24 63,24 77,24 48,72 47,92 52,72 53,92","50,13 50,24 50,52 38,17 27,10 62,17 73,10 48,72 47,92 52,72 53,92"],d:['Arms straight out to the sides.','Draw small circles, growing bigger.','Halfway through, reverse the direction.'],tip:'Shoulders relaxed, away from the ears.'},
+ {id:'hinge',n:'Hip hinge',c:'warm',l:'emh',t:'bw',p:[HIPS,"76,36 68,42 42,54 58,52 46,56 _ _ 48,72 50,92 _ _"],d:['Hands on hips, knees soft.','Push the hips back, chest goes forward with a flat back.','Squeeze the glutes to stand up.'],tip:'This is the key move for swings and deadlifts.'},
+ {id:'reach',n:'Squat to reach',c:'warm',l:'emh',t:'bw',p:["49,33 47,44 38,70 60,44 73,42 _ _ 58,74 52,92 _ _","50,13 50,24 50,52 51,10 52,-3 _ _ 50,72 50,92 _ _"],d:['Sit down into a comfortable squat.','Stand up and reach both arms high.','Move slowly and breathe.'],tip:'Only go as low as feels good.'},
+
+ {id:'goblet',n:'Goblet squat',c:'squat',l:'emh',t:'kb',burn:1,p:["50,13 50,24 50,52 55,38 57,30 _ _ 50,72 50,92 _ _ kb58,33","49,33 47,44 38,70 54,56 58,48 _ _ 58,74 52,92 _ _ kb61,51"],d:['Hold the bell by the horns at your chest, feet a bit wider than hips.','Sit down between your heels, chest up.','Drive through the whole foot to stand.'],tip:'Elbows inside the knees at the bottom.'},
+ {id:'bwsquat',n:'Bodyweight squat',c:'squat',l:'e',t:'bw',p:[ST,"49,33 47,44 38,70 60,44 73,42 _ _ 58,74 52,92 _ _"],d:['Feet hip-width, toes slightly out.','Sit back and down, arms forward for balance.','Stand up tall and squeeze the glutes.'],tip:'Knees follow the toes.'},
+ {id:'sumo',n:'Sumo squat',c:'squat',l:'emh',t:'kb',burn:1,p:["50,13 50,24 50,52 50,38 50,54 _ _ 50,72 50,92 _ _ kb50,60","48,33 46,44 38,70 47,58 48,70 _ _ 58,74 52,92 _ _ kb48,76"],d:['Wide stance, toes turned out, bell hanging in both hands.','Lower straight down with a tall chest.','Push the knees out and stand up.'],tip:'Arms stay long, the legs do the work.'},
+ {id:'wsquat',n:'Wide squat (plié)',c:'squat',l:'emh',t:'bw',p:["50,13 50,24 50,52 56,38 57,30 _ _ 50,72 50,92 _ _","48,33 46,44 38,70 53,56 57,48 _ _ 58,74 52,92 _ _"],d:['Feet wide, toes turned out.','Sink straight down, knees out over the toes.','Squeeze the glutes and inner thighs to stand.'],tip:'Chest tall, knees always over the toes.'},
+ {id:'bss',n:'Bulgarian split squat',c:'squat',l:'emh',t:'bw',sd:1,p:["49,11 48,22 46,50 54,36 48,50 _ _ 56,71 62,92 34,66 20,70 bn6,70,26","47,28 46,39 42,66 52,52 46,64 _ _ 62,70 62,92 32,82 20,70 bn6,70,26"],d:['Back foot up on a knee-high chair or sofa, front foot a big step forward.','Lower straight down until the front thigh is about level.','Push through the front heel to stand. Switch legs at the beep.'],tip:'Most of the weight stays on the front leg.'},
+ {id:'kbbss',n:'Bulgarian split squat with kettlebell',c:'squat',l:'mh',t:'kb',sd:1,burn:1,p:["49,11 48,22 46,50 48,36 48,50 _ _ 56,71 62,92 34,66 20,70 bn6,70,26 kb48,57","47,28 46,39 42,66 46,53 46,66 _ _ 62,70 62,92 32,82 20,70 bn6,70,26 kb46,73"],d:['Back foot on a knee-high chair or sofa, bell hanging in the hand on the side of the back leg.','Lower straight down, chest tall, until the front thigh is about level.','Drive up through the front heel. Switch legs and hand at the beep.'],tip:'Go slowly. This one really works the glutes.'},
+ {id:'aroundbody',n:'Around the body pass',c:'core',l:'emh',t:'kb',p:["50,13 50,24 50,52 44,38 46,52 56,38 54,52 47,72 46,92 53,72 54,92 kb50,58","50,13 50,24 50,52 57,36 64,48 44,38 46,52 47,72 46,92 53,72 54,92 kb66,52"],d:['Stand tall, bell in front of the hips.','Pass it from hand to hand around your waist.','Change direction at the beep.'],tip:'Hips stay still, the belly stays tight.'},
+ {id:'fig8',n:'Figure 8',c:'core',l:'mh',t:'kb',p:["70,40 62,46 36,62 64,60 62,76 _ _ 50,76 52,92 _ _ kb62,82","70,40 62,46 36,62 56,60 48,72 _ _ 50,76 52,92 _ _ kb46,78"],d:['Wide stance, small hinge at the hips, flat back.','Pass the bell between your legs from one hand to the other.','Keep passing in a figure 8 around the legs.'],tip:'Look ahead, not down. Keep the back flat.'},
+ {id:'suitcase',n:'Suitcase deadlift',c:'hinge',l:'emh',t:'kb',sd:1,burn:1,p:["50,13 50,24 50,52 50,38 50,53 _ _ 50,72 50,92 _ _ kb50,60","70,40 62,46 36,62 62,62 62,77 _ _ 50,76 52,92 _ _ kb62,85"],d:['Bell on the floor beside one foot.','Hinge down with a flat back and grab it with one hand.','Stand up tall without leaning sideways. Switch sides at the beep.'],tip:'Shoulders stay level, as if carrying a heavy suitcase.'},
+ {id:'floorpress',n:'Floor press',c:'push',l:'emh',t:'kb',sd:1,p:["14,84 24,88 50,88 30,90 28,78 _ _ 64,70 72,92 _ _ kb28,72","14,84 24,88 50,88 25,74 25,60 _ _ 64,70 72,92 _ _ kb25,53"],d:['Lie on your back, knees bent, bell in one hand by the chest, elbow on the floor.','Press the bell straight up over the shoulder.','Lower until the elbow touches the floor. Switch arms at the beep.'],tip:'The floor protects the shoulder. Very safe.'},
+ {id:'bentrow',n:'Two-hand bent-over row',c:'pull',l:'emh',t:'kb',burn:1,p:["70,40 62,46 36,62 62,62 62,76 _ _ 50,76 52,92 _ _ kb62,82","70,40 62,46 36,62 52,56 58,64 _ _ 50,76 52,92 _ _ kb58,70"],d:['Hinge forward with a flat back, bell hanging in both hands.','Pull it towards the belly, elbows close.','Lower slowly.'],tip:'Squeeze the shoulder blades together at the top.'},
+ {id:'curtsy',n:'Goblet curtsy lunge',c:'lunge',l:'mh',t:'kb',burn:1,p:["50,13 50,24 50,52 55,38 57,30 _ _ 50,72 50,92 _ _ kb58,33","46,29 46,40 46,68 52,52 54,44 _ _ 64,70 64,92 37,86 22,90 kb57,47"],d:['Hold the bell at your chest.','Step one foot diagonally behind the other, like a curtsy, and bend both knees.','Push back up and alternate legs.'],tip:'Front knee points forward, hips stay square.'},
+ {id:'thruster',n:'Squat to press',c:'squat',l:'mh',t:'kb',burn:1,p:["49,33 47,44 38,70 54,56 58,48 _ _ 58,74 52,92 _ _ kb61,51","50,13 50,24 50,52 52,10 52,-3 _ _ 50,72 50,92 _ _ kb54,-9"],d:['Hold the bell by the horns at your chest and squat down.','Stand up powerfully and press the bell overhead.','Bring it back to the chest and squat again.'],tip:'Use the push from the legs to help the press.'},
+ {id:'kbbug',n:'Dead bug with kettlebell',c:'core',l:'mh',t:'kb',p:["14,84 24,88 50,88 24,75 24,62 _ _ 50,66 72,66 _ _ kb24,56","14,84 24,88 50,88 24,75 24,62 _ _ 50,66 72,66 70,84 92,86 kb24,56"],d:['Lie on your back, bell held up over the chest with both hands, knees above hips.','Slowly lower one leg towards the floor.','Return and switch legs.'],tip:'Lower back stays glued to the floor.'},
+ {id:'suitmarch',n:'Suitcase march',c:'core',l:'emh',t:'kb',sd:1,p:["50,13 50,24 50,52 50,38 50,53 _ _ 62,54 62,74 50,72 50,92 kb50,60","50,13 50,24 50,52 50,38 50,53 _ _ 50,72 50,92 62,54 62,74 kb50,60"],d:['Bell in one hand by your side, stand tall.','March slowly on the spot, knees to hip height.','Do not lean towards the bell. Switch hands at the beep.'],tip:'Great for core stability.'},
+ {id:'sidelunge',n:'Goblet side lunge',c:'lunge',l:'mh',t:'kb',burn:1,p:["50,13 50,24 50,52 46,36 48,30 54,36 52,30 48,72 47,92 52,72 53,92 kb50,32","45,25 44,36 40,62 40,48 44,42 48,48 46,42 30,76 28,92 56,77 70,92 kb46,45"],d:['Wide stance, bell at your chest.','Shift your weight to one side, bending that knee and pushing the hips back. The other leg stays straight.','Push back to the middle and go to the other side.'],tip:'Keep both feet flat on the floor.'},
+ {id:'curl',n:'Kettlebell curl',c:'push',l:'emh',t:'kb',p:["50,13 50,24 50,52 50,38 52,52 _ _ 50,72 50,92 _ _ kb53,58","50,13 50,24 50,52 50,38 58,30 _ _ 50,72 50,92 _ _ kb60,33"],d:['Hold the bell by the horns, arms long.','Curl it up to your chest, elbows close to the body.','Lower slowly.'],tip:'No swinging. Slow down is the hard part.'},
+ {id:'oneswing',n:'One-arm swing',c:'hinge',l:'h',t:'kb',sd:1,burn:1,p:["70,40 62,46 36,62 56,60 47,71 _ _ 50,76 52,92 _ _ kb43,75","50,13 50,24 50,52 64,28 78,30 _ _ 50,72 50,92 _ _ kb84,30"],d:['Like the two-hand swing, but one hand on the handle.','Snap the hips, the bell floats to chest height.','Switch hands at the beep.'],tip:'Only once the two-hand swing feels easy.'},
+ {id:'stepup',n:'Step-up onto a chair',c:'lunge',l:'emh',t:'bw',sd:1,p:["46,16 45,27 42,55 46,41 46,54 _ _ 62,60 66,78 42,74 42,92 bn52,78,30","64,-1 64,10 64,38 64,24 64,37 _ _ 64,58 64,78 60,56 56,74 bn52,78,30"],d:['Stand facing a sturdy chair or step, one foot flat on top.','Push through that heel and stand up onto it.','Step down slowly. Switch legs at the beep.'],tip:'The top leg does the work, do not push off the back foot.'},
+{id:'curtsybw',n:'Curtsy lunge',c:'lunge',l:'em',t:'bw',p:["50,13 50,24 50,52 57,38 50,52 _ _ 50,72 50,92 _ _","46,29 46,40 46,68 53,54 47,66 _ _ 64,70 64,92 37,86 22,90"],d:['Stand tall, hands on hips.','Step one foot back and across behind the other, like a curtsy.','Bend both knees, then push back up. Alternate sides.'],tip:'Hips face forward, chest stays tall.'},
+{id:'sidelungebw',n:'Side lunge',c:'lunge',l:'em',t:'bw',p:["50,13 50,24 50,52 46,36 48,30 54,36 52,30 48,72 47,92 52,72 53,92","45,25 44,36 40,62 40,48 44,42 48,48 46,42 30,76 28,92 56,77 70,92"],d:['Stand tall, hands together at the chest.','Take a big step to the side and sit back into that hip.','Push back to the middle. Alternate sides.'],tip:'The other leg stays straight, both feet flat.'},
+{id:'jumpsquat',n:'Squat jumps',c:'squat',l:'h',t:'bw',p:["49,33 47,44 38,70 40,54 30,62 _ _ 58,74 52,92 _ _","50,3 50,14 50,42 54,0 56,-12 _ _ 50,62 51,82 _ _"],d:['Feet shoulder-width, sit into a squat.','Jump up explosively, arms swinging up.','Land softly and go straight into the next squat.'],tip:'Quiet landings, knees soft.'},
+{id:'slbridge',n:'Single-leg glute bridge',c:'hinge',l:'mh',t:'bw',sd:1,p:["14,84 24,88 50,88 36,90 46,90 _ _ 64,70 72,92 66,74 84,64","14,86 24,88 48,72 36,90 46,90 _ _ 66,68 72,92 66,64 84,56"],d:['Lie on your back, one foot flat, the other leg straight up at an angle.','Press through the heel and lift the hips.','Lower slowly. Switch legs at the beep.'],tip:'Hips stay level, do not let one side drop.'},
+{id:'donkey',n:'Donkey kicks',c:'hinge',l:'emh',t:'bw',sd:1,p:["80,60 72,66 42,66 72,78 72,91 _ _ 42,90 22,91 _ _","80,60 72,66 42,66 72,78 72,91 _ _ 20,62 20,42 42,90 22,91"],d:['On hands and knees, back flat.','Keep the knee bent and press one foot up toward the ceiling.','Lower without touching down. Switch at the beep.'],tip:'Move from the hip, not the lower back.'},
+{id:'hydrant',n:'Fire hydrants',c:'hinge',l:'em',t:'bw',sd:1,p:["80,60 72,66 42,66 72,78 72,91 _ _ 42,90 22,91 _ _","80,60 72,66 42,66 72,78 72,91 _ _ 40,76 22,78 42,90 22,91"],d:['On hands and knees, back flat.','Lift one bent knee out to the side.','Lower slowly. Switch at the beep.'],tip:'Keep the hips square, do not lean away.'},
+{id:'updown',n:'Plank up-downs',c:'push',l:'mh',t:'bw',p:["84,65 76,70 46,80 76,90 88,90 _ _ 30,86 14,91 _ _","87,57 78,62 46,77 78,76 78,91 _ _ 30,84 14,91 _ _"],d:['Start in a forearm plank.','Press up to a high plank one hand at a time.','Lower back to the forearms. Switch the leading arm.'],tip:'Feet wider makes it steadier, hips stay still.'},
+{id:'heeltap',n:'Heel taps',c:'core',l:'em',t:'bw',p:["20,78 29,83 52,88 44,88 58,90 _ _ 66,70 74,92 _ _","20,76 30,82 52,88 46,88 64,92 _ _ 66,70 74,92 _ _"],d:['Lie on your back, knees bent, shoulders slightly lifted.','Reach side to side to touch each heel.','Keep the shoulders up the whole time.'],tip:'Short side bends, the neck stays relaxed.'},
+{id:'flutter',n:'Flutter kicks',c:'core',l:'mh',t:'bw',p:["14,84 24,88 50,88 36,90 46,90 _ _ 70,82 90,76 70,86 90,88","14,84 24,88 50,88 36,90 46,90 _ _ 70,86 90,88 70,82 90,76"],d:['Lie on your back, hands under your hips.','Lift the legs a little and kick them up and down in small moves.','Keep the lower back pressed down.'],tip:'Bend the knees or lift the legs higher if the back arches.'},
+{id:'hollow',n:'Hollow hold',c:'core',l:'mh',t:'bw',p:["18,78 26,83 50,88 14,78 4,74 _ _ 70,82 90,76 _ _"],d:['Lie on your back, arms overhead.','Lift arms, shoulders and legs off the floor, lower back down.','Hold like a shallow banana.'],tip:'Easier: bend the knees and keep the arms by your sides.'},
+{id:'hipdip',n:'Side plank hip dips',c:'core',l:'mh',t:'bw',sd:1,p:["80,64 72,70 43,80 72,90 84,90 72,58 72,46 28,86 14,91 _ _","80,64 72,70 44,86 72,90 84,90 72,58 72,46 28,90 14,91 _ _"],d:['Side plank on the forearm.','Lower the hip toward the floor.','Lift it back up high. Switch sides at the beep.'],tip:'Elbow under the shoulder.'},
+{id:'dips',n:'Triceps dips on a chair',c:'push',l:'emh',t:'bw',p:["33,29 32,40 36,66 31,50 30,60 _ _ 56,66 58,92 _ _ bn6,60,26","35,41 34,52 37,78 22,54 30,60 _ _ 57,70 58,92 _ _ bn6,60,26"],d:['Hands on the edge of a sturdy chair behind you, knees bent.','Bend the elbows straight back and lower your hips.','Press up until the arms are straight.'],tip:'Shoulders stay down, away from the ears.'},
+{id:'pike',n:'Pike push-up',c:'push',l:'h',t:'bw',p:["78,80 74,72 52,48 79,82 84,91 _ _ 40,70 28,92 _ _","82,88 72,80 54,52 70,90 84,91 _ _ 41,72 28,92 _ _"],d:['From a downward dog shape, hips high.','Bend the elbows and lower the head toward the floor.','Press back up.'],tip:'The head goes forward of the hands, like a triangle.'},
+{id:'highknees',n:'High knees',c:'cardio',l:'mh',t:'bw',p:["50,11 50,22 50,50 56,34 62,28 44,36 40,48 64,52 64,72 50,70 50,90","50,11 50,22 50,50 44,36 40,48 56,34 62,28 50,70 50,90 64,52 64,72"],d:['Run on the spot.','Drive each knee up to hip height.','Pump the arms.'],tip:'Light and fast on the balls of the feet.'},
+{id:'skaters',n:'Skaters',c:'cardio',l:'mh',t:'bw',p:["40,22 41,33 44,58 52,44 60,52 34,46 30,56 40,74 38,92 54,76 34,88","60,22 59,33 56,58 48,44 40,52 66,46 70,56 60,74 62,92 46,76 66,88"],d:['Leap sideways onto one foot.','Let the other leg swing behind.','Leap back to the other side.'],tip:'Land softly on a bent knee.'},
+{id:'inchworm',n:'Inchworm',c:'warm',l:'mh',t:'bw',p:["60,86 57,76 48,52 58,86 60,92 _ _ 52,72 50,92 _ _","87,57 78,62 46,77 78,76 78,91 _ _ 30,84 14,91 _ _"],d:['Fold forward, hands to the floor.','Walk the hands out to a high plank.','Walk them back and roll up.'],tip:'Bend the knees as much as you need.'},
+{id:'legswing',n:'Leg swings',c:'warm',l:'emh',t:'bw',sd:1,p:["50,13 50,24 50,52 56,38 60,50 _ _ 60,70 70,86 50,72 50,92","50,13 50,24 50,52 56,38 60,50 _ _ 42,70 34,88 50,72 50,92"],d:['Stand tall, a hand on a wall for balance.','Swing one leg forward and back, relaxed.','Switch legs at the beep.'],tip:'Let the swing grow little by little.'},
+{id:'hipcircle',n:'Hip circles',c:'warm',l:'emh',t:'bw',p:["50,13 50,24 50,52 57,38 50,52 _ _ 50,72 50,92 _ _","50,13 50,24 56,52 57,38 56,52 _ _ 52,72 50,92 _ _"],d:['Hands on hips, feet a bit wider.','Draw big slow circles with the hips.','Change direction halfway.'],tip:'Keep the head still over the feet.'},
+{id:'cobra',n:'Cobra stretch',c:'cool',l:'emh',t:'bw',p:["78,62 72,70 44,88 74,80 76,90 _ _ 28,90 12,90 _ _"],d:['Lie on your belly, hands under the shoulders.','Gently press the chest up, hips stay down.','Breathe and relax the shoulders.'],tip:'Only go as high as feels comfortable for the back.'},
+{id:'fig4',n:'Figure-4 glute stretch',c:'cool',l:'emh',t:'bw',sd:1,p:["14,84 24,88 50,88 40,78 56,70 _ _ 66,82 60,66 58,66 74,74"],d:['Lie on your back, knees bent.','Cross one ankle over the other knee.','Pull the bottom thigh toward you. Switch at the beep.'],tip:'You should feel it deep in the glute.'},
+{id:'butterfly',n:'Butterfly stretch',c:'cool',l:'emh',t:'bw',p:["50,48 50,58 50,86 44,72 48,86 56,72 52,86 30,82 48,90 70,82 52,90"],d:['Sit tall, soles of the feet together.','Let the knees fall out to the sides.','Lean forward gently with a long back.'],tip:'Do not push the knees down with your hands.'},
+{id:'clean',n:'Kettlebell clean',c:'hinge',l:'mh',t:'kb',sd:1,p:["70,40 62,46 36,62 56,60 47,71 _ _ 50,76 52,92 _ _ kb43,75","50,13 50,24 50,52 54,36 56,26 50,38 50,53 50,72 50,92 _ _ kb59,22"],d:['Bell between the feet, hinge and grab it with one hand.','Snap the hips and guide the bell up close to the body to the shoulder.','Let it fall back between the legs. Switch arms at the beep.'],tip:'Zip it up close, do not swing it out like a swing.'},
+{id:'sldl',n:'Single-leg deadlift',c:'hinge',l:'mh',t:'kb',sd:1,p:["50,13 50,24 50,52 50,38 50,54 _ _ 50,72 50,92 _ _ kb50,60","76,44 66,48 40,58 66,62 66,76 _ _ 48,74 48,92 22,56 4,54 kb66,82"],d:['Stand on one leg, bell in the opposite hand.','Hinge forward, the free leg reaches back.','Stand up by squeezing the glute. Switch at the beep.'],tip:'Hips stay square to the floor.'},
+{id:'pullover',n:'Kettlebell pullover',c:'pull',l:'emh',t:'kb',p:["22,84 32,88 58,88 30,74 28,60 _ _ 72,70 80,92 _ _ kb28,55","22,84 32,88 58,88 20,82 8,80 _ _ 72,70 80,92 _ _ kb4,80"],d:['Lie on your back, knees bent, bell held over the chest by the horns.','Lower it slowly behind your head, arms almost straight.','Pull it back over the chest.'],tip:'Ribs down, lower back stays on the floor.'},
+{id:'sumodl',n:'Sumo deadlift',c:'hinge',l:'emh',t:'kb',sd:1,p:["50,13 50,24 50,52 47,38 49,56 53,38 51,56 42,72 36,92 58,72 64,92 kb50,60","50,33 50,44 50,70 47,57 49,74 53,57 51,74 38,74 34,92 62,74 66,92 kb50,82"],d:['Wide stance, toes out, bell on the floor between the feet.','Hips back and down, chest up, grab the bell with both hands.','Stand up tall, squeeze the glutes.'],tip:'Arms stay long, push the floor away.'},
+{id:'windmill',n:'Kettlebell windmill',c:'core',l:'h',t:'kb',sd:1,p:["50,13 50,24 50,52 52,10 52,-3 50,38 50,53 44,72 40,92 56,72 60,92 kb54,-9","38,21 46,28 56,54 51,14 54,0 40,40 36,54 46,72 40,92 62,72 66,92 kb55,-6"],d:['Bell pressed overhead, feet turned away from it.','Push the hip out and slide the free hand down the front leg.','Eyes on the bell, then stand back up. Switch at the beep.'],tip:'Start without the bell to learn it.'},
+{id:'highpull',n:'Kettlebell high pull',c:'pull',l:'h',t:'kb',sd:1,p:["70,40 62,46 36,62 56,60 47,71 _ _ 50,76 52,92 _ _ kb43,75","50,13 50,24 50,52 62,26 56,32 _ _ 50,72 50,92 _ _ kb60,36"],d:['Start like a one-arm swing.','As the hips snap, pull the elbow high and back.','Push the bell back down into the next swing. Switch at the beep.'],tip:'The power comes from the hips, the arm finishes it.'},
+{id:'snatch',n:'Kettlebell snatch',c:'hinge',l:'mh',t:'kb',sd:1,burn:1,p:["70,40 62,46 36,62 56,60 47,71 _ _ 50,76 52,92 _ _ kb43,75",OHP],d:['Hike the bell back between the legs with one hand.','Snap the hips, pull the bell up close and punch it overhead.','Bring it back down into the next hike. Switch at the beep.'],tip:'Learn the one-arm swing and the clean first.'},
+{id:'amswing',n:'American swing',c:'hinge',l:'mh',t:'kb',burn:1,p:["70,40 62,46 36,62 56,60 47,71 _ _ 50,76 52,92 _ _ kb43,75","50,13 50,24 50,52 52,10 52,-3 _ _ 50,72 50,92 _ _ kb53,-9"],d:['Two hands on the handle, swing like the Russian swing.','Keep the hips driving and let the bell travel all the way overhead.','Guide it back down into the next hike.'],tip:'Only as high as your shoulders allow without arching the back.'},
+{id:'cleanpress',n:'Clean and press',c:'push',l:'mh',t:'kb',sd:1,burn:1,p:["70,40 62,46 36,62 56,60 47,71 _ _ 50,76 52,92 _ _ kb43,75","50,13 50,24 50,52 54,36 56,26 50,38 50,53 50,72 50,92 _ _ kb59,22",OHP],d:['Clean the bell from between the legs to the shoulder.','Press it overhead until the arm is locked.','Lower to the shoulder, then back down. Switch at the beep.'],tip:'Two moves in one: a clean, then a strict press.'},
+{id:'pushpress',n:'Push press',c:'push',l:'mh',t:'kb',sd:1,burn:1,p:["50,17 50,28 48,56 54,40 56,30 50,42 50,57 54,74 50,92 _ _ kb59,26",OHP],d:['Bell at the shoulder, small dip with the knees.','Drive up with the legs and use that push to press the bell overhead.','Lower to the shoulder. Switch at the beep.'],tip:'Short, quick dip, the legs start the move.'},
+{id:'renegade',n:'Renegade row',c:'pull',l:'mh',t:'kb',sd:1,burn:1,p:["87,57 78,62 46,77 78,76 78,86 _ _ 30,84 14,91 _ _ kb78,88","87,57 78,62 46,77 66,62 72,72 78,76 78,91 30,84 14,91 _ _ kb72,78"],d:['High plank, one hand on the kettlebell handle, feet wide.','Row the bell up to the ribs without twisting.','Lower it with control. Switch at the beep.'],tip:'Feet wide keeps the hips still.'},
+{id:'racksquat',n:'Front rack squat',c:'squat',l:'mh',t:'kb',sd:1,burn:1,p:["50,13 50,24 50,52 54,36 56,26 50,38 50,53 50,72 50,92 _ _ kb59,22","49,33 47,44 38,70 54,48 56,38 _ _ 58,74 52,92 _ _ kb59,34"],d:['Hold the bell in the rack: at the chest, forearm vertical.','Squat down with a tall chest.','Stand up. Switch sides at the beep.'],tip:'Do not let the bell pull you to one side.'},
+{id:'dead',n:'Kettlebell deadlift',c:'hinge',l:'emh',t:'kb',burn:1,p:["50,13 50,24 50,52 50,38 50,54 _ _ 50,72 50,92 _ _ kb50,60","70,40 62,46 36,62 62,62 62,77 _ _ 50,76 52,92 _ _ kb62,85"],d:['Bell on the floor between your feet.','Push the hips back, flat back, grab the handle.','Stand up by driving the hips forward. Lower it the same way.'],tip:'Think "hips back", not "bend down".'},
+ {id:'swing',n:'Russian swing (two hands)',c:'hinge',l:'mh',t:'kb',burn:1,p:["70,40 62,46 36,62 56,60 47,71 _ _ 50,76 52,92 _ _ kb43,75","50,13 50,24 50,52 64,28 78,30 _ _ 50,72 50,92 _ _ kb84,30"],d:['Hike the bell back between your legs like a football.','Snap the hips forward so the bell floats to chest height.','Let it fall back and hinge again.'],tip:'The power comes from the hips, not the arms.'},
+ {id:'bridge',n:'Glute bridge',c:'hinge',l:'em',t:'bw',p:[SUP,"14,86 24,88 48,72 36,90 46,90 _ _ 66,68 72,92 _ _"],d:['Lie on your back, knees bent, feet flat.','Press through the heels and lift the hips.','Squeeze at the top, lower slowly.'],tip:'Ribs down, do not arch the lower back.'},
+ {id:'kbbridge',n:'Glute bridge with kettlebell',c:'hinge',l:'mh',t:'kb',burn:1,p:["14,84 24,88 50,88 38,84 46,80 _ _ 64,70 72,92 _ _ kb50,81","14,86 24,88 48,72 36,72 44,65 _ _ 66,68 72,92 _ _ kb48,64"],d:['Lie down, rest the bell on your hips and hold it.','Drive the hips up, squeeze the glutes.','Pause one second at the top, lower slowly.'],tip:'Keep the bell steady with both hands.'},
+ {id:'lunge',n:'Reverse lunge',c:'lunge',l:'em',t:'bw',p:[HIPS,"46,29 46,40 46,68 53,54 47,66 _ _ 64,70 64,92 37,86 22,90"],d:['Stand tall, hands on hips.','Step one foot back and lower the back knee towards the floor.','Push through the front foot to return. Alternate legs.'],tip:'Front knee stays over the ankle.'},
+ {id:'kblunge',n:'Goblet reverse lunge',c:'lunge',l:'mh',t:'kb',burn:1,p:["50,13 50,24 50,52 55,38 57,30 _ _ 50,72 50,92 _ _ kb58,33","46,29 46,40 46,68 52,52 54,44 _ _ 64,70 64,92 37,86 22,90 kb57,47"],d:['Hold the bell at your chest.','Step back into a lunge, back knee close to the floor.','Drive up through the front heel. Alternate legs.'],tip:'Slow and controlled beats fast.'},
+ {id:'kpush',n:'Knee push-up',c:'push',l:'em',t:'bw',p:["86,55 78,60 56,77 78,75 78,91 _ _ 38,91 24,80 _ _","87,77 78,79 56,85 68,75 78,91 _ _ 38,91 24,80 _ _"],d:['Hands under shoulders, knees on the floor.','Lower the chest, elbows angled back.','Push the floor away to come up.'],tip:'Body in one line from knees to head.'},
+ {id:'push',n:'Push-up',c:'push',l:'h',t:'bw',p:[PLK,"88,77 78,81 46,86 68,76 78,91 _ _ 30,88 14,91 _ _"],d:['High plank, hands under shoulders.','Lower the whole body together.','Push back up. Drop to the knees when needed.'],tip:'Dropping to the knees mid-set is totally fine.'},
+ {id:'press',n:'Single-arm overhead press',c:'push',l:'mh',t:'kb',sd:1,burn:1,p:["50,13 50,24 50,52 54,36 56,26 50,38 50,53 50,72 50,92 _ _ kb59,22",OHP],d:['Hold the bell at the shoulder, wrist straight.','Press it straight up until the arm is locked.','Lower back to the shoulder. Switch arms at the beep.'],tip:'Squeeze glutes and belly so you do not lean back.'},
+ {id:'taps',n:'Plank shoulder taps',c:'push',l:'mh',t:'bw',p:[PLK,"87,57 78,62 46,77 84,72 80,62 78,76 78,91 30,84 14,91 _ _"],d:['High plank, feet a little wider than hips.','Tap one hand to the opposite shoulder.','Put it down and tap with the other hand.'],tip:'Hips stay still. Easier: knees down.'},
+ {id:'superman',n:'Superman',c:'pull',l:'emh',t:'bw',p:["86,84 76,88 44,89 87,89 98,89 _ _ 28,90 12,90 _ _","87,79 77,85 44,89 88,80 98,75 _ _ 28,88 12,83 _ _"],d:['Lie on your belly, arms reaching forward.','Lift arms, chest and legs a little off the floor.','Hold one second, lower slowly.'],tip:'Look at the floor, keep the neck long.'},
+ {id:'halo',n:'Kettlebell halo',c:'push',l:'emh',t:'kb',p:["50,13 50,24 50,52 58,30 58,18 _ _ 50,72 50,92 _ _ kb59,11","50,13 50,24 50,52 58,20 44,10 _ _ 50,72 50,92 _ _ kb40,7"],d:['Hold the bell upside down by the horns at chest height.','Circle it slowly around your head.','Change direction every round.'],tip:'Keep the belly tight and the hips still.'},
+ {id:'row',n:'Single-arm row',c:'pull',l:'emh',t:'kb',sd:1,burn:1,p:["74,38 66,44 40,56 66,58 66,72 60,58 54,70 52,74 56,92 32,74 26,92 kb66,79","74,38 66,44 40,56 55,44 60,58 60,58 54,70 52,74 56,92 32,74 26,92 kb60,64"],d:['Step one foot back, lean forward, free hand on the front knee.','Pull the bell to your hip, elbow close to the body.','Lower slowly. Switch arms at the beep.'],tip:'Flat back, look at the floor ahead.'},
+ {id:'squathold',n:'Squat hold',c:'squat',l:'emh',t:'bw',p:["49,33 47,44 38,70 60,44 73,42 _ _ 58,74 52,92 _ _"],d:['Sit down into a squat, thighs as low as comfortable.','Arms forward, chest up, weight in the heels.','Hold still and breathe.'],tip:'Easier: lean your back on a wall.'},
+ {id:'calfsquat',n:'Squat with calf raise',c:'squat',l:'em',t:'bw',p:["49,33 47,44 38,70 60,44 73,42 _ _ 58,74 52,92 _ _","50,9 50,20 50,48 51,6 52,-6 _ _ 50,68 50,88 _ _"],d:['Squat down, arms forward.','Stand up, rise onto your toes and reach up.','Lower the heels and squat again.'],tip:'Smooth and steady, hold a wall for balance if needed.'},
+ {id:'pulse',n:'Goblet squat pulses',c:'squat',l:'mh',t:'kb',burn:1,p:["49,33 47,44 38,70 54,56 58,48 _ _ 58,74 52,92 _ _ kb61,51","49,29 48,40 42,64 55,52 59,44 _ _ 60,72 52,92 _ _ kb62,47"],d:['Hold the bell at your chest and squat down.','Stay low and pulse up and down a few centimetres.','Keep the chest proud the whole time.'],tip:'The burn is the point. Stand up for two seconds if needed.'},
+ {id:'hplank',n:'High plank',c:'core',l:'emh',t:'bw',p:[PLK],d:['Hands under shoulders, arms straight, legs long.','Squeeze glutes and belly, body in one line.','Hold and breathe.'],tip:'Easier: knees on the floor.'},
+ {id:'legplank',n:'Plank with leg lift',c:'core',l:'mh',t:'bw',p:["84,65 76,70 46,80 76,90 88,90 _ _ 30,86 14,91 _ _","84,65 76,70 46,80 76,90 88,90 _ _ 30,86 14,91 29,77 12,74"],d:['Forearm plank, body in one line.','Lift one straight leg a little, hold one second.','Lower it and lift the other.'],tip:'Hips stay still and level.'},
+ {id:'kside',n:'Side plank on knees',c:'core',l:'e',t:'bw',sd:1,p:["80,64 72,70 46,80 72,90 84,90 72,58 72,46 30,90 18,80 _ _"],d:['Lie on your side, elbow under the shoulder, knees bent.','Lift the hips so knees, hips and head line up.','Hold. Switch sides at the beep.'],tip:'Push the floor away with the elbow.'},
+ {id:'plank',n:'Forearm plank',c:'core',l:'emh',t:'bw',p:["84,65 76,70 46,80 76,90 88,90 _ _ 30,86 14,91 _ _"],d:['Elbows under shoulders, legs long.','Squeeze glutes and belly, body in one line.','Breathe slowly and hold.'],tip:'Easier: drop the knees to the floor.'},
+ {id:'side',n:'Side plank',c:'core',l:'mh',t:'bw',sd:1,p:["80,64 72,70 43,80 72,90 84,90 72,58 72,46 28,86 14,91 _ _"],d:['Lie on your side, elbow under the shoulder.','Lift the hips so the body is in a straight line.','Hold. Switch sides at the beep.'],tip:'Easier: bottom knee on the floor.'},
+ {id:'crunch',n:'Crunch',c:'core',l:'em',t:'bw',p:["14,84 24,88 50,88 22,80 14,82 _ _ 64,70 72,92 _ _","22,72 31,79 50,88 30,68 20,70 _ _ 64,70 72,92 _ _"],d:['Lie down, knees bent, fingertips behind the head.','Curl the shoulders off the floor.','Lower with control.'],tip:'Do not pull on the neck, look at the ceiling.'},
+ {id:'situp',n:'Sit-up',c:'core',l:'mh',t:'bw',p:["12,84 22,88 46,88 32,82 40,78 _ _ 62,68 74,92 _ _","59,55 54,64 46,88 66,58 78,58 _ _ 62,68 74,92 _ _"],d:['Lie down, knees bent, arms reaching forward.','Roll up one vertebra at a time until you sit tall.','Roll back down slowly.'],tip:'Anchor the feet under a sofa if needed.'},
+ {id:'bike',n:'Bicycle crunch',c:'core',l:'mh',t:'bw',p:["22,72 31,79 50,88 30,68 20,70 _ _ 44,68 58,72 68,82 86,80","22,72 31,79 50,88 30,68 20,70 _ _ 68,82 86,80 44,68 58,72"],d:['Shoulders up, hands lightly behind the head.','Bring one knee in and turn the opposite elbow toward it.','Switch sides in a slow pedalling motion.'],tip:'Slow is harder and better.'},
+ {id:'rev',n:'Reverse crunch',c:'core',l:'mh',t:'bw',p:["14,84 24,88 50,88 36,90 46,90 _ _ 50,66 72,66 _ _","14,84 24,88 52,82 36,90 46,90 _ _ 40,62 60,54 _ _"],d:['Lie on your back, knees bent at 90 degrees above the hips.','Curl the hips off the floor, knees toward the chest.','Lower slowly without swinging.'],tip:'Press the arms into the floor for support.'},
+ {id:'bug',n:'Dead bug',c:'core',l:'emh',t:'bw',p:["14,84 24,88 50,88 24,75 24,62 _ _ 50,66 72,66 _ _","14,84 24,88 50,88 13,80 3,78 24,75 24,62 50,66 72,66 70,84 92,86"],d:['Lie on your back, arms up, knees above the hips.','Lower one arm and the opposite leg towards the floor.','Return and switch sides.'],tip:'Lower back stays pressed into the floor.'},
+ {id:'bird',n:'Bird dog',c:'core',l:'em',t:'bw',p:[FOURS,"82,60 72,66 42,66 85,64 97,62 72,78 72,91 42,90 22,91 26,66 10,66"],d:['On hands and knees, back flat.','Reach one arm forward and the opposite leg back.','Hold a second, return, switch sides.'],tip:'Keep the hips level like a table.'},
+ {id:'twist',n:'Russian twist with kettlebell',c:'core',l:'mh',t:'kb',p:["34,55 39,64 46,88 47,74 56,70 _ _ 62,68 76,84 _ _ kb60,70","34,55 39,64 46,88 44,76 50,82 _ _ 62,68 76,84 _ _ kb54,86"],d:['Sit, lean back a little, hold the bell at your chest.','Turn the chest and tap the bell beside one hip.','Turn to the other side.'],tip:'Keep the feet down if your back complains.'},
+ {id:'climb',n:'Mountain climbers',c:'cardio',l:'mh',t:'bw',p:["87,57 78,62 46,77 78,76 78,91 _ _ 60,76 50,86 30,84 14,91","87,57 78,62 46,77 78,76 78,91 _ _ 30,84 14,91 60,76 50,86"],d:['High plank, hands under shoulders.','Drive one knee toward the chest, then switch.','Keep a steady rhythm.'],tip:'Slower and controlled is fine.'},
+ {id:'tgu',n:'Turkish get-up',c:'tgu',l:'h',t:'kb',sd:1,w:60,p:["14,84 24,88 50,88 26,74 26,60 _ _ 64,70 72,92 72,90 92,90 kb26,53","36,54 38,64 46,88 40,50 42,36 30,76 24,90 62,70 72,92 68,90 88,90 kb43,29",OHP],d:['Lie down, bell pressed up in one hand, same-side knee bent.','Roll to the elbow, then the hand, lift the hips, sweep the leg under to a kneel.','Stand up with the arm locked overhead, then reverse slowly. Switch sides at the beep.'],tip:'Eyes on the bell. One slow, clean rep beats rushing.'},
+
+ {id:'child',n:"Child's pose",c:'cool',l:'emh',t:'bw',p:["62,85 54,82 28,78 68,88 84,90 _ _ 44,90 24,91 _ _"],d:['Kneel, sit back onto your heels.','Walk the hands forward, forehead down.','Breathe deep into the back.'],tip:''},
+ {id:'catcow',n:'Cat-cow',c:'cool',l:'emh',t:'bw',p:["80,62 72,66 42,66 72,78 72,91 _ _ 42,90 22,91 _ _ q57,52","80,58 72,66 42,66 72,78 72,91 _ _ 42,90 22,91 _ _ q57,76"],d:['On hands and knees.','Round the back up like a cat, breathing out.','Let the belly sink and look up, breathing in.'],tip:''},
+ {id:'fold',n:'Standing forward fold',c:'cool',l:'emh',t:'bw',p:["60,86 57,76 48,52 58,86 60,92 _ _ 52,72 50,92 _ _"],d:['Stand, knees soft.','Fold forward and let the head and arms hang.','Sway gently side to side.'],tip:''},
+ {id:'ham',n:'Seated hamstring stretch',c:'cool',l:'emh',t:'bw',p:["53,62 46,69 30,88 58,76 70,84 _ _ 52,89 74,89 _ _"],d:['Sit with legs straight in front.','Reach toward the toes with a long back.','Hold and breathe, no bouncing.'],tip:''},
+ {id:'quad',n:'Standing quad stretch',c:'cool',l:'emh',t:'bw',sd:1,p:["50,13 50,24 50,52 45,39 40,55 58,34 66,26 51,72 41,56 50,72 50,92"],d:['Stand on one leg, hold a wall if needed.','Pull the other heel toward your glutes.','Knees together. Switch at the beep.'],tip:''},
+];
+/* Full instructions per move: s setup, x steps, b breathing, m common mistakes, e easier option */
+const DET={
+march:{s:'Stand tall, feet hip-width apart, arms relaxed.',x:['March on the spot, lifting one knee at a time towards hip height.','Swing the opposite arm forward with each knee.','Land softly on the ball of the foot.','Raise the knees a little higher as you warm up.'],b:'Breathe easily through the nose.',m:['Leaning back as the knee comes up.','Stomping heavily.'],e:'Keep the knees lower and the pace slow.'},
+jacks:{s:'Feet together, arms by your sides, knees soft.',x:['Jump the feet out a bit wider than the shoulders.','At the same time swing straight arms out and up over your head.','Jump the feet back together as the arms come down.','Keep a light, steady rhythm.'],b:'Breathe in a steady rhythm. Do not hold your breath.',m:['Landing on straight, locked knees.','Landing flat-footed and heavy.'],e:'Step one foot out to the side at a time instead of jumping.'},
+circles:{s:'Stand tall, feet hip-width, arms straight out to the sides at shoulder height.',x:['Draw small forward circles with the hands.','Make the circles slowly bigger every few seconds.','At the halfway point, switch to backward circles.','Keep the arms long and the elbows straight.'],b:'Breathe calmly.',m:['Shrugging the shoulders up to the ears.','Arching the lower back.'],e:'Keep the circles small, or bend the elbows.'},
+hinge:{s:'Feet hip-width, knees slightly bent, hands on your hips.',x:['Push your hips straight back, as if closing a car door with your bum.','Let your chest tip forward with a flat back until you feel a stretch in the back of the thighs.','Keep the shins almost vertical. The knees only bend softly.','Squeeze the glutes and drive the hips forward to stand tall.'],b:'Breathe in as you hinge, out as you stand.',m:['Rounding the back.','Turning it into a squat by bending the knees a lot.'],e:'Make the movement smaller.'},
+reach:{s:'Feet a little wider than hips, toes slightly out.',x:['Sit down into a squat, arms reaching forward for balance.','Pause briefly at a comfortable depth.','Stand up and reach both arms high overhead.','Lower the arms and repeat, slowly.'],b:'Breathe in on the way down, out as you reach up.',m:['Heels lifting off the floor.','Knees collapsing inward.'],e:'Squat only halfway down.'},
+goblet:{s:'Feet a bit wider than hips, toes turned slightly out. Hold the kettlebell by the horns (the sides of the handle) close to your chest, elbows pointing down.',x:['Brace your belly as if someone is about to poke it.','Sit down between your heels, chest up and the bell close.','Go as low as you can with a flat back, elbows brushing the inside of the knees.','Push through the whole foot and stand tall, squeezing the glutes at the top.'],b:'Breathe in on the way down, out as you stand.',m:['Knees caving in. Push them out over the toes.','Heels lifting. Keep the weight on the whole foot.','The bell drifting away from the chest.'],e:'Squat down to a chair or sofa and stand back up.'},
+bwsquat:{s:'Feet hip-width or a bit wider, toes slightly out, arms by your sides.',x:['Push the hips back and bend the knees as if sitting on a chair.','Raise the arms forward for balance as you go down.','Go down until the thighs are about parallel to the floor, or as low as is comfortable.','Drive through the heels and stand up, squeezing the glutes.'],b:'In on the way down, out on the way up.',m:['Knees caving in.','Rounding the back at the bottom.'],e:'Squat down to a chair.'},
+sumo:{s:'Wide stance, feet well outside the hips, toes turned out about 45 degrees. Hold the bell by the handle with both hands, arms long, bell hanging between your legs.',x:['Brace the belly and keep the chest tall.','Bend the knees and sink the hips straight down, pushing the knees out over the toes.','Lower until the bell almost touches the floor or the thighs are parallel.','Press through the heels and stand up, squeezing the glutes and inner thighs.'],b:'In on the way down, out as you stand.',m:['Leaning forward with a round back.','Knees falling inward.'],e:'Do it without the bell, hands at your chest.'},
+dead:{s:'Feet hip-width, kettlebell on the floor between your feet, in line with the ankles.',x:['Push the hips back and bend the knees slightly until you can grab the handle with both hands. Back flat, chest proud.','Pull the shoulders down and back, arms straight. Brace the belly.','Stand up by driving the hips forward and pushing the floor away.','At the top stand tall and squeeze the glutes, without leaning back.','Lower the bell the same way: hips back first, then knees.'],b:'Breathe in and brace at the bottom, breathe out at the top.',m:['Rounding the back to reach the bell.','Lifting with the arms instead of the hips.','Leaning back at the top.'],e:'Put the bell on a low step or a stack of books so you do not have to go so low.'},
+swing:{s:'Feet a little wider than hips, bell on the floor about 30 cm in front of you. Be comfortable with the deadlift first.',x:['Hinge at the hips, grab the handle with both hands and tilt the bell towards you.','Hike it back between your legs, high up near the groin, forearms against the inner thighs.','Snap the hips forward and squeeze the glutes hard. The bell floats up to chest height. The arms only guide it.','Let it fall back. Wait until it is close to your body, then hinge again.','To stop, let it swing back once more and set it down in front of you.'],b:'A short, sharp breath out at the top of every swing.',m:['Squatting instead of hinging.','Lifting the bell with the arms or shoulders.','Leaning back at the top.'],e:'Kettlebell deadlift, or small swings only to hip height.'},
+bridge:{s:'Lie on your back, knees bent, feet flat and hip-width apart, heels close to your bum. Arms on the floor by your sides.',x:['Press the lower back gently into the floor.','Push through the heels and lift the hips until knees, hips and shoulders form a line.','Squeeze the glutes hard at the top for one second.','Lower slowly, one vertebra at a time.'],b:'Out as you lift, in as you lower.',m:['Arching the lower back at the top.','Pushing through the toes instead of the heels.'],e:'Smaller lift, shorter hold.'},
+kbbridge:{s:'Lie on your back, knees bent, feet flat. Place the kettlebell on your hip bones and hold it steady with both hands.',x:['Brace the belly and press through the heels.','Lift the hips until knees, hips and shoulders form a straight line.','Squeeze the glutes for one second at the top.','Lower slowly with control.'],b:'Out as you lift, in as you lower.',m:['Letting the bell roll around. Hold it firmly.','Over-arching the lower back.'],e:'Do it without the bell.'},
+wsquat:{s:'Feet wide apart, well outside the hips, toes turned out about 45 degrees. Hands together at your chest.',x:['Brace the belly and keep the chest tall.','Bend the knees and sink the hips straight down, pushing the knees out in line with the toes.','Lower until the thighs are about parallel, or as low as is comfortable.','Press through the heels and stand up, squeezing the glutes and inner thighs.'],b:'In on the way down, out as you stand.',m:['Knees falling inward past the toes.','Leaning forward.'],e:'Go only halfway down.'},
+bss:{s:'Stand about one big step in front of a knee-high chair, bench or sofa, facing away from it. Put the top of one foot on the seat behind you. The front foot is flat, far enough forward that the front knee stays over the ankle when you go down.',x:['Hands on the hips, chest tall, brace the belly.','Bend the front knee and lower straight down. The back knee travels towards the floor.','Stop when the front thigh is about level with the floor, or as low as is comfortable.','Push through the front heel to stand up, squeezing the glute of the front leg.','At the beep, switch legs.'],b:'In on the way down, out as you push up.',m:['Front foot too close to the chair, so the knee shoots far forward.','Pushing off the back foot. The front leg does the work.','Leaning forward a lot.'],e:'Back foot on a lower step, or do a normal reverse lunge.'},
+kbbss:{s:'Back foot on a knee-high chair, bench or sofa, front foot one big step forward. Hold the bell in the hand on the same side as the back leg, arm long.',x:['Stand tall, shoulders level, belly braced.','Lower straight down until the front thigh is about level, bell hanging close to the body.','Drive up through the front heel and squeeze the front glute at the top.','Keep the shoulders level, do not let the bell pull you sideways.','At the beep, switch legs and hands.'],b:'In on the way down, out as you push up.',m:['Front foot too close to the chair.','Twisting towards the bell.','Bouncing at the bottom.'],e:'Do it without the bell, or hold the 6 kg bell at your chest.'},
+aroundbody:{s:'Stand tall, feet hip-width, holding the bell by the handle in front of your hips with one hand.',x:['Brace the belly and keep the hips still.','Swing the bell round behind you and pass it to the other hand behind your back.','Bring it round to the front and pass it again.','Keep it smooth and close to the body. Change direction at the beep.'],b:'Breathe steadily.',m:['Moving the hips with the bell.','Holding the breath.'],e:'Go slower, or use the 6 kg bell.'},
+fig8:{s:'Feet wider than hips, knees soft, small hinge at the hips, flat back. Bell in one hand.',x:['Pass the bell between your legs from front to back.','Grab it with the other hand behind the leg.','Bring it round that leg to the front and pass it back through.','Keep going in a figure 8 pattern.'],b:'Breathe steadily.',m:['Rounding the back.','Looking down at the bell.'],e:'Slower passes with the 6 kg bell.'},
+suitcase:{s:'Feet hip-width, bell on the floor next to the outside of one foot.',x:['Push the hips back and bend the knees until you can grab the handle. Flat back.','Brace the belly and stand up, keeping the shoulders level.','Squeeze the glutes at the top.','Lower the same way. At the beep, switch sides.'],b:'Breathe in at the bottom, out as you stand.',m:['Leaning towards the bell.','Rounding the back.'],e:'Put the bell on a step so it is higher.'},
+floorpress:{s:'Lie on your back, knees bent, feet flat. Hold the bell in one hand at the side of your chest, upper arm on the floor.',x:['Brace the belly.','Press the bell straight up until the arm is straight over the shoulder.','Lower slowly until the elbow touches the floor.','At the beep, switch arms.'],b:'Out as you press, in as you lower.',m:['Bent wrist.','Dropping the bell fast.'],e:'Use the 6 kg bell or both hands.'},
+bentrow:{s:'Feet hip-width. Hinge forward with a flat back until the torso is at about 45 degrees. Hold the bell by the handle with both hands, arms long.',x:['Brace the belly.','Pull the bell towards your belly button, elbows close to the body.','Squeeze the shoulder blades together.','Lower slowly.'],b:'Out as you pull, in as you lower.',m:['Standing up as you pull.','Rounded back.'],e:'Hinge less and use the 6 kg bell.'},
+curtsy:{s:'Stand tall, feet hip-width, bell held by the horns at your chest.',x:['Step one foot diagonally behind the other, like a curtsy.','Bend both knees and lower the back knee towards the floor.','Push through the front heel to come back up.','Alternate legs.'],b:'In on the way down, out as you push up.',m:['Front knee caving in.','Twisting the shoulders.'],e:'Without the bell, holding a chair.'},
+thruster:{s:'Feet a bit wider than hips, bell held by the horns at your chest.',x:['Squat down, chest up.','Stand up with power.','Use that drive to press the bell overhead with both hands.','Bring it back to the chest and go into the next squat.'],b:'In on the way down, out as you press.',m:['Arching the back at the top.','Pressing before the legs are straight.'],e:'Squat and press as two separate moves, or use the 6 kg bell.'},
+kbbug:{s:'Lie on your back. Hold the bell with both hands straight up over the chest. Knees above the hips, bent at 90 degrees.',x:['Press the lower back into the floor.','Slowly lower one leg until the heel almost touches the floor.','Bring it back and lower the other leg.','The bell stays still over the chest.'],b:'Out as the leg goes down.',m:['Lower back lifting.','Bell drifting over the face.'],e:'Tap the heel with a bent knee.'},
+suitmarch:{s:'Stand tall, bell in one hand by your side, arm long.',x:['Brace the belly.','Lift one knee to hip height, then the other, slowly.','Stay tall. Do not lean towards the bell.','At the beep, switch hands.'],b:'Breathe steadily.',m:['Leaning to one side.','Rushing.'],e:'Lift the knees lower.'},
+sidelunge:{s:'Feet wide apart, toes forward, bell held by the horns at your chest.',x:['Shift your weight to one side, bend that knee and push the hips back.','The other leg stays straight. Both feet stay flat.','Push back to the middle.','Go to the other side.'],b:'In on the way down, out as you push back.',m:['Knee going past the toes.','Heel lifting.'],e:'Smaller steps, without the bell.'},
+curl:{s:'Stand tall, feet hip-width. Hold the bell by the horns in front of your thighs.',x:['Keep the elbows close to your body.','Curl the bell up to your chest.','Pause at the top.','Lower slowly until the arms are straight.'],b:'Out as you curl, in as you lower.',m:['Swinging the body.','Elbows drifting forward.'],e:'Use the 6 kg bell.'},
+oneswing:{s:'Like the two-hand swing, with one hand on the handle and the other arm free.',x:['Hike the bell back between the legs.','Snap the hips forward and let the bell float to chest height.','Let it fall back and hinge again.','At the beep, switch hands.'],b:'Sharp breath out at the top.',m:['Twisting the shoulders.','Lifting with the arm.'],e:'Two-hand swing.'},
+squathold:{s:'Feet a bit wider than hips, toes slightly out.',x:['Sit down into a squat, thighs as close to parallel as is comfortable.','Arms forward, chest up, weight on the heels and mid-foot.','Hold still and keep the knees pushed out.','If you need a short break, stand up, then sink back down.'],b:'Keep breathing slowly. Never hold your breath in a hold.',m:['Knees drifting inward.','Rounding the back.'],e:'Lean your back against a wall (wall sit), or hold higher.'},
+calfsquat:{s:'Feet hip-width, arms by your sides.',x:['Squat down, arms forward.','Stand up and keep going: rise onto your toes and reach up.','Hold on the toes for a moment.','Lower the heels slowly and squat again.'],b:'In on the way down, out on the way up.',m:['Wobbling on the toes. Brace the belly.','Rushing.'],e:'Hold a wall for balance.'},
+pulse:{s:'Goblet position: bell at your chest, feet a bit wider than hips.',x:['Squat down to your lowest comfortable depth.','Rise up about a hand\'s width and sink back down, in small steady pulses.','Keep the chest proud and the bell close.','Stay low for the whole interval.'],b:'Short steady breaths. Do not hold your breath.',m:['Standing up too high between pulses.','Letting the knees cave in.'],e:'Without the bell, or with short pauses standing up.'},
+hplank:{s:'Hands on the floor under the shoulders, arms straight, legs straight back, feet hip-width.',x:['Push the floor away so the upper back does not sag.','Squeeze the glutes and pull the belly button in.','Body in one straight line from head to heels.','Hold and breathe.'],b:'Slow, steady breathing.',m:['Hips sagging towards the floor.','Bum sticking up high.'],e:'Knees on the floor.'},
+legplank:{s:'Forearm plank: elbows under shoulders, body in a straight line.',x:['Brace the belly and glutes.','Lift one straight leg a few centimetres, without twisting the hips.','Hold for a second, then lower it.','Repeat with the other leg.'],b:'Breathe out as the leg lifts.',m:['Hips rotating or rising.','Lifting the leg too high and arching the back.'],e:'Normal plank, or on the knees.'},
+kside:{s:'Lie on your side, elbow under the shoulder, knees bent so the feet are behind you.',x:['Press the forearm into the floor.','Lift the hips so knees, hips and head are in a straight line.','Top hand on the hip or reaching up.','Hold. At the beep, switch sides.'],b:'Breathe slowly.',m:['Hips dropping.','Shoulder sinking towards the ear.'],e:'Shorter holds with small breaks.'},
+plank:{s:'Forearms on the floor, elbows under the shoulders, legs straight back, feet hip-width.',x:['Lift the body so it rests on the forearms and toes.','Squeeze the glutes and pull the belly in.','Keep the neck long, eyes on the floor.','Hold the straight line.'],b:'Slow, steady breaths.',m:['Hips sagging.','Bum too high.','Holding the breath.'],e:'Knees on the floor.'},
+side:{s:'Lie on your side, elbow under the shoulder, legs straight and stacked.',x:['Press into the forearm and lift the hips.','Body in a straight line from head to feet.','Top arm on the hip or reaching up.','Hold. At the beep, switch sides.'],b:'Keep breathing.',m:['Hips sagging.','Rolling forward or back.'],e:'Bottom knee on the floor.'},
+crunch:{s:'Lie on your back, knees bent, feet flat, fingertips lightly behind the head.',x:['Pull the belly in and press the lower back into the floor.','Curl the head and shoulders off the floor, ribs towards hips.','Pause for a moment at the top.','Lower slowly.'],b:'Out as you curl up, in as you lower.',m:['Pulling the head with the hands.','Using momentum.'],e:'Arms crossed on the chest, smaller movement.'},
+situp:{s:'Lie on your back, knees bent, feet flat, arms reaching forward.',x:['Tuck the chin slightly and curl up one vertebra at a time.','Come all the way up until you sit tall.','Roll back down slowly, one vertebra at a time.','Feet stay on the floor.'],b:'Out on the way up, in on the way down.',m:['Throwing the arms to swing up.','Dropping back down fast.'],e:'Go only halfway up, or anchor the feet under a sofa.'},
+bike:{s:'Lie on your back, hands lightly behind the head, shoulders lifted, knees above the hips.',x:['Stretch one leg out long while pulling the other knee in.','Turn the opposite elbow towards the bent knee. Rotate from the ribs.','Switch sides in a slow pedalling motion.','Keep the lower back on the floor.'],b:'Breathe out on each twist.',m:['Pulling on the neck.','Going too fast.'],e:'Keep the straight leg higher and move more slowly.'},
+rev:{s:'Lie on your back, arms by your sides, palms down. Lift the knees above the hips, bent at 90 degrees.',x:['Pull the belly in.','Curl the hips off the floor, bringing the knees towards the chest.','Pause briefly.','Lower the hips slowly back down without swinging the legs.'],b:'Out as you curl, in as you lower.',m:['Swinging the legs for momentum.','Lifting the head and straining the neck.'],e:'Smaller movement, feet tapping the floor between reps.'},
+bug:{s:'Lie on your back, arms straight up towards the ceiling, knees above the hips bent at 90 degrees.',x:['Press the lower back into the floor and keep it there.','Slowly lower one arm overhead and the opposite leg towards the floor.','Stop just before the lower back lifts.','Return to the start and switch sides.'],b:'Breathe out as you lower the arm and leg.',m:['Lower back arching off the floor.','Moving too fast.'],e:'Move only the legs, or just tap the heel to the floor.'},
+bird:{s:'On hands and knees: hands under shoulders, knees under hips, back flat.',x:['Brace the belly so the back stays still.','Reach one arm forward and the opposite leg straight back.','Hold for a moment, long from fingertips to heel.','Return and switch sides.'],b:'Breathe out as you reach.',m:['Twisting the hips.','Lifting the leg too high and arching the back.'],e:'Move only the arms, or only the legs.'},
+twist:{s:'Sit on the floor, knees bent, heels on the floor. Hold the bell at your chest. Lean back slightly with a long back.',x:['Brace the belly.','Rotate the chest to one side and bring the bell beside the hip.','Come back through the middle and rotate to the other side.','Move with control. The rotation comes from the ribs, not the arms.'],b:'Breathe out on each twist.',m:['Rounding the back.','Moving only the arms.'],e:'Without the bell, or with a smaller rotation.'},
+climb:{s:'High plank: hands under shoulders, body in a straight line.',x:['Drive one knee towards the chest.','Return it and bring the other knee in.','Keep alternating in a steady rhythm.','Keep the hips low and level.'],b:'Steady, rhythmic breathing.',m:['Bum high in the air.','Shoulders drifting behind the hands.'],e:'Slow step-ins, one leg at a time.'},
+tgu:{s:'Lie on your back. Hold the bell in one hand and press it up with a straight arm. Bend the knee on the same side, foot flat. The other arm and leg lie on the floor at about 45 degrees.',x:['Roll onto the opposite elbow, eyes on the bell.','Push up onto the hand, then lift the hips into a bridge.','Sweep the straight leg back under you into a kneeling position.','Lift the hand off the floor so the torso is upright, then stand up with the bell locked overhead.','Reverse every step slowly back to the floor. At the beep, switch sides.'],b:'Breathe calmly. Do not hold your breath between the steps.',m:['Taking your eyes off the bell.','A bent wrist or elbow under the bell.','Rushing the steps.'],e:'Practise only the first two steps, or use the 6 kg bell.'},
+taps:{s:'High plank, hands under shoulders, feet a bit wider than hips.',x:['Brace the belly and squeeze the glutes.','Lift one hand and tap the opposite shoulder.','Put it back down and tap with the other hand.','Keep the hips as still as possible.'],b:'Breathe out on each tap.',m:['Hips rocking side to side.','Feet too close together.'],e:'Knees on the floor.'},
+superman:{s:'Lie on your belly, arms straight forward, legs straight back.',x:['Squeeze the glutes.','Lift the arms, chest and legs a few centimetres off the floor.','Hold for one or two seconds.','Lower slowly.'],b:'Breathe out as you lift.',m:['Cranking the head up.','Lifting too high and pinching the lower back.'],e:'Lift only the arms, then only the legs.'},
+halo:{s:'Stand tall, feet hip-width. Hold the bell upside down by the horns at chest height.',x:['Move the bell around one side of your head, close to the head.','Pass it behind the head at neck level.','Bring it round the other side back to the front.','Change direction each lap.'],b:'Breathe steadily.',m:['Hips moving or the back arching.','The bell swinging far away from the head.'],e:'Smaller circles, or hold the bell by the handle the right way up.'},
+press:{s:'Stand tall, feet hip-width. Hold the bell at the shoulder in the rack position: handle diagonal in the palm, bell resting on the outside of the forearm, wrist straight, elbow close to the body.',x:['Squeeze the glutes and brace the belly.','Press the bell straight up until the arm is locked, biceps next to the ear.','Pause at the top.','Lower it under control back to the shoulder. At the beep, switch arms.'],b:'Out as you press, in as you lower.',m:['Leaning back to push the bell up.','A bent wrist.','The elbow flaring far out to the side.'],e:'Use the 6 kg bell, or press from a kneeling position.'},
+row:{s:'Step one foot back. Lean forward with a flat back, free hand on the front knee. Hold the bell in the hand on the side of the back leg, arm hanging straight.',x:['Brace the belly, shoulders level.','Pull the bell towards your hip, elbow sliding close to the body.','Squeeze the shoulder blade back at the top.','Lower slowly until the arm is straight. At the beep, switch arms.'],b:'Out as you pull, in as you lower.',m:['Twisting the torso to lift the bell.','Shrugging the shoulder up.','A rounded back.'],e:'Lean the free hand on a chair or sofa.'},
+lunge:{s:'Stand tall, feet hip-width, hands on hips.',x:['Take a big step back with one foot, landing on the ball of the foot.','Bend both knees and lower the back knee towards the floor.','Keep the front knee over the ankle and the torso upright.','Push through the front heel to come back. Alternate legs.'],b:'In on the way down, out as you push up.',m:['The front knee shooting far past the toes.','A step that is too short.','Leaning forward.'],e:'Hold a chair for balance and go less deep.'},
+kblunge:{s:'Hold the kettlebell by the horns at your chest, feet hip-width.',x:['Step back with one foot into a lunge.','Lower the back knee close to the floor, chest up, bell close.','The front knee stays over the ankle.','Drive through the front heel to stand. Alternate legs.'],b:'In on the way down, out as you push up.',m:['Wobbling. Keep the feet hip-width apart, like on train tracks.','Leaning forward with the bell.'],e:'Without the bell.'},
+kpush:{s:'Hands slightly wider than shoulders, knees on the floor behind you, body in a line from knees to head.',x:['Brace the belly and glutes.','Bend the elbows to about 45 degrees from the body and lower the chest towards the floor.','Go as low as you can while keeping the straight line.','Push the floor away to straighten the arms.'],b:'In on the way down, out as you push.',m:['Hips sticking up.','Elbows flaring straight out to the sides.','The head dropping first.'],e:'Push-ups against a wall or kitchen counter.'},
+push:{s:'High plank, hands a little wider than shoulders, feet hip-width, body straight.',x:['Brace the belly and glutes.','Lower the whole body together, elbows at about 45 degrees.','Bring the chest close to the floor.','Push back up to straight arms.'],b:'In on the way down, out as you push.',m:['Hips sagging.','Only the head moving down.'],e:'Drop to the knees mid-set.'},
+child:{s:'Kneel with the big toes together and the knees apart.',x:['Sit the hips back towards the heels.','Walk the hands forward and lower the chest.','Rest the forehead on the floor.','Relax the shoulders.'],b:'Deep, slow breaths into the back.',m:['Forcing the hips down if the knees hurt.'],e:'Put a pillow under the hips or forehead.'},
+catcow:{s:'On hands and knees, hands under shoulders, knees under hips.',x:['Breathe out and round the back up like a cat, chin to chest.','Breathe in, let the belly sink and look slightly up.','Move slowly between the two positions.','Follow your breath.'],b:'Out on the cat, in on the cow.',m:['Moving fast.'],e:'Make the movement smaller.'},
+fold:{s:'Stand with feet hip-width, knees soft.',x:['Hinge forward from the hips.','Let the head, neck and arms hang heavy.','Sway gently side to side.','Roll up slowly at the end.'],b:'Long, slow breaths out.',m:['Locking the knees.'],e:'Bend the knees more, or rest the hands on the thighs.'},
+ham:{s:'Sit with your legs straight in front of you, toes pointing up.',x:['Sit tall.','Hinge forward from the hips, reaching towards the toes.','Stop at a gentle stretch in the back of the thighs.','Hold. No bouncing.'],b:'Breathe slowly and relax a little more on each breath out.',m:['Rounding hard through the back.','Bouncing.'],e:'Bend the knees slightly, or loop a towel around the feet.'},
+quad:{s:'Stand tall. Hold a wall or a chair if needed.',x:['Bend one knee and hold the ankle behind you.','Pull the heel towards your bum.','Knees together, hips pushed slightly forward.','Hold. At the beep, switch legs.'],b:'Slow, calm breaths.',m:['Arching the lower back.','The knee drifting out to the side.'],e:'Lie on your side and hold the top ankle.'},
+stepup:{s:'Stand facing a sturdy chair, bench or step about knee height, placed against a wall so it cannot slide. Put one whole foot on top.',x:['Lean slightly forward over the top foot.','Press through the heel and stand up tall on the chair. Bring the back foot up next to it or just lift the knee.','Step back down with control, the same foot first.','Keep the same leg on top until the beep, then switch.'],b:'Breathe out as you step up, in as you step down.',m:['Pushing off the floor with the back foot.','Front knee falling inward.'],e:'Use a lower step or a stair.'},
+curtsybw:{s:'Stand tall, feet hip-width, hands on your hips.',x:['Step your right foot back and diagonally behind your left foot.','Bend both knees and lower until the front thigh is nearly level with the floor.','Push through the front heel to come back to standing.','Repeat on the other side, alternating.'],b:'Breathe in as you lower, out as you stand.',m:['Twisting the hips toward the back leg.','Front knee caving inward.'],e:'Lower only halfway, or hold a chair for balance.'},
+sidelungebw:{s:'Stand with feet together, hands clasped in front of your chest.',x:['Take a wide step to one side, toes pointing forward.','Push your hips back and bend that knee, keeping the other leg straight.','Lower until you feel a stretch in the inner thigh of the straight leg.','Push off the bent leg to return to the middle. Alternate sides.'],b:'Breathe in as you step out, out as you push back.',m:['Knee shooting past the toes.','Rounding the back.'],e:'Take a smaller step and sit back less deep.'},
+jumpsquat:{s:'Stand with feet shoulder-width apart, arms by your sides.',x:['Sit down into a squat, arms swinging back.','Drive through the whole foot and jump straight up, arms swinging up.','Land softly on the balls of the feet and roll down to the heels.','Sink straight into the next squat.'],b:'Breathe in as you squat, out as you jump.',m:['Landing with straight knees.','Knees collapsing inward on landing.'],e:'Do a fast squat and rise onto your toes instead of jumping.'},
+slbridge:{s:'Lie on your back, knees bent, feet flat. Straighten one leg so the thighs stay level.',x:['Press through the heel of the bent leg.','Lift the hips until the body is in a line from shoulder to knee.','Squeeze the glute at the top for a second.','Lower slowly. Switch legs at the beep.'],b:'Breathe out as you lift, in as you lower.',m:['Hips tilting to one side.','Arching the lower back at the top.'],e:'Do the regular glute bridge with both feet down.'},
+donkey:{s:'On hands and knees, hands under shoulders, knees under hips.',x:['Keep one knee bent at 90 degrees.','Press that foot up toward the ceiling until the thigh is level with the floor.','Squeeze the glute at the top.','Lower the knee just above the floor and repeat. Switch legs at the beep.'],b:'Breathe out as you lift, in as you lower.',m:['Arching the lower back to lift higher.','Swinging the leg with momentum.'],e:'Make the lift smaller and slower.'},
+hydrant:{s:'On hands and knees, hands under shoulders, knees under hips.',x:['Keep the knee bent at 90 degrees.','Lift it out to the side until the thigh is about level with the hips.','Hold for a moment, feeling the side of the glute.','Lower with control. Switch sides at the beep.'],b:'Breathe out as you lift, in as you lower.',m:['Shifting the whole body away from the lifting leg.','Rushing the reps.'],e:'Lift the knee only a little.'},
+updown:{s:'Forearm plank, elbows under shoulders, feet hip-width or wider.',x:['Place one hand where the elbow was and press up.','Bring the other hand up into a high plank.','Lower back to one forearm, then the other.','Change the leading arm each time.'],b:'Breathe steadily, do not hold your breath.',m:['Hips rocking side to side.','Hips piking up high.'],e:'Do it with the knees on the floor.'},
+heeltap:{s:'Lie on your back, knees bent, feet flat and a little wider than the hips. Lift head and shoulders slightly.',x:['Reach your right hand toward your right heel by bending sideways.','Come back to the middle.','Reach your left hand toward your left heel.','Keep alternating at a steady pace.'],b:'Breathe out on each reach.',m:['Pulling on the neck.','Letting the shoulders drop to the floor between reps.'],e:'Rest the head on the floor and just slide the hands toward the heels.'},
+flutter:{s:'Lie on your back, legs straight, hands flat under your bum.',x:['Press the lower back into the floor and lift both legs a little off the floor.','Move the legs up and down in small, quick, alternating kicks.','Keep the legs long and the toes soft.','Keep the movement small and controlled.'],b:'Breathe steadily through the whole set.',m:['Lower back lifting off the floor.','Big, swinging kicks.'],e:'Lift the legs higher toward the ceiling, or bend the knees.'},
+hollow:{s:'Lie on your back, arms reaching overhead, legs long.',x:['Press the lower back firmly into the floor.','Lift your arms, head and shoulders off the floor.','Lift your legs a little off the floor, toes pointed.','Hold the shape and breathe.'],b:'Short, steady breaths. Do not hold your breath.',m:['Lower back arching off the floor.','Tension in the neck.'],e:'Bend the knees to 90 degrees and keep the hands by your thighs.'},
+hipdip:{s:'Lie on your side, elbow under the shoulder, legs long and stacked.',x:['Lift the hips into a side plank.','Lower the hip a few centimetres toward the floor.','Lift it back up a little higher than the start line.','Keep a slow rhythm. Switch sides at the beep.'],b:'Breathe out as you lift.',m:['Shoulder sinking toward the ear.','Hips rolling forward or back.'],e:'Do it on the knees, with the knees bent.'},
+dips:{s:'Sit on the edge of a sturdy chair (against a wall). Hands next to your hips, fingers forward. Walk the feet out a little and lift the bum off the chair.',x:['Keep the back close to the chair.','Bend the elbows straight back and lower the hips.','Stop when the upper arms are about level with the floor or sooner.','Press through the hands to straighten the arms.'],b:'Breathe in as you lower, out as you press up.',m:['Elbows flaring out to the sides.','Going too deep and straining the shoulders.'],e:'Bring the feet closer and go less deep.'},
+pike:{s:'Start in a push-up position, then walk the feet in and lift the hips high into an upside-down V.',x:['Keep the arms straight and the head between the arms.','Bend the elbows and lower the top of the head toward the floor in front of the hands.','Stop just above the floor.','Press back up until the arms are straight.'],b:'Breathe in as you lower, out as you press.',m:['Elbows flaring straight out.','Dropping the hips.'],e:'Lower only partway, or do it with the knees bent.'},
+highknees:{s:'Stand tall, feet hip-width apart, arms bent.',x:['Run on the spot, lifting one knee at a time toward hip height.','Land lightly on the balls of the feet.','Pump the arms in rhythm with the legs.','Keep the chest tall, do not lean back.'],b:'Breathe quickly but steadily.',m:['Leaning back.','Heavy, flat-footed landings.'],e:'March fast with high knees instead of running.'},
+skaters:{s:'Stand on one foot, knee soft, body leaning slightly forward.',x:['Push off and leap sideways onto the other foot.','Let the free leg swing behind the landing leg.','Swing the arms across like a speed skater.','Leap back the other way.'],b:'Breathe in a steady rhythm.',m:['Landing on a straight knee.','Leaps that are too big to control.'],e:'Step sideways instead of leaping.'},
+inchworm:{s:'Stand tall, feet hip-width.',x:['Fold forward and put your hands on the floor, knees bent as needed.','Walk the hands forward until you are in a high plank.','Walk the hands back toward the feet.','Roll up slowly to standing.'],b:'Breathe out as you fold and walk out.',m:['Hips sagging in the plank.','Rushing the roll up.'],e:'Walk out only halfway.'},
+legswing:{s:'Stand side-on to a wall or chair, one hand on it for balance.',x:['Swing the outside leg forward and back like a pendulum.','Keep the standing knee soft and the body tall.','Let the swing get a little bigger each time.','Switch legs at the beep.'],b:'Breathe easily.',m:['Leaning back and forth with the body.','Forcing the leg too high.'],e:'Keep the swings small.'},
+hipcircle:{s:'Stand with feet a bit wider than hips, hands on your hips, knees soft.',x:['Push the hips to one side, then forward, then the other side, then back.','Make the circles big and smooth.','Halfway through, change direction.','Keep the shoulders fairly still.'],b:'Breathe calmly.',m:['Moving the shoulders more than the hips.','Locked knees.'],e:'Make the circles smaller.'},
+cobra:{s:'Lie on your belly, legs long, hands flat under the shoulders.',x:['Press gently through the hands and lift the chest.','Keep the hips and legs on the floor.','Elbows can stay bent. Shoulders away from the ears.','Hold and breathe, then lower slowly.'],b:'Breathe in as you lift, long breaths while holding.',m:['Pushing up too high and pinching the lower back.','Shrugging the shoulders.'],e:'Stay on the forearms (sphinx).'},
+fig4:{s:'Lie on your back, knees bent, feet flat.',x:['Cross your right ankle over your left knee.','Lift the left foot off the floor.','Hold behind the left thigh and gently pull it toward your chest.','Hold and breathe. Switch sides at the beep.'],b:'Slow, deep breaths.',m:['Lifting the head and straining the neck.','Pulling too hard.'],e:'Keep the bottom foot on the floor.'},
+butterfly:{s:'Sit on the floor, bend the knees and put the soles of the feet together.',x:['Hold your ankles or feet.','Sit tall and let the knees drop toward the floor.','Lean forward a little from the hips, back long.','Hold and breathe.'],b:'Long breaths, relax a bit more on each breath out.',m:['Rounding the back to get lower.','Bouncing the knees.'],e:'Sit on a cushion and keep the feet further away.'},
+clean:{s:'Feet hip-width, bell on the floor a little in front. Hinge and grab the handle with one hand.',x:['Hike the bell back between your legs.','Drive the hips forward. Keep the elbow close and let the bell travel up along your body.','Let the bell roll softly around the wrist into the rack: by the chest, forearm vertical.','Drop it back down between the legs and repeat. Switch arms at the beep.'],b:'Breathe out sharply as the hips snap, in on the way down.',m:['Swinging the bell out wide so it bangs the forearm.','Lifting with the arm instead of the hips.'],e:'Do deadlift to rack: pick it up slowly and curl it to the shoulder.'},
+sldl:{s:'Stand on one leg, knee soft, bell in the opposite hand.',x:['Push the hips back and let the free leg reach long behind you.','Lower the bell toward the floor with a flat back.','Stop when the body is about level with the floor or sooner.','Drive the standing heel into the floor and stand tall. Switch at the beep.'],b:'Breathe in as you lower, out as you stand.',m:['Hip of the free leg opening up toward the ceiling.','Rounding the back to reach lower.'],e:'Keep the toes of the back foot lightly on the floor, like a kickstand.'},
+pullover:{s:'Lie on your back, knees bent, feet flat. Hold the bell by the sides of the handle above your chest.',x:['Keep a small bend in the elbows.','Lower the bell slowly in an arc behind your head.','Stop before the lower back starts to arch.','Pull the bell back up over the chest using the back and the belly.'],b:'Breathe in as it goes back, out as you pull it over.',m:['Arching the back to go further.','Bending the elbows a lot so it turns into a triceps move.'],e:'Make the arc shorter.'},
+sumodl:{s:'Feet wide, toes turned out, bell on the floor between your feet.',x:['Push the hips back and bend the knees, chest proud, and hold the handle with both hands.','Brace the belly and push the floor away to stand up.','Squeeze the glutes at the top, do not lean back.','Lower the bell back to the floor the same way.'],b:'Breathe in at the bottom, out as you stand.',m:['Rounding the back.','Knees falling inward.'],e:'Place the bell on a book or step so it starts higher.'},
+windmill:{s:'Press the bell overhead and lock the arm. Turn both feet about 45 degrees away from the bell side.',x:['Keep your eyes on the bell.','Push the hip on the bell side out and back.','Slide the free hand down the inside of the front leg as far as is comfortable.','Squeeze the glute and stand back up, bell still locked overhead. Switch at the beep.'],b:'Breathe in as you lower, out as you stand.',m:['Bending the overhead arm.','Rounding the back to reach lower.'],e:'Do it without the kettlebell, arm reaching up.'},
+highpull:{s:'Feet hip-width, bell slightly in front, one hand on the handle.',x:['Hike the bell back like a swing.','Snap the hips forward to stand tall.','As the bell floats up, pull the elbow high and back so the bell comes to chest height.','Push it back down into the next hike. Switch arms at the beep.'],b:'Breathe out sharply on each hip snap.',m:['Pulling with the arm before the hips finish.','Rounding the back at the bottom.'],e:'Do the two-hand swing instead.'},
+snatch:{s:'Feet hip-width, bell a little in front of you. Hinge and grab the handle with one hand. Learn the one-arm swing and the clean first.',x:['Hike the bell back high between the legs, like a swing.','Snap the hips forward hard. Keep the elbow bent and close so the bell travels up near your body, not out in a big arc.','As the bell passes your face, punch the hand up and through so the bell rolls softly over the wrist. Finish with the arm locked overhead, biceps by the ear.','To come down, let the bell drop in front of you, arm loose, and hinge into the next hike as it passes the hips. Switch arms at the beep.'],b:'Sharp breath out as the hips snap, a quick breath in at the top.',m:['Swinging the bell out wide so it flips over and bangs the forearm.','Pulling with the arm instead of the hips.','Arching the back at the top.'],e:'Do the one-arm swing or the clean and press.'},
+amswing:{s:'Feet a little wider than the hips, bell slightly in front. Both hands on the handle.',x:['Hike the bell back between the legs.','Snap the hips forward like a Russian swing.','Let the momentum carry the bell up past the face until it is overhead, arms straight, bottom of the bell pointing up.','Guide it back down and hinge into the next hike.'],b:'Breathe out hard as the hips snap.',m:['Arching the lower back at the top.','Lifting with the arms and shoulders.'],e:'The Russian swing to chest height.'},
+cleanpress:{s:'Feet hip-width, bell on the floor a little in front. One hand on the handle.',x:['Hike the bell back and clean it to the rack: at the chest, forearm vertical.','Brace the belly and squeeze the glutes.','Press the bell straight up until the arm is locked.','Lower it to the rack, then let it drop back between the legs. Switch arms at the beep.'],b:'Breathe out on the press.',m:['Leaning back to press.','Banging the forearm on the clean.'],e:'Skip the clean: pick the bell up to the shoulder and only press.'},
+pushpress:{s:'Bell in the rack at one shoulder, feet hip-width.',x:['Dip a few centimetres by bending the knees, chest tall.','Drive up hard through the legs.','Use that drive to press the bell overhead and lock the arm.','Lower it back to the rack. Switch arms at the beep.'],b:'Breathe out as you drive up.',m:['Dipping too deep, like a squat.','Pressing before the legs have finished pushing.'],e:'A strict single-arm press.'},
+renegade:{s:'High plank with one hand on the kettlebell handle and the other on the floor. Feet wide.',x:['Brace the belly and squeeze the glutes.','Row the bell up to the side of the ribs, elbow close.','Keep the hips square to the floor, no twisting.','Lower with control. Switch sides at the beep.'],b:'Breathe out as you row.',m:['Hips twisting up toward the rowing arm.','Hips sagging.'],e:'Do it with the knees on the floor.'},
+racksquat:{s:'Clean the bell to the rack at one shoulder: elbow down, forearm vertical, bell resting on the forearm.',x:['Feet shoulder-width, toes slightly out.','Squat down with a tall chest, knees following the toes.','Go as deep as you can with a flat back.','Stand up without leaning toward the bell. Switch sides at the beep.'],b:'Breathe in on the way down, out as you stand.',m:['Leaning to the side of the bell.','Elbow flaring out so the bell drops.'],e:'Use a goblet squat instead.'},
+};
+
+/* recommendation rank: 1 = basic, common and safe; 2 = good variety; 3 = less common or harder. New moves are picked from the top. */
+const RANK1='stepup curtsybw sidelungebw slbridge donkey hydrant heeltap legswing hipcircle cobra fig4 butterfly sumodl pullover dips goblet bwsquat wsquat sumo dead swing bridge kbbridge lunge kblunge plank hplank side kside crunch bird bug row kpush halo bss floorpress suitcase aroundbody curl bentrow reach march circles hinge child catcow fold ham quad'.split(' '),RANK3='pike windmill highpull tgu oneswing fig8 jacks'.split(' ');
+X.forEach(e=>e.rank=RANK1.includes(e.id)?1:RANK3.includes(e.id)?3:2);
+const byId=Object.fromEntries(X.map(e=>[e.id,e]));
+
+/* ---------- generator ---------- */
+const LV={e:{w:30,r:30,rr:60,name:'Easy'},m:{w:40,r:20,rr:60,name:'Medium'},h:{w:45,r:15,rr:45,name:'Hard'}};
+/* fewer moves, more rounds: quick 3 moves x 2, 20 min 4 x 3, 40 min two circuits of 4 */
+/* warm-up and cool-down are inside the chosen minutes: about 1 min each when short, 2 min when long */
+const TP={q:{warm:2,blocks:[[4,2]],cool:2},s:{warm:3,blocks:[[4,3]],cool:2},l:{warm:4,blocks:[[4,4],[4,3]],cool:3}};
+/* roughly 70% legs and core, 30% arms */
+/* squats lead: she likes plenty of squats (target about 100 a session), then core; about a third arms in longer sessions */
+const SLOTS=['squat','core','squat','pull','hinge','squat','core','lunge','push','squat','core','hinge'],SLOTS_B=['squat','core','push','lunge','squat','core'];
+/* man: about 20% more arms and upper body */
+const SLOTS_M=['squat','push','squat','pull','hinge','push','core','pull','lunge','push','core','squat','cardio'],SLOTS_BM=['squat','pull','push','lunge','core','push'];
+/* estimated squats per second of work, for the squat counter */
+/* plank holds: front planks at least 1 min (1:15 on hard), side planks 30/40/45 s per side */
+/* timings from training guidance (see notes in the thread):
+   - explosive kettlebell moves (swings, cleans, high pulls) and jumps: shorter sets so every rep stays crisp and powerful
+   - one side at a time: about 25 to 35 s per side, enough for 8 to 12 good reps on each side
+   - Turkish get-up: 40 s per side (one slow, careful rep)
+   - stretches: 30 s per stretch, 30 s per side for one-sided ones */
+const BALL={snatch:{e:25,m:25,h:30},amswing:{e:30,m:30,h:40},swing:{e:30,m:30,h:40},oneswing:{e:30,m:30,h:40},clean:{e:30,m:30,h:40},highpull:{e:30,m:30,h:35},jumpsquat:{e:20,m:25,h:30},thruster:{e:30,m:35,h:40}},SIDEW={e:50,m:60,h:70},MAINC=['squat','lunge','hinge','push','pull','core'];
+const HOLD={plank:{e:60,m:60,h:75},hplank:{e:60,m:60,h:75},side:{e:60,m:80,h:90},kside:{e:60,m:60,h:60}};
+const SQR={racksquat:.22,jumpsquat:.25,thruster:.2,bwsquat:.33,wsquat:.3,bss:.2,kbbss:.18,goblet:.25,sumo:.25,calfsquat:.2,reach:.17};
+const sqOf=s=>(SQR[s.e.id]||0)*s.w;
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let kbPref=null;
+/* favourites: saved on the phone; with "My favorites" on, workouts are built only from them where possible */
+const isFav=id=>(st.fav||[]).includes(id),favOn=()=>st.src==='fav'||st.src==='favnew';
+const favMain=()=>X.filter(e=>isFav(e.id)&&!['warm','cool'].includes(e.c));
+function pickFrom(cat,lv,used,reps){
+  let pool=X.filter(e=>e.c===cat&&e.l.includes(lv));
+  if(favOn()&&favMain().length>=2){const fp=pool.filter(e=>isFav(e.id));if(fp.length)pool=fp;else{const fm=favMain().filter(e=>e.l.includes(lv)&&e.c!=='tgu');const fresh=fm.filter(e=>!used.has(e.id));if(fm.length){const e=shuf(fresh.length?fresh:fm)[0];used.add(e.id);return e}}}
+  if(reps){const r=pool.filter(e=>SQR[e.id]);if(r.length)pool=r}
+  if(!pool.length)pool=X.filter(e=>['squat','hinge','core','lunge'].includes(e.c)&&e.l.includes(lv));
+  if(kbPref===0){pool=pool.filter(e=>e.t==='bw');if(!pool.length)pool=X.filter(e=>['squat','core','lunge'].includes(e.c)&&e.t==='bw'&&e.l.includes(lv))}
+  let fresh=pool.filter(e=>!used.has(e.id));if(!fresh.length)fresh=pool;
+  const liked=fresh.filter(e=>!hist.no.includes(e.id));if(liked.length)fresh=liked;
+  /* kettlebell share: easy mostly bodyweight, medium some, hard mostly kettlebell */
+  const want=Math.random()<(kbPref??({e:.15,m:.45,h:.75})[lv])?'kb':'bw',pref=fresh.filter(e=>e.t===want);if(pref.length)fresh=pref;
+  /* moves from well-rated workouts are picked more often, low-rated less */
+  const wt=e=>Math.max(.15,1+.25*(hist.ex[e.id]||0))*({1:1.3,2:1,3:.5})[e.rank];let sum=fresh.reduce((a,e)=>a+wt(e),0),x=Math.random()*sum,e=fresh[fresh.length-1];
+  for(const c of shuf(fresh)){x-=wt(c);if(x<=0){e=c;break}}
+  used.add(e.id);return e;
+}
+/* "My way": read a short request like "core, legs, 10 minutes, hard" (English or Slovenian words) */
+const AREAS={core:['core'],legs:['squat','lunge'],glutes:['hinge','lunge'],arms:['push','pull'],cardio:['cardio','hinge']};
+function parse(t){
+  t=(t||'').toLowerCase();const o={areas:[],minor:[],min:20,lv:null,kb:null,full:false};
+  const NW={five:5,ten:10,twelve:12,fifteen:15,twenty:20,'twenty five':25,thirty:30,'thirty five':35,forty:40,'forty five':45,fifty:50,sixty:60,pet:5,deset:10,petnajst:15,dvajset:20,trideset:30,štirideset:40};
+  for(const k of Object.keys(NW).sort((a,b)=>b.length-a.length))t=t.replace(new RegExp('\\b'+k+'\\b','g'),NW[k]);
+  const m=t.match(/(\d+)\s*(?:-|to|–)?\s*(?:\d+\s*)?(min|m\b|minut)/)||t.match(/\b(\d{1,2})\b/);if(m)o.min=Math.max(5,Math.min(60,+m[1]));
+  if(/hard|intens|tough|težk|tezk|močn/.test(t))o.lv='h';else if(/medium|moderate|normal|srednj/.test(t))o.lv='m';else if(/easy|light|gentle|lahk|lahek/.test(t))o.lv='e';
+  if(/core|abs|belly|trebuh|trup|plank/.test(t))o.areas.push('core');
+  if(/leg|squat|thigh|noge|nog\b|stegn/.test(t))o.areas.push('legs');
+  if(/glute|butt|bum|hip|rit|zadnjic/.test(t))o.areas.push('glutes');
+  if(/arm|upper|shoulder|back|roke|rok\b|rame|hrbet/.test(t))(/(little|bit of|some|less|few|light|malo|mal\b|manj)\s+(of\s+)?(the\s+)?(arm|upper|shoulder|rok)/.test(t)?o.minor:o.areas).push('arms');
+  if(/cardio|sweat|burn|kardio|potit/.test(t))o.areas.push('cardio');
+  /* keep the order she said them in: the first area leads (and gives the King exercise) */
+  const pos=a=>{const m=t.search({core:/core|abs|belly|trebuh|trup|plank/,legs:/leg|squat|thigh|noge|nog\b|stegn/,glutes:/glute|butt|bum|hip|rit|zadnjic/,arms:/arm|upper|shoulder|back|roke|rok\b|rame|hrbet/,cardio:/cardio|sweat|burn|kardio|potit/}[a]);return m<0?99:m};o.areas.sort((a,b)=>pos(a)-pos(b));
+  if(/full|whole|vse|celo/.test(t))o.full=true;
+  if(/no kettle|without|bodyweight|no weight|brez/.test(t))o.kb=0;else if(/kettlebell only|only kettle|samo kettle|z utež|kettlebell/.test(t))o.kb=.85;
+  return o;
+}
+function custom(lv){
+  const o=parse(st.c),L=lvl(lv),per=L.w+L.r,secs=o.min*60;
+  const warm=o.min<=10?2:o.min<=25?3:4,cool=o.min<=10?1:o.min<=25?2:3,main=secs-warm*40-cool*40-15;
+  const n=o.min<=12?3:o.min<=25?4:5,rounds=Math.max(1,Math.round((main+L.rr)/(n*per+L.rr)));
+  let slots=st.sex==='m'?SLOTS_M:SLOTS;if((o.areas.length||o.minor.length)&&!o.full){slots=[];const lists=o.areas.map(a=>AREAS[a]),minor=o.minor.map(a=>AREAS[a]);if(!lists.length)lists.push(...minor);
+    /* main areas every cycle, "a little" areas every other cycle */
+    for(let i=0;slots.length<12;i++){for(const l of lists)slots.push(l[i%l.length]);if(o.areas.length&&i%2===1)for(const l of minor)slots.push(l[(i>>1)%l.length])}}
+  return {T:{warm,blocks:[[n,rounds]],cool},slots,o,tgu:lv==='h'&&o.min>=15&&(o.full||!o.areas.length)&&o.kb!==0};
+}
+const SQCAP=3,MG={squat:'legs',lunge:'legs',hinge:'glutes',core:'core',push:'arms',pull:'arms',cardio:'cardio',tgu:'tgu'};
+function arrange(list){if(list.length<3)return list;const head=list[0],rest=list.slice(1);let best=null,bs=1e9;
+  const pen=(a,b,w)=>(MG[a.c]===MG[b.c]?100*w:0)+(a.t==='kb'&&b.t==='kb'?10*w:0);
+  const perm=(arr,k)=>{if(k===arr.length){const o=[head,...arr];let sc=0;for(let i=1;i<o.length;i++)sc+=pen(o[i-1],o[i],1);sc+=pen(o[o.length-1],o[0],.3)+Math.random();if(sc<bs){bs=sc;best=o}return}
+    for(let i=k;i<arr.length;i++){[arr[k],arr[i]]=[arr[i],arr[k]];perm(arr,k+1);[arr[k],arr[i]]=[arr[i],arr[k]]}};
+  perm(rest,0);return best}
+function build(tm,lv){
+  let T=TP[tm],slots=st.sex==='m'?SLOTS_M:SLOTS,tgu=lv==='h'&&tm!=='q';kbPref=tm==='q'&&lv==='h'?1:null;
+  if(tm==='c'){const c=custom(lv);T=c.T;slots=c.slots;tgu=c.tgu;kbPref=c.o.kb}
+  const L=lvl(lv),used=new Set(),seq=[];
+  const fw=X.filter(e=>e.c==='warm'&&e.l.includes(lv)&&favOn()&&isFav(e.id)),warm=shuf(fw).concat(shuf(X.filter(e=>e.c==='warm'&&e.l.includes(lv)&&!fw.includes(e)))).slice(0,T.warm);
+  const tr=tm==='q'||(tm==='c'&&parse(st.c).min<=12)?5:10;warm.forEach((e,i)=>seq.push({e,w:e.sd?40:30,rb:tr,sec:'Warm-up'}));
+  const blocks=T.blocks.map(([n,rounds],bi)=>{
+    const sl=(bi&&slots===SLOTS?SLOTS_B:bi&&slots===SLOTS_M?SLOTS_BM:slots).slice(0,n);let list=sl.map((c,i)=>pickFrom(c,lv,used,c==='squat'));
+    if(tgu&&bi===0){const ci=list.findIndex((e,i)=>i>0&&e.c==='core');list[ci>0?ci:list.length-1]=byId.tgu}
+    /* king exercise: the first move (the session's main muscle group), a bit harder: kettlebell version when possible, 10 s longer */
+    if(lv!=='e'&&list[0].t==='bw'&&kbPref!==0){const alt=shuf(X.filter(e=>e.c===list[0].c&&(e.c!=='squat'||SQR[e.id])&&e.t==='kb'&&e.l.includes(lv)&&!list.includes(e)&&!hist.no.includes(e.id)&&(!favOn()||isFav(e.id))))[0];if(alt){list[0]=alt;used.add(alt.id)}}
+    return {list,rounds,sec:T.blocks.length>1?'Circuit '+'AB'[bi]:'Main workout'};
+  });
+  /* favourites + new: put 1 or 2 new moves (not in favourites, never done or rarely, best ranked first) into the circuits */
+  if(st.src==='favnew'&&favMain().length>=2){const n=T.blocks.length>1||T.blocks[0][0]>=4?2:1;let k=0;
+    const done=new Set(hist.sess.flatMap(x=>x.ids||[]));
+    for(let pass=0;pass<2&&k<n;pass++)for(const b of blocks){for(let i=b.list.length-(pass?2:1);i>=1&&k<n;i--){const c=b.list[i].c;if(c==='tgu'||(b.news&&b.news.has(b.list[i])))continue;
+      const cand=X.filter(e=>e.c===c&&e.l.includes(lv)&&!isFav(e.id)&&!hist.no.includes(e.id)&&!b.list.includes(e)&&e.c!=='tgu'&&(kbPref!==0||e.t==='bw'));
+      if(!cand.length)continue;const best=Math.min(...cand.map(e=>e.rank+(done.has(e.id)?1.5:0)));const pick=shuf(cand.filter(e=>e.rank+(done.has(e.id)?1.5:0)===best))[0];
+      b.list[i]=pick;b.news=(b.news||new Set()).add(pick);k++;break}}}
+  /* squats: at least 80 a session, about 110 in 20 min and 150 in 40 min, never past 160 / 200.
+     Missing squats are added as an extra squat move inside the circuit, so the workout stays rounds of the same moves. */
+  const mins=tm==='c'?parse(st.c).min:{q:10,s:20,l:40}[tm],goal=mins<=12?80:mins<=25?110:150,max=mins<=25?160:200;seq.max=max;
+  let sqb=0;const short=mins<=12,added=new Set(),bOf=(e,i)=>L.w+(i===0||(short&&added.has(e))?10:0),wOf=(e,i)=>{const w=wOf0(e,i);return short&&e.c!=='squat'&&!HOLD[e.id]&&e.c!=='tgu'?Math.min(w,e.sd?50:30+(i===0?10:0)):w},wOf0=(e,i)=>HOLD[e.id]?HOLD[e.id][lv]:e.c==='tgu'?80:BALL[e.id]?BALL[e.id][lv]+(i===0?5:0):e.sd&&MAINC.includes(e.c)?SIDEW[lv]+(i===0?10:0):(e.w||L.w)+(i===0||(short&&added.has(e))?10:0)+(e.c==='squat'&&SQR[e.id]?sqb:0);
+  const est=()=>seq.reduce((a,x)=>a+sqOf(x),0)+blocks.reduce((a,b)=>a+b.rounds*b.list.reduce((x,e,i)=>x+(SQR[e.id]||0)*wOf(e,i),0),0);
+  if(st.sq!==false){let rot=lv==='e'?['wsquat','bwsquat','calfsquat','bss']:['wsquat','bwsquat','sumo','goblet','bss','kbbss'];if(favOn()){const fr=rot.filter(isFav);if(fr.length)rot=fr.concat(rot.filter(x=>!fr.includes(x)))}
+    for(let k=0;k<(short?(lv==='e'?2:1):3)&&est()<goal;k++){const b=blocks[blocks.length-1-(k%blocks.length)];if(b.list.filter(e=>e.c==='squat').length>=SQCAP)continue;const id=rot.find(x=>!b.list.includes(byId[x])&&!hist.no.includes(x));if(!id)break;
+      b.list.splice(Math.min(2+k,b.list.length),0,byId[id]);added.add(byId[id]);if(est()>max){b.list.splice(b.list.indexOf(byId[id]),1);break}}}
+  /* variety: order each circuit so the same muscle group never comes twice in a row (also from the last move into the next round),
+     and kettlebell and bodyweight moves alternate where possible. The king stays first. */
+  for(const b of blocks)b.list=arrange(b.list);
+  /* still short of the squat goal: longer squat sets (up to 20 s more) instead of more squat moves */
+  if(st.sq!==false)while(sqb<25&&est()<goal)sqb+=5;
+  blocks.forEach(({list,rounds,sec},bi)=>{
+    /* short rest between moves, about a minute between rounds and between circuits */
+    for(let r=1;r<=rounds;r++)list.forEach((e,i)=>seq.push({e,bw:bOf(e,i),isNew:!!(blocks[bi].news&&blocks[bi].news.has(e)),king:i===0,w:wOf(e,i),rb:i===0?(r===1?(bi===0?15:60):(tr===5?30:L.rr)):(blocks[bi].news&&blocks[bi].news.has(e)&&r===1?Math.max(30,L.r):(short?Math.min(L.r,20):L.r)),sec,r,rounds,last:r===rounds&&rounds>1}));
+  });
+  /* longer plank holds are paid for with slightly shorter rests between moves, so the total time stays the same */
+  {let extra=seq.filter(x=>x.bw).reduce((a,x)=>a+x.w-x.bw,0);const fl=x=>x.king?30:15,rs=seq.filter(x=>x.r&&(x.r>1||!x.king)&&x.rb>fl(x));
+    for(let g=0;extra>0&&g<20;g++){let cut=false;for(const x of rs){if(extra<=0)break;if(x.rb>fl(x)){x.rb-=5;extra-=5;cut=true}}if(!cut)break}}
+  (()=>{const fc=X.filter(e=>e.c==='cool'&&favOn()&&isFav(e.id));return shuf(fc).concat(shuf(X.filter(e=>e.c==='cool'&&!fc.includes(e))))})().slice(0,T.cool).forEach((e,i)=>seq.push({e,w:e.sd?60:30,rb:i===0?10:tr,sec:'Cool-down'}));
+  /* keep the session inside the chosen minutes: if it runs long, drop the move (never the king, a squat or a new move) that brings it closest to the chosen time */
+  for(let g=0;g<4;g++){const tot=seq.reduce((a,x)=>a+x.w+x.rb,0);if(tot<=mins*60+30)break;
+    const sqAll=seq.reduce((a,x)=>a+sqOf(x),0),sqE=e=>seq.filter(x=>x.e===e).reduce((a,x)=>a+sqOf(x),0);const cand=[...new Set(seq.filter(x=>x.r&&!x.king&&!x.isNew&&(x.e.c!=='squat'||sqAll-sqE(x.e)>=goal)&&(!['push','pull'].includes(x.e.c)||new Set(seq.filter(y=>y.r&&['push','pull'].includes(y.e.c)).map(y=>y.e)).size>(st.sex==='m'?2:1))).map(x=>x.e))].filter(e=>{const r1=seq.filter(x=>x.r===1&&x.sec===seq.find(y=>y.e===e&&y.r).sec);if(r1.length<=3)return false;const sq=r1.filter(x=>x.e.c==='squat').length-(e.c==='squat'?1:0),ot=r1.length-1-sq;return ot>=sq});
+    if(!cand.length)break;const len=e=>seq.filter(x=>x.e===e&&x.r).reduce((a,x)=>a+x.w+x.rb,0);const gap=e=>Math.abs(tot-len(e)-mins*60),e=cand.sort((a,b)=>gap(a)-gap(b))[0];if(gap(e)>=tot-mins*60)break;
+    for(let i=seq.length-1;i>=0;i--)if(seq[i].e===e&&seq[i].r)seq.splice(i,1)}
+  return seq;
+}
+/* ratings memory on this phone */
+let hist={ex:{},no:[],adj:{e:0,m:0,h:0},log:[],sess:[]};try{const h=JSON.parse(localStorage.getItem('kbcHist')||'null');if(h)hist=Object.assign(hist,h)}catch(e){}
+function saveHist(){try{localStorage.setItem('kbcHist',JSON.stringify(hist));localStorage.setItem('kbcTs',Date.now())}catch(e){}cloudSave()}
+function lvl(lv){const a=hist.adj[lv]||0,L=LV[lv];return Object.assign({},L,{w:L.w+a,r:Math.max(10,L.r-a)})}
+const fmt=s=>{const m=Math.floor(s/60),x=s%60;return m+':'+String(x).padStart(2,'0')};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- state + setup UI ---------- */
+let st={t:'s',l:'m'};try{Object.assign(st,JSON.parse(localStorage.getItem('kbc')||'{}'))}catch(e){}
+const $=id=>document.getElementById(id);
+$('heroFig').innerHTML=fig(byId.swing.p[1]);
+let seq=[],open=-1;
+function save(){try{localStorage.setItem('kbc',JSON.stringify(st));localStorage.setItem('kbcTs',Date.now())}catch(e){}cloudSave()}
+/* settings, favorites, ratings and history are also kept in the artifact's own private storage (per person),
+   because the phone's local storage inside the Claude frame can be cleared between visits */
+function cloudSave(){const c=window.__kbCloud;if(!c)return;clearTimeout(c.t);c.t=setTimeout(()=>{c.ref.set({st:JSON.stringify(st),hist:JSON.stringify(hist),ts:Date.now()}).catch(()=>{})},700)}
+function lvLabels(){for(const b of $('lSeg').children){const L=lvl(b.dataset.v);b.querySelector('span').textContent=`${L.w} s work, ${L.r} s rest`}
+  const n=hist.log.length;$('hInfo').textContent=n?`${n} rated workout${n>1?'s':''} so far, average ${(hist.log.reduce((a,x)=>a+x.r,0)/n).toFixed(1)} of 5.${hist.no.length?' Skipping: '+hist.no.map(i=>byId[i]?byId[i].n:i).join(', ')+'.':''}`:'No ratings yet.'}
+function seg(id,key){for(const b of $(id).children){b.setAttribute('aria-pressed',b.dataset.v===st[key]);b.onclick=()=>{st[key]=b.dataset.v;save();seg(id,key);regen()}}}
+function show(v){for(const x of document.querySelectorAll('.view'))x.hidden=x.id!==v;window.scrollTo(0,0);if(v==='vHist')stats();if(v==='vLib')lib();if(v==='vSaved')savedList()}
+for(const b of document.querySelectorAll('[data-go]'))b.onclick=()=>show(b.dataset.go);
+function home(){const total=seq.reduce((a,s,i)=>a+s.w+(i===0?15:s.rb),0),mv=new Set(seq.filter(s=>!['Warm-up','Cool-down','Squat finisher'].includes(s.sec)).map(s=>s.e.id)).size,sq=Math.round(seq.reduce((a,x)=>a+sqOf(x),0));
+  $('homeSum').innerHTML=`<span><b>${Math.round(total/60)} min · ${mv} moves</b><br><small>${st.sq!==false?'≈'+sq+' squats · ':''}${lvl(st.l).w}/${lvl(st.l).r} s work/rest</small></span><i>See exercises ›</i>`;
+  $('myway').hidden=st.t!=='c';if(favOn()){const n=favMain().length;$('homeSum').querySelector('small').textContent+=n<2?' · Add at least 2 favorite moves in the Library. Using the coach\'s mix for now.':n<4?` · Only ${n} favorites, the coach adds a few of its own.`:st.src==='favnew'?` · From your ${n} favorites + ${st.t==='q'?'1 new move':'1–2 new moves'} ✨`:` · From your ${n} favorites`}$('mwText').textContent=st.c||'full body';
+  if(curSaved){const w=(st.saved||[]).find(x=>x.id===curSaved);if(w)$('homeSum').querySelector('small').textContent=`★ ${w.name} · done ${w.runs}×`}
+  const ns=(st.saved||[]).length;$('myWk').hidden=!ns;$('myWk').textContent=`★ My workouts (${ns}) ›`;}
+let curSaved=null;
+const doneN=id=>hist.sess.filter(x=>(x.ids||[]).includes(id)).length;
+function savedList(){const L=st.saved||[];$('savedL').innerHTML=L.length?L.slice().reverse().map(w=>{const mv=new Set(w.seq.filter(x=>x.rounds).map(x=>x.i)).size;return `<div class="svrow"><button class="row" data-sv="${w.id}"><span><span class="nm">${esc(w.name)}</span><br><span class="tg">${mv} moves · ${LV[w.lv].name} · done ${w.runs}×</span></span><span class="du">›</span></button><button class="svdel" data-del="${w.id}" aria-label="Delete">✕</button></div>`}).join(''):'<p class="mut">No saved workouts yet. At the end of a workout, tap ★ Save this workout.</p>';
+  for(const b of $('savedL').querySelectorAll('[data-sv]'))b.onclick=()=>{const w=L.find(x=>x.id===b.dataset.sv);if(!w)return;st.l=w.lv;save();seg('lSeg','l');
+    seq=w.seq.filter(x=>byId[x.i]).map(x=>Object.assign({},x,{e:byId[x.i]}));seq.max=200;open=-1;render();curSaved=w.id;home();show('vHome')};
+  for(const b of $('savedL').querySelectorAll('[data-del]'))b.onclick=()=>{if(!confirm('Delete this saved workout?'))return;st.saved=L.filter(x=>x.id!==b.dataset.del);if(curSaved===b.dataset.del)curSaved=null;save();savedList();home()}}
+function regen(){curSaved=null;seq=build(st.t,st.l);open=-1;render();home();
+  if(st.t==='c'){const o=parse(st.c);$('cSum').textContent=`Building: ${o.areas.length&&!o.full?o.areas.join(' + ')+(o.minor.length?' + a little '+o.minor.join(', '):''):'full body'}, about ${o.min} minutes, ${LV[st.l].name.toLowerCase()}${o.kb===0?', no kettlebell':o.kb?', mostly kettlebell':''}.`;
+    for(const b of $('cChips').children)b.classList.toggle('on',(st.c||'').toLowerCase().includes(b.textContent))}}
+function applyCustom(){st.c=$('cIn').value.trim();st.t='c';const o=parse(st.c);if(o.lv)st.l=o.lv;seg('tSeg','t');seg('lSeg','l');save();regen()}
+const GN={legs:'Legs',glutes:'Glutes and hamstrings',core:'Core',back:'Back',arms:'Arms and shoulders'};
+function how(e){
+  const D=DET[e.id]||{},cap=e.p.length===1?['Hold this position']:e.p.length===2?['1 · Start','2 · Move to']:['1 · Start','2 · Halfway','3 · Finish'];
+  const fr=e.p.map((p,i)=>`<figure>${fig(p,i?e.p[i-1]:null)}<figcaption>${cap[i]}</figcaption></figure>`).join('');
+  const li=a=>(a||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+  return `<button class="fav" data-fav="${e.id}" aria-pressed="${isFav(e.id)}">${isFav(e.id)?'★ In my favorites':'☆ Add to my favorites'}</button><div class="poses n${e.p.length}">${fr}</div>
+   <p class="meta">${e.t==='kb'?'Kettlebell 8 kg':'Bodyweight'}${e.sd?' · one side, then switch at the beep':''}${groups(e).length?' · Works: '+groups(e).map(g=>GN[g]).join(', '):''}</p>
+   ${D.s?`<h4>Starting position</h4><p>${esc(D.s)}</p>`:''}
+   <h4>How to do it</h4><ol>${li(D.x||e.d)}</ol>
+   ${D.b?`<h4>Breathing</h4><p>${esc(D.b)}</p>`:''}
+   ${D.m?`<h4>Watch out for</h4><ul>${li(D.m)}</ul>`:''}
+   ${D.e?`<h4>Easier option</h4><p>${esc(D.e)}</p>`:''}
+   ${e.tip?`<p class="tip">${esc(e.tip)}</p>`:''}${st.l==='h'&&e.burn?'<p class="tip">Last round too heavy? Switch to the 6 kg bell and keep going.</p>':''}`;
+}
+function render(){
+  const total=seq.reduce((a,s,i)=>a+s.w+(i===0?15:s.rb),0),main=new Set(seq.filter(s=>!['Warm-up','Cool-down','Squat finisher'].includes(s.sec)).map(s=>s.e.id)).size;
+  let h=`<div class="sum"><div><b>${Math.round(total/60)} min</b>total</div><div><b>${main}</b>moves</div><div><b>≈${Math.round(seq.reduce((a,x)=>a+sqOf(x),0))}</b>squats</div><div><b>${lvl(st.l).w}/${lvl(st.l).r} s</b>work/rest</div></div>`;
+  let lastSec='',shown=new Set();
+  seq.forEach((s,i)=>{
+    if(s.sec!==lastSec){lastSec=s.sec;shown=new Set();h+=`<div class="sec"><span>${esc(s.sec)}</span><span>${s.rounds>1?s.rounds+' rounds':''}</span></div>`}
+    if(shown.has(s.e.id))return;shown.add(s.e.id);
+    const e=s.e;
+    h+=`<button class="row" data-i="${i}" aria-expanded="${open===i}">${fig(e.p[e.p.length>1?1:0])}<span><span class="nm">${esc(e.n)}</span><br><span class="tg">${s.king?'<b class="crown">👑 King exercise</b> · ':''}${s.isNew?'<b class="newt">✨ New move</b> · ':''}${e.t==='kb'?'Kettlebell 8 kg':'Bodyweight'}${e.sd?' · both sides':''}</span></span><span class="du">${s.w} s</span></button>`;
+    if(open===i)h+=`<div class="det">${how(e)}${s.sec!=='Warm-up'&&s.sec!=='Cool-down'?`<button class="swap2" data-sw="${e.id}">↻ Swap for another move</button>`:''}</div>`;
+  });
+  $('plan').innerHTML=h;
+  for(const b of $('plan').querySelectorAll('.row'))b.onclick=()=>{const i=+b.dataset.i;open=open===i?-1:i;render()};
+  for(const b of $('plan').querySelectorAll('[data-sw]'))b.onclick=()=>swapMove(b.dataset.sw);
+}
+seg('tSeg','t');seg('lSeg','l');if(!st.src)st.src='all';seg('srcSeg','src');seg('sexSeg','sex');
+const applySex=()=>document.body.classList.toggle('man',st.sex==='m');applySex();for(const b of $('sexSeg').children)b.addEventListener('click',applySex);
+function askSex(){if(st.sex)return;$('sexAsk').hidden=false;for(const b of $('sexAsk').querySelectorAll('button'))b.onclick=()=>{st.sex=b.dataset.v;save();$('sexAsk').hidden=true;seg('sexSeg','sex');applySex();regen()}}
+(async()=>{let done=false;const fin=()=>{if(done)return;done=true;askSex()};const tmo=setTimeout(fin,st.sex?0:6000);
+  try{if(!window.claude||!window.claude.use)throw 0;const [db,us]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!us)throw 0;
+    const id=await us.id();if(!id)throw 0;const ref=db.doc('data/users/'+id+'/state');let snap=await ref.get();
+    const d=snap?(typeof snap.data==='function'?snap.data():snap):null,lts=+(localStorage.getItem('kbcTs')||0);
+    window.__kbCloud={ref,t:0};
+    if(d&&d.st&&(+d.ts||0)>lts){try{const ns=JSON.parse(d.st),nh=JSON.parse(d.hist||'null');Object.assign(st,ns);if(nh)hist=Object.assign(hist,nh);
+        try{localStorage.setItem('kbc',JSON.stringify(st));localStorage.setItem('kbcHist',JSON.stringify(hist));localStorage.setItem('kbcTs',d.ts)}catch(e){}
+        for(const [i,k] of [['tSeg','t'],['lSeg','l'],['srcSeg','src'],['sexSeg','sex']])seg(i,k);applySex();if(!st.sex)$('sexAsk').hidden=true;else $('sexAsk').hidden=true;regen();wkLine()}catch(e){}}
+    else if(lts||st.sex)cloudSave();
+  }catch(e){}clearTimeout(tmo);fin()})();
+
+$('cIn').value=st.c||'';
+/* mic: speech recognition where the browser allows it, otherwise the keyboard's own dictation */
+/* swap one move for another of the same kind */
+function swapMove(id){const old=byId[id],inSeq=new Set(seq.map(s=>s.e.id));
+  let pool=X.filter(e=>e.c===old.c&&e.l.includes(st.l)&&!inSeq.has(e.id)&&!hist.no.includes(e.id));
+  if(favOn()&&pool.some(e=>isFav(e.id)))pool=pool.filter(e=>isFav(e.id));if(kbPref===0)pool=pool.filter(e=>e.t==='bw');if(SQR[old.id]&&pool.some(e=>SQR[e.id]))pool=pool.filter(e=>SQR[e.id]);
+  if(!pool.length)pool=X.filter(e=>['squat','core','hinge','lunge'].includes(e.c)&&e.c!=='tgu'&&e.l.includes(st.l)&&!inSeq.has(e.id)&&!hist.no.includes(e.id)&&(old.c==='squat'?e.c==='squat':true));
+  if(!pool.length){$('tSum').textContent='No other move of this kind fits this level.';return}
+  const ne=shuf(pool)[0],L=lvl(st.l);
+  for(const s of seq)if(s.e===old){s.e=ne;if(s.rounds){const lv=st.l,k=s.king;s.w=HOLD[ne.id]?HOLD[ne.id][lv]:ne.c==='tgu'?80:BALL[ne.id]?BALL[ne.id][lv]+(k?5:0):ne.sd&&MAINC.includes(ne.c)?SIDEW[lv]+(k?10:0):L.w+(k?10:0)}}
+  const oi=open;render();open=oi;render();home();$('tSum').textContent=`Swapped ${old.n} for ${ne.n}.`}
+/* quick tweaks on the current plan: more of an area, longer or shorter, easier or harder */
+function curReq(){const o=st.t==='c'?parse(st.c):{areas:[],minor:[],min:{q:10,s:20,l:40}[st.t],kb:null,full:true};return o}
+function reqText(o){const a=[];if(o.areas.length&&!o.full)a.push(o.areas.join(', '));if(o.minor.length)a.push('little '+o.minor.join(', '));a.push(o.min+' minutes');if(o.kb===0)a.push('no kettlebell');else if(o.kb)a.push('with kettlebell');return a.join(', ')}
+function tweak(t){t=(t||'').toLowerCase().trim();if(!t)return;const o=curReq(),p=parse(t);let msg=[];
+  const L=['e','m','h'];
+  if(/easier|lighter|lažj|lazj/.test(t)){st.l=L[Math.max(0,L.indexOf(st.l)-1)];msg.push('easier')}
+  else if(/harder|tougher|težj|tezj/.test(t)){st.l=L[Math.min(2,L.indexOf(st.l)+1)];msg.push('harder')}
+  else if(p.lv){st.l=p.lv;msg.push(LV[p.lv].name.toLowerCase())}
+  const pm=t.match(/([+-]|plus |minus |more |less )?\s*(\d+)\s*(?:min|m\b|minut)/),longer=/longer|more time|daljš|dlje/.test(t),shorter=/shorter|less time|krajš/.test(t);
+  if(pm){const n=+pm[2],sg=pm[1]||'';if(/[+]|plus|more/.test(sg)||longer)o.min+=n;else if(/[-]|minus|less/.test(sg)||shorter)o.min-=n;else o.min=n;msg.push(o.min+' min')}
+  else if(longer){o.min+=5;msg.push('5 min longer')}else if(shorter){o.min-=5;msg.push('5 min shorter')}
+  o.min=Math.max(5,Math.min(60,o.min));
+  const want=p.areas.concat(p.minor);
+  if(want.length){if(o.full||!o.areas.length){o.full=false;o.areas=[];o.minor=[]}
+    for(const a of p.areas){o.areas=o.areas.filter(x=>x!==a);o.areas.unshift(a);o.minor=o.minor.filter(x=>x!==a)}
+    for(const a of p.minor)if(!o.areas.includes(a)&&!o.minor.includes(a))o.minor.push(a);
+    if(o.areas.length===1)o.areas.push(o.areas[0]==='legs'?'core':'legs');if(!o.areas.includes('arms')&&!o.minor.includes('arms'))o.minor.push('arms');
+    msg.push('more '+p.areas.concat(p.minor).join(', '))}
+  if(p.kb!=null)o.kb=p.kb;
+  st.c=reqText(o);st.t='c';$('cIn').value=st.c;save();seg('tSeg','t');seg('lSeg','l');regen();
+  $('tSum').textContent=msg.length?'Changed: '+msg.join(', ')+'. New plan below.':'Did not catch that. Try "more legs" or "5 minutes longer".';$('tIn').value=''}
+for(const b of $('tChips').children)b.onclick=()=>{const t=b.dataset.t;tweak(t==='+5'?'5 minutes longer':t==='-5'?'5 minutes shorter':t==='legs'||t==='core'||t==='arms'?'more '+t:t)};
+$('tGo').onclick=()=>tweak($('tIn').value);$('tIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();tweak($('tIn').value);$('tIn').blur()}};
+$('tMic').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition,hint=()=>{$('tIn').focus();$('tSum').textContent='Tap the microphone key on your keyboard and say it, then press Change.'};
+  if(!SR)return hint();try{const r=new SR();r.lang='en-US';r.onresult=e=>{$('tIn').value=e.results[0][0].transcript;tweak($('tIn').value)};r.onerror=hint;r.start()}catch(e){hint()}};
+/* library */
+const LG=[['warm','Warm-up'],['squat','Squats'],['hinge','Hinges and glutes'],['lunge','Lunges'],['core','Core and planks'],['push','Arms and shoulders'],['pull','Back'],['cardio','Cardio'],['tgu','Hard only'],['cool','Cool-down stretches']];
+let libOpen='';
+/* library difficulty labels: moves allowed from Easy are Moderate, from Medium Harder, Hard-only moves Hard */
+const DIF={e:'Moderate',m:'Harder',h:'Hard'};
+function lib(){const q=$('libQ').value.toLowerCase().trim();let h='';
+  for(const [c,t] of LG){const xs=X.filter(e=>e.c===c&&(libFav?isFav(e.id):true)&&(!q||(e.n+' '+(e.t==='kb'?'kettlebell':'bodyweight')+' '+t+' '+DIF[e.l[0]]).toLowerCase().includes(q))).sort((a,b)=>'emh'.indexOf(a.l[0])-'emh'.indexOf(b.l[0])||(a.rank||2)-(b.rank||2)||a.n.localeCompare(b.n));if(!xs.length)continue;
+    h+=`<p class="lgrp">${t}</p>`+xs.map(e=>`<button class="row" data-l="${e.id}" aria-expanded="${libOpen===e.id}">${fig(e.p[e.p.length>1?1:0])}<span><span class="nm">${isFav(e.id)?'★ ':''}${esc(e.n)}</span><br><span class="tg"><b class="dif d${e.l[0]}">${DIF[e.l[0]]}</b> ${e.t==='kb'?'Kettlebell':'Bodyweight'}${doneN(e.id)?' · done '+doneN(e.id)+'×':''}</span></span><span class="du">›</span></button>`+(libOpen===e.id?`<div class="det">${how(e)}</div>`:'')).join('')}
+  $('lib').innerHTML=h||(libFav?'<p class="mut">No favorites yet. Open any move and tap ☆ Add to my favorites.</p>':'<p class="mut">No moves match.</p>');
+  for(const b of $('lib').querySelectorAll('[data-l]'))b.onclick=()=>{libOpen=libOpen===b.dataset.l?'':b.dataset.l;lib()}}
+$('libQ').oninput=lib;let libFav=false;
+for(const b of $('libF').children)b.onclick=()=>{libFav=b.dataset.v==='fav';for(const x of $('libF').children)x.setAttribute('aria-pressed',x===b);lib()};
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-fav]');if(!b)return;ev.stopPropagation();const id=b.dataset.fav;st.fav=st.fav||[];
+  st.fav=isFav(id)?st.fav.filter(x=>x!==id):st.fav.concat(id);save();b.setAttribute('aria-pressed',isFav(id));b.textContent=isFav(id)?'★ In my favorites':'☆ Add to my favorites';
+  if(!$('vLib').hidden)lib();home()},true);
+let rec=null;$('cMic').onclick=()=>{
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition,hint=()=>{$('cIn').focus();$('cSum').textContent='Tap the microphone key on your keyboard and say it, for example "15 minutes core, legs, little arms, with kettlebell, medium". Then press Build.'};
+  if(!SR)return hint();if(rec){rec.stop();return}
+  try{rec=new SR();rec.lang='en-US';rec.interimResults=false;$('cMic').classList.add('on');
+    rec.onresult=e=>{$('cIn').value=e.results[0][0].transcript;applyCustom()};
+    rec.onerror=()=>hint();rec.onend=()=>{rec=null;$('cMic').classList.remove('on')};rec.start()}catch(e){rec=null;$('cMic').classList.remove('on');hint()}};$('cGo').onclick=()=>{applyCustom();show('vHome')};$('mwClear').onclick=()=>{st.t='s';save();seg('tSeg','t');regen()};$('go2').onclick=()=>begin();$('cIn').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();applyCustom();$('cIn').blur()}};
+for(const b of $('cChips').children)b.onclick=()=>{const w=b.textContent;let v=$('cIn').value;
+  const group=/minutes/.test(w)?/\d+\s*min\w*/i:/^(easy|medium|hard)$/.test(w)?/\b(easy|medium|hard)\b/i:null;
+  if(v.toLowerCase().includes(w))v=v.replace(new RegExp(',?\\s*'+w,'i'),'');else if(group&&group.test(v))v=v.replace(group,w);else v=v?v+', '+w:w;
+  $('cIn').value=v.replace(/^[,\s]+/,'');applyCustom()};
+$('sqOn').checked=st.sq!==false;$('sqOn').onchange=e=>{st.sq=e.target.checked;save();regen()};$('vOn').checked=st.v!==false;$('bOn').checked=st.b!==false;
+$('vOn').onchange=e=>{st.v=e.target.checked;save()};$('bOn').onchange=e=>{st.b=e.target.checked;save()};
+$('mix').onclick=regen;lvLabels();regen();
+$('hReset').onclick=()=>{hist={ex:{},no:[],adj:{e:0,m:0,h:0},log:[]};saveHist();lvLabels();regen()};
+
+/* ---------- sound + voice ---------- */
+let ac=null,voice=null;
+const MALE=/Daniel|Aaron|Arthur|Alex\b|Tom\b|Fred|Gordon|Rishi|Oliver|Lee\b|Reed|Rocko|Eddy|Guy|Ryan|Thomas|Google UK English Male|\bMale/i;
+function pickVoice(){
+  const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));if(!vs.length)return;
+  const men=vs.filter(v=>MALE.test(v.name)&&!/female/i.test(v.name));
+  voice=vs.find(v=>v.name===st.voice)||men.find(v=>/Daniel|Arthur|Aaron/.test(v.name))||men[0]||vs[0];
+  const sel=$('vSel'),list=[...men,...vs.filter(v=>!men.includes(v))];
+  sel.innerHTML=list.map(v=>`<option${v===voice?' selected':''}>${esc(v.name)}</option>`).join('')+(men.length?'':'<option disabled>No male English voice on this phone</option>');
+  sel.onchange=()=>{voice=vs.find(v=>v.name===sel.value)||voice;st.voice=voice.name;save()};
+}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+function say(t,cut){if(!st.v&&st.v!==undefined||!$('vOn').checked)return;try{if(cut)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(voice)u.voice=voice;u.lang=voice?voice.lang:'en-US';u.rate=1;u.pitch=.9;speechSynthesis.speak(u)}catch(e){}}
+function beep(long){if(!$('bOn').checked||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime,d=long?.5:.14;o.frequency.value=long?1320:880;o.type='sine';g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
+function unlock(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
+let lock=null;async function wake(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&run&&!paused)wake()});
+
+/* ---------- session engine ---------- */
+const CHEER=["Stay strong. You can do this.","Don't stop now. Finish it.","Dig in. You've got this.","Push. Strong finish.","Keep going. You are stronger than you think.","Hold on. Almost there."];
+const rnd=a=>a[Math.random()*a.length|0];
+let steps=[],idx=0,endAt=0,lastRem=0,paused=false,left=0,run=false,tick=null,flip=null;
+function mkSteps(){steps=[];seq.forEach((s,i)=>{steps.push({k:i===0?'prep':'rest',d:i===0?15:s.rb,s,i});steps.push({k:'work',d:s.w,s,i})});
+  /* the championship offer comes right after the last work step of the last circuit */
+  offerAt=-1;steps.forEach((S,j)=>{if(S.k==='work'&&S.s.rounds)offerAt=j})}
+let offerAt=-1,champDone=false,offering=false,champStart=-1;
+function next(){if(idx===offerAt&&!champDone){offer();return}startStep(idx+1)}
+/* after the last round of the last circuit: celebrate first; the championship round is a small optional extra, always before the cool-down */
+let offerT=null;
+function offer(){account();offering=true;champDone=true;const ses=$('ses');ses.className='on offer';$('champ').hidden=false;$('howBtn').hidden=true;
+  $('sSec').textContent='Main workout complete';$('sCount').textContent='';$('sClock').textContent='✓';$('sSwap').hidden=true;$('sStage').innerHTML='';
+  beep(true);say('Stop. Main workout complete. Great work.',true);
+  const nx=steps[idx+1];$('cNo').textContent=nx?'Continue to cool-down':'Finish workout';
+  const end=Date.now()+20000;clearInterval(offerT);offerT=setInterval(()=>{if(!offering){clearInterval(offerT);return}const r=Math.ceil((end-Date.now())/1000);$('cAuto').textContent=`Continues by itself in ${r} s`;if(r<=0)champ(false)},250)}
+function champ(yes){clearInterval(offerT);$('champ').hidden=true;offering=false;const ci=steps[idx].i;
+  if(yes){const cur=steps[idx].s,last=seq.filter(x=>x.sec===cur.sec&&x.r===cur.rounds);
+    const add=last.map((x,k)=>Object.assign({},x,{sec:'Championship round',champ:true,last:true,r:undefined,rounds:undefined,rb:k===0?20:x.rb}));
+    let tot=seq.reduce((q,x)=>q+sqOf(x),0)+add.reduce((q,x)=>q+sqOf(x),0);for(let j=add.length-1;j>0&&tot>(seq.max||200);j--)if(SQR[add[j].e.id]&&!add[j].king){tot-=sqOf(add[j]);add.splice(j,1)}
+    seq.splice(ci+1,0,...add);champStart=ci+1;mkSteps();offerAt=-1;idx=steps.findIndex(S=>S.k==='work'&&S.i===ci)}
+  startStep(idx+1,false,true)}
+$('cYes').onclick=()=>{unlock();champ(true)};$('cNo').onclick=()=>champ(false);
+function stage(e){$('sStage').innerHTML=e.p.map((p,i)=>fig(p,i?e.p[i-1]:null).replace(/var\(--acc\)/g,'var(--kbs)').replace('<svg',`<svg class="${i?'hid':''}"`)).join('');clearInterval(flip);let f=0;if(e.p.length>1)flip=setInterval(()=>{const sv=$('sStage').children;f=(f+1)%sv.length;[...sv].forEach((x,j)=>x.classList.toggle('hid',j!==f))},1300)}
+function startStep(i,silent,noAcc){
+  if(idx>=0&&steps[idx]&&!noAcc)account();
+  idx=i;const S=steps[i];if(!S)return finish();
+  endAt=Date.now()+S.d*1000;lastRem=S.d;left=S.d*1000;
+  const s=S.s,e=s.e,ses=$('ses');if(S.k==='work')$('how').hidden=true;ses.className='on '+(S.k==='work'?'work':S.k==='rest'?'rest':'');
+  $('sSec').textContent=(s.champ?'🏆 ':'')+s.sec+(s.rounds>1?` · round ${s.r} of ${s.rounds}`:'');
+  $('sCount').textContent=`Exercise ${S.i+1} of ${seq.length}`+(st.sq!==false?` · ${Math.round(sess.sq)} squats`:'');
+  $('sPhase').textContent=(s.champ?'🏆 CHAMPIONSHIP · ':'')+(S.k==='work'?'WORK':S.k==='rest'?'REST · NEXT UP':'GET READY')+(s.king?' · 👑 KING':'')+(s.isNew?' · ✨ NEW':'');ses.classList.toggle('champ',!!s.champ);
+  $('sName').textContent=e.n;stage(e);
+  $('sCue').textContent=S.k==='work'?(e.sd?'Switch sides at the halfway beep.':e.d[e.d.length-1]):e.d[0];
+  const nx=steps[i+1]&&steps[i+1].k!=='work'?steps[i+2]:null;
+  $('sNext').textContent=S.k==='work'?(nx?'Next: '+nx.s.e.n:'Last one!'):'';
+  $('sSwap').hidden=!(S.k==='work'&&st.l==='h'&&e.burn&&s.last);
+  $('sProg').style.width=(i/steps.length*100)+'%';howVis();
+  draw();if(silent)return;
+  const prev=steps[i-1];
+  if(S.k==='prep')say(`Get ready. We start in 15 seconds. First up: ${e.n}.`,true);
+  else if(S.k==='rest'){
+    let m=prev&&prev.k==='work'&&!(s.champ&&S.i===champStart)?'Stop. ':'';
+    if(prev&&prev.s.sec!==s.sec)m+=s.sec==='Cool-down'?'Great work. Time to cool down. ':s.sec==='Championship round'?'Championship round! This is where champions are made. ':s.sec==='Squat finisher'?`Squat finisher. ${Math.round(sess.sq+0)} squats done. Let's get to one hundred. `:`${s.sec} next. `;
+    else if(s.r>1&&S.i>0&&seq[S.i-1].r!==s.r)m+=`Round ${s.r} of ${s.rounds}. `;
+    m+=S.d>12?`Rest. Next up${s.isNew&&s.r===1?', a new move':''}: ${e.n}.${s.isNew&&s.r===1?' Tap how to do it to learn it.':''}`:`Next: ${e.n}.`;beep(true);say(m,true);
+  }else{beep(true);let m=s.king&&S.s.r===1?'King exercise. The big one. Go.':s.champ&&S.i===champStart?'Championship round. Go, champion.':'Go.';if(st.l==='h'&&e.burn&&s.last)m+=" Last round. If it gets too heavy, take the 6 kilo bell and keep going.";say(m,true)}
+}
+function onSecond(r){
+  const S=steps[idx],e=S.s.e;
+  if(r>=1&&r<=3){beep(false);say(['one','two','three'][r-1],true);return}
+  if(S.k!=='work'){if(r===10&&S.d>12)say(`Ten seconds. Get ready for ${e.n}.`,true);return}
+  const half=Math.floor(S.d/2);
+  /* quiet coach: encouragement only near the end of a set, not every time */
+  if(r===half&&S.d>=20&&e.sd){beep(true);say('Switch sides.',true)}
+  else if(r===10&&S.d>=25){const lastRound=S.s.last||!S.s.rounds||S.s.rounds===1;
+    if(st.l==='h'&&e.burn&&S.s.last)say('Ten seconds. Too heavy? Switch to the lighter bell. But do not stop.',true);
+    else if(lastRound?Math.random()<.7:Math.random()<.3)say('Ten seconds. '+rnd(CHEER),true)}
+}
+function draw(){const r=Math.max(0,Math.ceil((paused?left:endAt-Date.now())/1000));$('sClock').textContent=r>=60?fmt(r):r;if(!$('how').hidden&&steps[idx]){const S=steps[idx];$('howClock').textContent=paused?'Workout paused':(S.k==='work'?'Working':'Rest')+': '+r+' s left'}}
+function howVis(){const S=steps[idx];$('howBtn').hidden=!(run&&S&&(S.k!=='work'||paused))}
+function openHow(){const S=steps[idx];if(!S)return;const e=S.s.e;$('howName').textContent=e.n;$('howBody').innerHTML=how(e);$('how').hidden=false;$('how').scrollTop=0;draw()}
+function loop(){if(paused||!run||offering)return;const now=Date.now(),r=Math.ceil((endAt-now)/1000);if(r!==lastRem&&r>=0){lastRem=r;if(r>0)onSecond(r)}if(now>=endAt){next();return}draw()}
+function begin(){$('rate').hidden=true;$('champ').hidden=true;clearInterval(offerT);champDone=false;offering=false;champStart=-1;idx=-1;sess={total:0,g:{},sq:0,saved:false};unlock();mkSteps();run=true;paused=false;$('pp').textContent='Pause';document.body.style.overflow='hidden';wake();startStep(0);clearInterval(tick);tick=setInterval(loop,100)}
+function finish(){saveSess();run=false;clearInterval(tick);clearInterval(flip);const ses=$('ses');ses.className='on done';$('sPhase').textContent='DONE';$('sSec').textContent='Finished';$('sCount').textContent='';$('sClock').textContent='✓';$('sName').textContent=champStart>=0?'Champion! 🏆':'Workout complete! 🎉';if(sess.sq>=1)$('sCount').textContent=`≈ ${Math.round(sess.sq)} squats`;$('sCue').textContent='Great job. Drink some water.';$('sNext').textContent='';showRate();$('sSwap').hidden=true;$('sProg').style.width='100%';$('pp').textContent='Skip rating';beep(true);say(champStart>=0?'Workout complete. Champion today. Be proud of it.':'Workout complete. That was strong work. Be proud of it.',true)}
+let rt={r:0,feel:'',no:new Set()};
+function showRate(){mountPlan('pn1');rt={r:0,feel:'',no:new Set()};$('rate').hidden=false;
+  const ids=[...new Set(seq.filter(s=>!/Warm|Cool/.test(s.sec)).map(s=>s.e.id))];
+  $('rFav').innerHTML=ids.map(i=>`<button data-v="${i}" aria-pressed="${isFav(i)}">${isFav(i)?'★':'☆'} ${esc(byId[i].n)}</button>`).join('');
+  [...$('rFav').children].forEach(b=>b.onclick=()=>{const i=b.dataset.v;st.fav=st.fav||[];st.fav=isFav(i)?st.fav.filter(x=>x!==i):st.fav.concat(i);save();b.setAttribute('aria-pressed',isFav(i));b.textContent=(isFav(i)?'★ ':'☆ ')+byId[i].n});
+  const rs=$('rSave'),sw=()=>{const w=(st.saved||[]).find(x=>x.id===curSaved);rs.textContent=w?`★ Saved in My workouts · done ${w.runs}×`:'★ Save this workout';rs.setAttribute('aria-pressed',!!w)};sw();
+  rs.onclick=()=>{if(curSaved)return;const d=new Date(),mins=Math.round(seq.reduce((a,x)=>a+x.w+x.rb,0)/60);const w={id:Date.now().toString(36),name:`${mins} min ${LV[st.l].name} · ${d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}`,lv:st.l,seq:seq.filter(x=>!x.champ).map(x=>({i:x.e.id,w:x.w,rb:x.rb,sec:x.sec,r:x.r,rounds:x.rounds,king:x.king,last:x.last,bw:x.bw})),runs:1};st.saved=(st.saved||[]).concat(w);curSaved=w.id;save();sw()};
+  $('rMoves').innerHTML=ids.map(i=>`<button data-v="${i}" aria-pressed="false">${esc(byId[i].n)}</button>`).join('');
+  const sync=()=>{[...$('rStars').children].forEach((b,i)=>b.setAttribute('aria-pressed',i<rt.r));[...$('rFeel').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===rt.feel));$('pp').textContent=rt.r?'Save and continue':'Continue'};
+  [...$('rStars').children].forEach((b,i)=>b.onclick=()=>{rt.r=i+1;sync()});
+  [...$('rFeel').children].forEach(b=>b.onclick=()=>{rt.feel=rt.feel===b.dataset.v?'':b.dataset.v;sync()});
+  [...$('rMoves').children].forEach(b=>b.onclick=()=>{const v=b.dataset.v;rt.no.has(v)?rt.no.delete(v):rt.no.add(v);b.setAttribute('aria-pressed',rt.no.has(v))});
+  sync();
+  rt.ids=ids;
+}
+/* ---------- stats: minutes and muscle groups ---------- */
+const GR={legs:'Legs (thighs, calves)',glutes:'Glutes & hamstrings',core:'Core & stability',back:'Back',arms:'Arms, shoulders & chest'};
+const GC={squat:['legs','glutes'],lunge:['legs','glutes'],hinge:['glutes','back'],core:['core'],push:['arms'],pull:['back','arms'],cardio:['legs','core'],tgu:['core','arms','glutes']};
+const GX={snatch:['glutes','back','arms','core'],amswing:['glutes','back','arms'],cleanpress:['arms','glutes'],pushpress:['arms','legs'],renegade:['back','arms','core'],racksquat:['legs','glutes','core'],stepup:['legs','glutes'],curtsybw:['legs','glutes'],sidelungebw:['legs','glutes'],slbridge:['glutes'],donkey:['glutes'],hydrant:['glutes'],updown:['core','arms'],hipdip:['core'],dips:['arms'],pike:['arms'],clean:['glutes','back','arms'],sldl:['glutes','legs'],pullover:['back','arms','core'],sumodl:['glutes','legs'],windmill:['core','arms'],highpull:['back','arms','glutes'],aroundbody:['core','arms'],fig8:['core','glutes'],suitcase:['glutes','back','core'],floorpress:['arms'],bentrow:['back','arms'],curtsy:['legs','glutes'],thruster:['legs','glutes','arms'],kbbug:['core'],suitmarch:['core'],sidelunge:['legs','glutes'],curl:['arms'],oneswing:['glutes','back','core'],bss:['glutes','legs'],kbbss:['glutes','legs'],halo:['arms','core'],swing:['glutes','back','core'],press:['arms','core'],superman:['back','glutes'],taps:['core','arms'],bridge:['glutes'],kbbridge:['glutes'],calfsquat:['legs']};
+const groups=e=>GX[e.id]||GC[e.c]||[];
+let sess={total:0,g:{},sq:0,saved:true};
+function account(){const S=steps[idx];if(!S)return;const rem=paused?left:Math.max(0,endAt-Date.now()),el=Math.max(0,(S.d*1000-rem)/1000);sess.total+=el;
+  if(S.k==='work'){for(const g of groups(S.s.e))sess.g[g]=(sess.g[g]||0)+el;sess.sq+=(SQR[S.s.e.id]||0)*el}}
+function saveSess(){if(sess.saved||sess.total<60)return;sess.saved=true;if(curSaved){const w=(st.saved||[]).find(x=>x.id===curSaved);if(w){w.runs++;save()}}hist.sess.push({ts:Date.now(),ids:[...new Set(seq.filter(x=>x.rounds).map(x=>x.e.id))],min:Math.round(sess.total/6)/10,sq:Math.round(sess.sq),g:Object.fromEntries(Object.entries(sess.g).map(([k,v])=>[k,Math.round(v)]))});saveHist();stats()}
+const monday=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()};
+function wkLine(){const wk=monday(Date.now()),c=hist.sess.filter(x=>x.ts>=wk),m=Math.round(c.reduce((a,x)=>a+x.min,0)),q=Math.round(c.reduce((a,x)=>a+(x.sq||0),0));
+  const last=hist.sess.length?Math.max(...hist.sess.map(x=>x.ts)):0,ago=last?(()=>{const h=Math.floor((Date.now()-last)/36e5),d=Math.floor(h/24),r=h%24;return h<1?'Last workout: just now':`Last workout ${d?d+(d>1?' days':' day'):''}${d&&r?' ':''}${r||!d?r+' h':''} ago`})():'';
+  $('homeWk').textContent=(c.length?`This week: ${m} min · ${q} squats`:'No workouts yet this week. Let\'s start')+' ›'+(ago?'\n'+ago:'');$('homeWk').style.whiteSpace='pre-line'}
+setInterval(()=>{try{wkLine()}catch(e){}},60000);
+function stats(){wkLine();
+  const P=st.per||'w',now=new Date(),start=P==='w'?monday(Date.now()):P==='m'?new Date(now.getFullYear(),now.getMonth(),1).getTime():new Date(now.getFullYear(),0,1).getTime();
+  const NAME={w:'This week',m:'This month',y:'This year'}[P],TARGET={w:12,m:50,y:550}[P];
+  const cur=hist.sess.filter(x=>x.ts>=start),min=cur.reduce((a,x)=>a+x.min,0),g={};
+  for(const x of cur)for(const k in x.g)g[k]=(g[k]||0)+x.g[k]/60;
+  /* score out of 10 per area: about 12 min a week (50 a month, 550 a year) of work for that area = 10/10 */
+  const score=k=>Math.min(10,Math.round((g[k]||0)/TARGET*10)),col=k=>score(k)?`color-mix(in srgb,var(--acc) ${20+8*score(k)}%,var(--line))`:(g[k]?'color-mix(in srgb,var(--acc) 14%,var(--line))':'var(--line)');
+  const r=(k,x,y,w,h,rx)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx||5}" fill="${col(k)}"/>`,N='var(--mut)';
+  const body=(cx,front)=>`<circle cx="${cx}" cy="14" r="10" fill="${N}" opacity=".35"/>
+    ${r('arms',cx-29,28,10,56,5)}${r('arms',cx+19,28,10,56,5)}
+    ${front?r('arms',cx-16,27,32,24,7)+r('core',cx-14,53,28,32,6):r('back',cx-16,27,32,44,7)+r('back',cx-14,73,28,12,4)}
+    ${front?`<rect x="${cx-14}" y="87" width="28" height="12" rx="4" fill="${N}" opacity=".25"/>`:r('glutes',cx-15,87,30,18,8)}
+    ${r(front?'legs':'glutes',cx-14,front?101:107,13,front?32:26,6)}${r(front?'legs':'glutes',cx+1,front?101:107,13,front?32:26,6)}
+    ${r('legs',cx-13,137,11,28,5)}${r('legs',cx+2,137,11,28,5)}`;
+  const av=`<svg class="av" viewBox="0 0 200 182" role="img" aria-label="Muscle groups trained, ${NAME.toLowerCase()}">${body(50,1)}${body(150,0)}<text x="50" y="179" text-anchor="middle">front</text><text x="150" y="179" text-anchor="middle">back</text></svg>`;
+  const list=Object.keys(GR).map(k=>`<div class="gr${g[k]?'':' zero'}"><span>${GR[k]}</span><span class="sc">${score(k)}/10 <small>${g[k]?Math.round(g[k])+' min':''}</small></span><div class="gb"><i style="width:${score(k)*10}%"></i></div></div>`).join('');
+  const all=Object.keys(GR).map(score),avg=all.reduce((a,b)=>a+b,0)/all.length,weak=Object.keys(GR).filter(k=>score(k)<3);
+  const msg=!cur.length?'No workouts yet in this period. The first one colours the body.':weak.length===all.length?'Good start! Every workout colours in more of the body.':weak.length?`Most room to grow: ${weak.map(k=>GR[k].split(/[ ,(]/)[0].toLowerCase()).join(', ')}.`:avg>=8?'Everything is lit up. Superb work!':'Nicely balanced. Keep it going!';
+  const per=[];
+  if(P==='w'){const wk=monday(Date.now());for(let i=7;i>=0;i--){const d=new Date(wk);d.setDate(d.getDate()-7*i);const t=d.getTime(),e=new Date(t);e.setDate(e.getDate()+7);per.push({l:i?d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'This week',a:t,b:e.getTime()})}}
+  else for(let i=11;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1),e=new Date(d.getFullYear(),d.getMonth()+1,1);per.push({l:d.toLocaleDateString('en-GB',{month:'short',year:i>now.getMonth()?'2-digit':undefined}),a:d.getTime(),b:e.getTime()})}
+  per.forEach(p=>p.m=hist.sess.filter(x=>x.ts>=p.a&&x.ts<p.b).reduce((a,x)=>a+x.min,0));
+  const mx=Math.max(30,...per.map(p=>p.m));
+  const bars=per.map((p,i)=>`<div class="wr${i===per.length-1?' now':''}"><span>${p.l}</span><div class="gb"><i style="width:${p.m/mx*100}%"></i></div><span>${Math.round(p.m)} min</span></div>`).join('');
+  const wasOpen=!!document.querySelector('.hist[open]');
+  $('wk').innerHTML=`<div class="per">${[['w','Week'],['m','Month'],['y','Year']].map(([v,t])=>`<button data-p="${v}" aria-pressed="${v===P}">${t}</button>`).join('')}</div>
+   <h2>${NAME}: ${Math.round(min)} min</h2><p class="small"><b>≈ ${Math.round(cur.reduce((a,x)=>a+(x.sq||0),0))} squats</b></p><p class="small mut">${cur.length} workout${cur.length===1?'':'s'}. ${msg}</p>
+   <div class="wkg">${av}<div class="gl">${list}</div></div>
+   <details class="hist"${wasOpen?' open':''}><summary>Minutes per ${P==='w'?'week, last 8 weeks':'month, last 12 months'}</summary>${bars}</details>`;
+  for(const b of $('wk').querySelectorAll('.per button'))b.onclick=()=>{st.per=b.dataset.p;save();stats()};
+}
+
+/* ---------- plan next workout in the calendar ---------- */
+const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+let dl=null;try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>{dl=d;if(d){mountPlan('pn2');if(!$('rate').hidden)mountPlan('pn1')}}).catch(()=>{})}catch(e){}
+const pad=n=>String(n).padStart(2,'0'),loc=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const gcal=d=>`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(d.getHours())}${pad(d.getMinutes())}00`;
+function parseWhen(t){t=(t||'').toLowerCase();const d=new Date();d.setSeconds(0,0);
+  const DAYS=[['sun','nedelj'],['mon','ponedelj'],['tue','torek'],['wed','sred'],['thu','četrt'],['fri','petek'],['sat','sobot']];
+  if(/day after tomorrow|pojutri/.test(t))d.setDate(d.getDate()+2);else if(/tomorrow|jutri/.test(t))d.setDate(d.getDate()+1);
+  else{const m=t.match(/in (\d+) days?|čez (\d+) dn/);if(m)d.setDate(d.getDate()+ +(m[1]||m[2]));else DAYS.forEach((w,i)=>{if(w.some(x=>t.includes(x))){let n=(i-d.getDay()+7)%7||7;d.setDate(d.getDate()+n)}})}
+  const tm=t.match(/(?:at|ob|@)?\s*(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?/g);let h=null,mi=0;
+  const m2=t.match(/(?:at|ob|@)\s*(\d{1,2})(?:[:.h](\d{2}))?\s*(am|pm)?/)||t.match(/\b(\d{1,2})[:.](\d{2})\s*(am|pm)?/)||t.match(/\b(\d{1,2})\s*(am|pm)\b/);
+  if(m2){h=+m2[1];mi=+(m2[2]||0);const ap=m2[3];if(ap==='pm'&&h<12)h+=12;if(ap==='am'&&h===12)h=0;if(!ap&&h>=1&&h<=7)h+=12}
+  if(/morning|zjutraj/.test(t)&&h===null)h=8;if(/evening|zvečer/.test(t)&&h===null)h=18;if(/noon|opoldne/.test(t)&&h===null)h=12;
+  if(h===null)return null;d.setHours(h,mi);if(d<new Date())d.setDate(d.getDate()+1);return d}
+function planDur(){return st.t==="q"?11:st.t==='s'?20:st.t==='l'?40:parse(st.c).min}
+function mountPlan(id){
+  const el=$(id),def=new Date();def.setDate(def.getDate()+1);def.setHours(13,0,0,0);
+  el.innerHTML=`<div class="pl"><input id="${id}t" placeholder='Say or type, e.g. "tomorrow at 1"' autocomplete="off">
+   <div class="row2"><button data-w="tomorrow at 13:00">Tomorrow 13:00</button><button data-w="tomorrow at 18:00">Tomorrow 18:00</button><button data-w="in 2 days at 13:00">In 2 days</button></div>
+   <input type="datetime-local" id="${id}d" value="${loc(def)}" aria-label="Date and time">
+   <a class="cal" id="${id}g" target="_blank" rel="noopener">Add to Google Calendar</a>
+   ${inFrame&&!dl?'':`<button class="btn ghost" id="${id}i">Add to phone calendar (1 h reminder)</button>`}
+   <p class="small">${inFrame&&!dl?'':'The phone calendar file already has a reminder 1 hour before. '}With Google Calendar, set the notification to 1 hour before when you save the event.</p></div>`;
+  const upd=()=>{const d=new Date($(id+'d').value);if(isNaN(d))return;const e=new Date(d.getTime()+planDur()*60000);
+    const lv=LV[st.l].name.toLowerCase(),title=`Žiga\'s Bootcamp workout (${planDur()} min, ${lv})`;
+    $(id+'g').href='https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(title)+'&dates='+gcal(d)+'/'+gcal(e)+'&details='+encodeURIComponent('Open Žiga\'s Bootcamp and press Start. You can do it!');
+    const ib=$(id+'i');if(ib)ib.onclick=()=>{const z=x=>x.toISOString().replace(/[-:]|\.\d{3}/g,'');
+      const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Ziga Bootcamp//EN','BEGIN:VEVENT','UID:'+Date.now()+'@kbcoach','DTSTAMP:'+z(new Date()),'DTSTART:'+z(d),'DTEND:'+z(e),'SUMMARY:'+title,'BEGIN:VALARM','TRIGGER:-PT1H','ACTION:DISPLAY','DESCRIPTION:Workout in 1 hour','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+      if(dl){dl.save({filename:'workout.ics',data:ics}).catch(()=>{});return}const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics],{type:'text/calendar'}));a.download='workout.ics';a.click()}};
+  $(id+'t').oninput=()=>{const d=parseWhen($(id+'t').value);if(d){$(id+'d').value=loc(d);upd()}};
+  for(const b of el.querySelectorAll('.row2 button'))b.onclick=()=>{$(id+'t').value=b.dataset.w;$(id+'t').oninput()};
+  $(id+'d').onchange=upd;upd();
+}
+function saveRate(){
+  if(!rt.r&&!rt.feel&&!rt.no.size)return;
+  if(rt.r)for(const i of rt.ids)hist.ex[i]=Math.max(-4,Math.min(4,(hist.ex[i]||0)+(rt.r-3)));
+  for(const i of rt.no){hist.ex[i]=-4;if(!hist.no.includes(i))hist.no.push(i)}
+  if(rt.feel==='hard')hist.adj[st.l]=Math.max(-10,(hist.adj[st.l]||0)-5);
+  if(rt.feel==='easy')hist.adj[st.l]=Math.min(10,(hist.adj[st.l]||0)+5);
+  if(rt.r)hist.log.push({d:new Date().toLocaleDateString(),t:st.t,l:st.l,r:rt.r,f:rt.feel});
+  saveHist();lvLabels();
+}
+function close(){clearInterval(offerT);$('champ').hidden=true;offering=false;$('how').hidden=true;if(run&&steps[idx]){account();idx=-1;saveSess()}if($('ses').classList.contains('done')){saveRate();$('rate').hidden=true;regen()}run=false;clearInterval(tick);clearInterval(flip);try{speechSynthesis.cancel()}catch(e){}try{lock&&lock.release()}catch(e){}$('ses').className='';document.body.style.overflow=''}
+$('go').onclick=begin;$('howBtn').onclick=openHow;$('howX').onclick=()=>{$('how').hidden=true};$('vTest').onclick=()=>{unlock();say('Ten seconds. Stay strong. You can do this.',true)};$('stop').onclick=close;
+$('pp').onclick=()=>{if(!run){close();return}unlock();if(paused){paused=false;endAt=Date.now()+left;$('pp').textContent='Pause';say('Go.',true)}else{paused=true;left=endAt-Date.now();$('pp').textContent='Resume';try{speechSynthesis.cancel()}catch(e){}say('Paused.')}howVis()};
+$('skip').onclick=()=>{if(!run)return;paused=false;$('pp').textContent='Pause';if(offering)return;next()};
+$('back').onclick=()=>{if(!run)return;paused=false;$('pp').textContent='Pause';const el=steps[idx].d*1000-(endAt-Date.now());startStep(el>3000||idx===0?idx:idx-1)};
+stats();mountPlan('pn2');
+}
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+</body>
+</html>
