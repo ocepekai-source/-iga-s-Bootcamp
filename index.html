@@ -138,7 +138,7 @@ ol{margin:8px 0 8px;padding-left:22px}li{margin-bottom:4px}.tip{font-size:14px;b
 </head>
 <body>
 <div id="rankInfo" class="ask" hidden><div class="card help"><h2>🥋 Your belt</h2><ul class="belts" id="rankL"></ul>
-<p class="small"><b>Earn points</b> with every workout: each minute counts ×1 on easy, ×1.5 on medium, ×2 on hard. A 🏆 championship round gives extra: from +3 (10 min, easy) up to +20 (40 min, hard).</p>
+<p class="small"><b>Earn points</b> with every workout: each minute counts ×1 on easy, ×1.25 on medium, ×1.5 on hard. A 🏆 championship round gives extra: from +3 (10 min, easy) up to +20 (40 min, hard).</p>
 <p class="small"><b>Rest days are part of training.</b> After 5 days off your points fade by 5 a day, down to 0 after a long break. The belt you earned is yours for good, but the next belt needs its points again. Every workout brings you back up.</p>
 <button class="btn big" id="rankX">Osu! 💪</button></div></div>
 <div id="help" class="ask" hidden><div class="card help"><h2>💪 How it works</h2><ul>
@@ -608,7 +608,7 @@ const BELTS=[{n:'White belt',j:'Shoshin',c:'#f2f2f2',p:0},{n:'Yellow belt',j:'Ko
 const beltOf=p=>{let i=0;while(i<BELTS.length-1&&p>=BELTS[i+1].p)i++;return i};
 /* points: every minute counts, harder counts more; a championship round gives extra, from +3 (10 min easy) to +20 (40 min hard) */
 const CHB={q:{e:3,m:5,h:8},s:{e:6,m:9,h:13},l:{e:10,m:15,h:20}};
-const ptsOf=x=>Math.round((x.min||0)*({e:1,m:1.5,h:2}[x.lv]||1.5))+(x.ch?(CHB[x.tm]||CHB.s)[x.lv]||9:0);
+const ptsOf=x=>Math.round((x.min||0)*({e:1,m:1.25,h:1.5}[x.lv]||1.25))+(x.ch?(CHB[x.tm]||CHB.s)[x.lv]||9:0);
 /* rest days are fine: after 5 days off points fade by 5 a day, down to 0 at most. The belt you earned stays,
    but the next belt needs its full points again, so after a long break you climb back up */
 const GRACE=5,LEAK=5,leak=(p,days)=>Math.max(0,p-Math.max(0,Math.floor(days)-GRACE)*LEAK);
