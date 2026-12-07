@@ -79,7 +79,7 @@ ol{margin:8px 0 8px;padding-left:22px}li{margin-bottom:4px}.tip{font-size:14px;b
 .toggles{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px}.toggles label{display:flex;gap:8px;align-items:center;min-height:44px}.toggles input{width:22px;height:22px;accent-color:var(--acc)}
 .seg.four{grid-template-columns:repeat(4,minmax(0,1fr))}.seg.four .opt{padding:12px 4px}.seg.four b{font-size:18px}
 #cust{margin-top:12px}#cIn,#tIn{font:inherit;font-size:16px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 12px}
-.qchips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.qchips button{min-height:40px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;padding:4px 12px;cursor:pointer}.qchips button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.qchips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.qchips button{min-height:40px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;padding:4px 12px;cursor:pointer}.qchips button[aria-pressed="true"]{border-color:var(--acc);background:var(--acc);color:var(--on)}.focusl{display:block;margin:0 0 4px;font-size:14px;text-decoration:none;text-align:left;min-height:32px;padding:2px 0}.cnote{margin:0 0 10px;color:var(--acc)}.qchips button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
 .vrow.three{grid-template-columns:auto 1fr auto}.mic{width:48px;height:48px;border-radius:50%;border:2px solid var(--line);background:var(--card);font-size:20px;cursor:pointer}.mic.on{background:var(--acc);color:var(--on);border-color:var(--acc);animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.6}}
 .vrow{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:6px}.vrow label{grid-column:1/-1}.vrow select{font:inherit;font-size:16px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}.tv{min-height:48px;padding:8px 18px;font-size:16px}
 .note{font-size:14px;color:var(--mut);border-top:1px solid var(--line);margin-top:28px;padding-top:14px}
@@ -138,14 +138,15 @@ ol{margin:8px 0 8px;padding-left:22px}li{margin-bottom:4px}.tip{font-size:14px;b
 </head>
 <body>
 <div id="help" class="ask" hidden><div class="card help"><h2>💪 How it works</h2><ul>
-<li><b>⏱ Pick, tap, go.</b> Choose time and level, press Start. The coach handles timing, voice and beeps.</li>
-<li><b>🗣 Coach in your ear.</b> Next move, 3‑2‑1, “Go”, “Stop” and a push when it burns. Want quiet? Tap <i>Beeps only</i>.</li>
-<li><b>❓ How to do it.</b> Tap any move for pictures, steps and a ▶ YouTube demo.</li>
-<li><b>👑 King exercise</b> is the key move of the day. <b>🏆 Feeling strong?</b> Add a championship round at the end.</li>
-<li><b>🦵 Squats count.</b> 80 to 200 in every workout, counted live.</li>
-<li><b>⭐ Rate it.</b> The app learns what you like and what is too hard.</li>
-<li><b>🎤 My way</b> (Customize): say “core, legs, 15 minutes, hard”.</li>
-<li><b>📊 History:</b> minutes, squats and a body map of what you trained. <b>📅</b> Plan the next one in your calendar.</li>
+<li><b>📚 New here? Open Library first.</b> Every move with pictures, steps and a ▶ YouTube demo. Tap ☆ on the ones you like.</li>
+<li><b>⏱ Pick time and level.</b> The coach builds the workout.</li>
+<li><b>👀 Check the plan</b> (tap the card above Start): see each move and how it's done. Tap ↻ to swap one move, or say what to change: “more core, 5 min longer”. <i>New mix</i> swaps them all.</li>
+<li><b>★ Who picks the moves?</b> Coach's mix, Only favorites or Mostly favorites (your favorites plus a new one).</li>
+<li><b>🎯 Focus</b> (Customize): pick the areas that get about 80% of every workout. Change it any time, like talking to a real coach.</li>
+<li><b>🧠 The coach remembers.</b> It mixes things up so the same muscles don't get hit workout after workout.</li>
+<li><b>🗣 Coach in your ear.</b> Next move, 3‑2‑1, Go, Stop and a push when it burns. Quiet? Tap <i>Beeps only</i>.</li>
+<li><b>👑 King exercise</b> is the key move of the day. <b>🏆 Feeling strong?</b> Add a championship round.</li>
+<li><b>⭐ Rate it</b> at the end, and the app learns what you like. <b>📊 History</b> shows minutes, squats and a body map.</li>
 <li><b>🔒 Private.</b> Everything stays on this phone.</li>
 </ul><button class="btn big" id="helpX">Let's go 💪</button></div></div>
 <div id="sexAsk" class="ask" hidden><div class="card"><h2>Who is training?</h2><p class="small mut">This sets the exercise mix. You can change it any time in Customize.</p><div class="src two"><button data-v="w">Woman</button><button data-v="m">Man</button></div></div></div>
@@ -165,7 +166,8 @@ ol{margin:8px 0 8px;padding-left:22px}li{margin-bottom:4px}.tip{font-size:14px;b
     <button class="opt" data-v="m"><b>Medium</b><span>40 s work, 20 s rest</span></button>
     <button class="opt" data-v="h"><b>Hard</b><span>45 s work, 15 s rest</span></button>
   </div>
-  <div class="src" id="srcSeg"><button data-v="all">Coach's mix</button><button data-v="fav">★ Favorites</button><button data-v="favnew">★ + new ✨</button></div>
+  <div class="src" id="srcSeg"><button data-v="all">Coach's mix</button><button data-v="fav">★ Only favorites</button><button data-v="favnew">★ Mostly favorites</button></div>
+  <button class="lnk focusl" id="focusLine" data-go="vCustom"></button>
   <button class="sumcard" id="homeSum" data-go="vMoves"></button>
   <button class="btn big" id="go">Start workout</button>
   <button class="lnk mywk" id="myWk" data-go="vSaved" hidden></button>
@@ -205,6 +207,7 @@ ol{margin:8px 0 8px;padding-left:22px}li{margin-bottom:4px}.tip{font-size:14px;b
 <section class="view" id="vCustom" hidden>
   <div class="vtop"><button class="back" data-go="vHome" aria-label="Back">‹</button><h2>Customize</h2></div>
   <div class="card"><h3>Training for</h3><div class="src two" id="sexSeg"><button data-v="w">Woman</button><button data-v="m">Man</button></div><p class="small mut">Man: about 20% more arms and upper body, and blue colors.</p></div>
+  <div class="card"><h3>🎯 Focus</h3><p class="small mut">Tap the areas you want to work on most. They get about 80% of every workout, the rest stays mixed. With a focus that leaves out legs, the squat goal pauses. Change it any time, like telling your coach. Nothing selected: the coach keeps it balanced and different from your last workouts.</p><div class="qchips" id="fChips"><button data-f="legs">Legs</button><button data-f="glutes">Glutes</button><button data-f="core">Core</button><button data-f="arms">Upper body</button><button data-f="cardio">Cardio</button></div></div>
   <div class="card" id="cust">
     <h3>My way</h3>
     <label for="cIn" class="small mut">Say or type what you want, for example "15 minutes core, legs, little arms, medium"</label>
@@ -551,7 +554,7 @@ function pickFrom(cat,lv,used,reps){
   /* kettlebell share: easy mostly bodyweight, medium some, hard mostly kettlebell */
   const want=Math.random()<(kbPref??({e:.15,m:.45,h:.75})[lv])?'kb':'bw',pref=fresh.filter(e=>e.t===want);if(pref.length)fresh=pref;
   /* moves from well-rated workouts are picked more often, low-rated less */
-  const wt=e=>Math.max(.15,1+.25*(hist.ex[e.id]||0))*({1:1.3,2:1,3:.5})[e.rank];let sum=fresh.reduce((a,e)=>a+wt(e),0),x=Math.random()*sum,e=fresh[fresh.length-1];
+  const wt=e=>Math.max(.15,1+.25*(hist.ex[e.id]||0))*({1:1.3,2:1,3:.5})[e.rank]*(R0.has(e.id)?.35:R1.has(e.id)?.7:1);let sum=fresh.reduce((a,e)=>a+wt(e),0),x=Math.random()*sum,e=fresh[fresh.length-1];
   for(const c of shuf(fresh)){x-=wt(c);if(x<=0){e=c;break}}
   used.add(e.id);return e;
 }
@@ -589,14 +592,36 @@ function arrange(list){if(list.length<3)return list;const head=list[0],rest=list
   const perm=(arr,k)=>{if(k===arr.length){const o=[head,...arr];let sc=0;for(let i=1;i<o.length;i++)sc+=pen(o[i-1],o[i],1);sc+=pen(o[o.length-1],o[0],.3)+Math.random();if(sc<bs){bs=sc;best=o}return}
     for(let i=k;i<arr.length;i++){[arr[k],arr[i]]=[arr[i],arr[k]];perm(arr,k+1);[arr[k],arr[i]]=[arr[i],arr[k]]}};
   perm(rest,0);return best}
+/* coach memory: how much each muscle group was trained in the last 3 workouts (the latest counts most) */
+const FOC={legs:['squat','lunge'],glutes:['hinge','lunge'],core:['core'],arms:['pull','push'],cardio:['cardio','hinge']},FN={legs:'legs',glutes:'glutes',core:'core',arms:'upper body',cardio:'cardio'};
+let R0=new Set(),R1=new Set();
+function recentLoad(){const L={},w=[1,.6,.3];(hist.sess||[]).slice(-3).reverse().forEach((x,k)=>{for(const id of x.ids||[]){const e=byId[id];if(e&&MG[e.c])L[MG[e.c]]=(L[MG[e.c]]||0)+w[k]}});return L}
+const recentIds=k=>{const a=hist.sess||[];return new Set((a[a.length-1-k]||{}).ids||[])};
+/* no focus: keep the squats, and give the other places to the groups trained least lately (round-robin, so it stays mixed) */
+function varySlots(base){const L=recentLoad(),pos=[],cnt={};base.forEach((c,i)=>{if(c!=='squat'){pos.push(i);cnt[c]=(cnt[c]||0)+1}});
+  const order=Object.keys(cnt).sort((a,b)=>((L[MG[a]]||0)-(L[MG[b]]||0))||(Math.random()-.5)),ord=[];
+  while(ord.length<pos.length)for(const c of order)if(cnt[c]>0&&ord.length<pos.length){ord.push(c);cnt[c]--}
+  const out=base.slice();pos.forEach((p,k)=>out[p]=ord[k]);return out}
+/* focus: the chosen areas fill 4 of every 5 places (about 80%), the rest goes to the groups trained least lately */
+function focusSlots(){const f=(st.focus||[]).filter(a=>FOC[a]);if(!f.length)return null;const L=recentLoad();
+  const inF=new Set(f.flatMap(a=>FOC[a])),other=MAINC.filter(c=>!inF.has(c)&&c!=='squat').sort((a,b)=>(L[MG[a]]||0)-(L[MG[b]]||0));
+  const mk=off=>{const out=[];let i=off,j=off;while(out.length<12){if(out.length%4===3&&other.length)out.push(other[j++%other.length]);else{const l=FOC[f[i%f.length]];out.push(l[Math.floor(i/f.length)%l.length]);i++}}return out};
+  const a=mk(0);a.b=mk(1);return a}
+/* squat goal: always, unless a focus is set that leaves out legs */
+const sqGoal=()=>st.sq!==false&&!(st.focus&&st.focus.length&&!st.focus.includes('legs'));
+function coachNote(){const f=(st.focus||[]).filter(a=>FOC[a]);const L=recentLoad();delete L.legs;delete L.tgu;
+  const top=Object.entries(L).sort((a,b)=>b[1]-a[1])[0];const last=top&&top[1]>=1.5?`Last workouts had a lot of ${FN[top[0]]}, so today the rest leans elsewhere.`:'';
+  return f.length?`Focus: ${f.map(a=>FN[a]).join(' + ')} (about 80%). ${last}`.trim():(hist.sess||[]).length?`Coach's choice: balanced, and different from your last workouts. ${last}`.trim():''}
 function build(tm,lv){
   let T=TP[tm],slots=st.sex==='m'?SLOTS_M:SLOTS,tgu=lv==='h'&&tm!=='q';kbPref=tm==='q'&&lv==='h'?1:null;
   if(tm==='c'){const c=custom(lv);T=c.T;slots=c.slots;tgu=c.tgu;kbPref=c.o.kb}
+  else{const f=focusSlots();if(f)slots=f;else{const b=slots===SLOTS_M?SLOTS_BM:SLOTS_B;slots=varySlots(slots);slots.b=varySlots(b)}}
+  R0=recentIds(0);R1=recentIds(1);
   const L=lvl(lv),used=new Set(),seq=[];
   const fw=X.filter(e=>e.c==='warm'&&e.l.includes(lv)&&favOn()&&isFav(e.id)),warm=shuf(fw).concat(shuf(X.filter(e=>e.c==='warm'&&e.l.includes(lv)&&!fw.includes(e)))).slice(0,T.warm);
   const tr=tm==='q'||(tm==='c'&&parse(st.c).min<=12)?5:10;warm.forEach((e,i)=>seq.push({e,w:e.sd?40:30,rb:tr,sec:'Warm-up'}));
   const blocks=T.blocks.map(([n,rounds],bi)=>{
-    const sl=(bi&&slots===SLOTS?SLOTS_B:bi&&slots===SLOTS_M?SLOTS_BM:slots).slice(0,n);let list=sl.map((c,i)=>pickFrom(c,lv,used,c==='squat'));
+    const sl=(bi&&slots.b?slots.b:bi&&slots===SLOTS?SLOTS_B:bi&&slots===SLOTS_M?SLOTS_BM:slots).slice(0,n);let list=sl.map((c,i)=>pickFrom(c,lv,used,c==='squat'));
     if(tgu&&bi===0){const ci=list.findIndex((e,i)=>i>0&&e.c==='core');list[ci>0?ci:list.length-1]=byId.tgu}
     /* king exercise: the first move (the session's main muscle group), a bit harder: kettlebell version when possible, 10 s longer */
     if(lv!=='e'&&list[0].t==='bw'&&kbPref!==0){const alt=shuf(X.filter(e=>e.c===list[0].c&&(e.c!=='squat'||SQR[e.id])&&e.t==='kb'&&e.l.includes(lv)&&!list.includes(e)&&!hist.no.includes(e.id)&&(!favOn()||isFav(e.id))))[0];if(alt){list[0]=alt;used.add(alt.id)}}
@@ -611,17 +636,18 @@ function build(tm,lv){
       b.list[i]=pick;b.news=(b.news||new Set()).add(pick);k++;break}}}
   /* squats: at least 80 a session, about 110 in 20 min and 150 in 40 min, never past 160 / 200.
      Missing squats are added as an extra squat move inside the circuit, so the workout stays rounds of the same moves. */
+  seq.note=tm==='c'?'':coachNote();
   const mins=tm==='c'?parse(st.c).min:{q:10,s:20,l:40}[tm],goal=mins<=12?80:mins<=25?110:150,max=mins<=25?160:200;seq.max=max;
   let sqb=0;const short=mins<=12,added=new Set(),bOf=(e,i)=>L.w+(i===0||(short&&added.has(e))?10:0),wOf=(e,i)=>{const w=wOf0(e,i);return short&&e.c!=='squat'&&!HOLD[e.id]&&e.c!=='tgu'?Math.min(w,e.sd?50:30+(i===0?10:0)):w},wOf0=(e,i)=>HOLD[e.id]?HOLD[e.id][lv]:e.c==='tgu'?80:BALL[e.id]?BALL[e.id][lv]+(i===0?5:0):e.sd&&MAINC.includes(e.c)?SIDEW[lv]+(i===0?10:0):(e.w||L.w)+(i===0||(short&&added.has(e))?10:0)+(e.c==='squat'&&SQR[e.id]?sqb:0);
   const est=()=>seq.reduce((a,x)=>a+sqOf(x),0)+blocks.reduce((a,b)=>a+b.rounds*b.list.reduce((x,e,i)=>x+(SQR[e.id]||0)*wOf(e,i),0),0);
-  if(st.sq!==false){let rot=lv==='e'?['wsquat','bwsquat','calfsquat','bss']:['wsquat','bwsquat','sumo','goblet','bss','kbbss'];if(favOn()){const fr=rot.filter(isFav);if(fr.length)rot=fr.concat(rot.filter(x=>!fr.includes(x)))}
+  if(sqGoal()){let rot=lv==='e'?['wsquat','bwsquat','calfsquat','bss']:['wsquat','bwsquat','sumo','goblet','bss','kbbss'];if(favOn()){const fr=rot.filter(isFav);if(fr.length)rot=fr.concat(rot.filter(x=>!fr.includes(x)))}
     for(let k=0;k<(short?(lv==='e'?2:1):3)&&est()<goal;k++){const b=blocks[blocks.length-1-(k%blocks.length)];if(b.list.filter(e=>e.c==='squat').length>=SQCAP)continue;const id=rot.find(x=>!b.list.includes(byId[x])&&!hist.no.includes(x));if(!id)break;
       b.list.splice(Math.min(2+k,b.list.length),0,byId[id]);added.add(byId[id]);if(est()>max){b.list.splice(b.list.indexOf(byId[id]),1);break}}}
   /* variety: order each circuit so the same muscle group never comes twice in a row (also from the last move into the next round),
      and kettlebell and bodyweight moves alternate where possible. The king stays first. */
   for(const b of blocks)b.list=arrange(b.list);
   /* still short of the squat goal: longer squat sets (up to 20 s more) instead of more squat moves */
-  if(st.sq!==false)while(sqb<25&&est()<goal)sqb+=5;
+  if(sqGoal())while(sqb<25&&est()<goal)sqb+=5;
   blocks.forEach(({list,rounds,sec},bi)=>{
     /* short rest between moves, about a minute between rounds and between circuits */
     for(let r=1;r<=rounds;r++)list.forEach((e,i)=>seq.push({e,bw:bOf(e,i),isNew:!!(blocks[bi].news&&blocks[bi].news.has(e)),king:i===0,w:wOf(e,i),rb:i===0?(r===1?(bi===0?15:60):(tr===5?30:L.rr)):(blocks[bi].news&&blocks[bi].news.has(e)&&r===1?Math.max(30,L.r):(short?Math.min(L.r,20):L.r)),sec,r,rounds,last:r===rounds&&rounds>1}));
@@ -659,7 +685,7 @@ function seg(id,key){for(const b of $(id).children){b.setAttribute('aria-pressed
 function show(v){for(const x of document.querySelectorAll('.view'))x.hidden=x.id!==v;window.scrollTo(0,0);if(v==='vHist')stats();if(v==='vLib')lib();if(v==='vSaved')savedList()}
 for(const b of document.querySelectorAll('[data-go]'))b.onclick=()=>show(b.dataset.go);
 function home(){const total=seq.reduce((a,s,i)=>a+s.w+(i===0?15:s.rb),0),mv=new Set(seq.filter(s=>!['Warm-up','Cool-down','Squat finisher'].includes(s.sec)).map(s=>s.e.id)).size,sq=Math.round(seq.reduce((a,x)=>a+sqOf(x),0));
-  $('homeSum').innerHTML=`<span><b>${Math.round(total/60)} min · ${mv} moves</b><br><small>${st.sq!==false?'≈'+sq+' squats · ':''}${lvl(st.l).w}/${lvl(st.l).r} s work/rest</small></span><i>See exercises ›</i>`;
+  $('homeSum').innerHTML=`<span><b>${Math.round(total/60)} min · ${mv} moves</b><br><small>${st.sq!==false&&sq>0?'≈'+sq+' squats · ':''}${lvl(st.l).w}/${lvl(st.l).r} s work/rest</small></span><i>See exercises ›</i>`;
   $('myway').hidden=st.t!=='c';if(favOn()){const n=favMain().length;$('homeSum').querySelector('small').textContent+=n<2?' · Add at least 2 favorite moves in the Library. Using the coach\'s mix for now.':n<4?` · Only ${n} favorites, the coach adds a few of its own.`:st.src==='favnew'?` · From your ${n} favorites + ${st.t==='q'?'1 new move':'1–2 new moves'} ✨`:` · From your ${n} favorites`}$('mwText').textContent=st.c||'full body';
   if(curSaved){const w=(st.saved||[]).find(x=>x.id===curSaved);if(w)$('homeSum').querySelector('small').textContent=`★ ${w.name} · done ${w.runs}×`}
   const ns=(st.saved||[]).length;$('myWk').hidden=!ns;$('myWk').textContent=`★ My workouts (${ns}) ›`;}
@@ -692,7 +718,7 @@ function how(e){
 }
 function render(){
   const total=seq.reduce((a,s,i)=>a+s.w+(i===0?15:s.rb),0),main=new Set(seq.filter(s=>!['Warm-up','Cool-down','Squat finisher'].includes(s.sec)).map(s=>s.e.id)).size;
-  let h=`<div class="sum"><div><b>${Math.round(total/60)} min</b>total</div><div><b>${main}</b>moves</div><div><b>≈${Math.round(seq.reduce((a,x)=>a+sqOf(x),0))}</b>squats</div><div><b>${lvl(st.l).w}/${lvl(st.l).r} s</b>work/rest</div></div>`;
+  let h=`${seq.note?`<p class="small cnote">🧠 ${esc(seq.note)}</p>`:''}<div class="sum"><div><b>${Math.round(total/60)} min</b>total</div><div><b>${main}</b>moves</div><div><b>≈${Math.round(seq.reduce((a,x)=>a+sqOf(x),0))}</b>squats</div><div><b>${lvl(st.l).w}/${lvl(st.l).r} s</b>work/rest</div></div>`;
   let lastSec='',shown=new Set();
   seq.forEach((s,i)=>{
     if(s.sec!==lastSec){lastSec=s.sec;shown=new Set();h+=`<div class="sec"><span>${esc(s.sec)}</span><span>${s.rounds>1?s.rounds+' rounds':''}</span></div>`}
@@ -784,7 +810,9 @@ $('sqOn').checked=st.sq!==false;$('sqOn').onchange=e=>{st.sq=e.target.checked;sa
 const setMute=()=>{const on=$('vOn').checked;$('mute').textContent=on?'🔊 Voice on · tap for beeps only':'🔇 Beeps only · tap for voice';$('mute').setAttribute('aria-pressed',String(!on))};
 $('vOn').onchange=e=>{st.v=e.target.checked;save();setMute()};
 $('mute').onclick=()=>{const on=!$('vOn').checked;$('vOn').checked=on;st.v=on;save();if(!on)voStop();setMute()};setMute();$('bOn').onchange=e=>{st.b=e.target.checked;save()};
-$('helpBtn').onclick=()=>{$('help').hidden=false};$('helpX').onclick=()=>{$('help').hidden=true};$('help').onclick=e=>{if(e.target.id==='help')$('help').hidden=true};$('mix').onclick=regen;lvLabels();regen();
+$('helpBtn').onclick=()=>{$('help').hidden=false};$('helpX').onclick=()=>{$('help').hidden=true};$('help').onclick=e=>{if(e.target.id==='help')$('help').hidden=true};const fSync=()=>{const f=st.focus||[];for(const b of $('fChips').children)b.setAttribute('aria-pressed',String(f.includes(b.dataset.f)));$('focusLine').textContent=f.length?'🎯 Focus: '+f.map(a=>FN[a]).join(' + ')+' · change':'🎯 Focus: balanced · set a focus ›'};
+for(const b of $('fChips').children)b.onclick=()=>{const f=st.focus||[],a=b.dataset.f;st.focus=f.includes(a)?f.filter(x=>x!==a):f.concat(a);save();fSync();regen()};fSync();
+$('mix').onclick=regen;lvLabels();regen();
 $('hReset').onclick=()=>{hist={ex:{},no:[],adj:{e:0,m:0,h:0},log:[]};saveHist();lvLabels();regen()};
 
 /* ---------- sound + voice ---------- */
