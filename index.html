@@ -22,7 +22,7 @@
    PICTURE: stick-figure schematics of each move; in session the move fills the screen.
    COLOUR and TYPE: cast-iron ink, vermilion for work, blue for rest; Archivo heavy numerals.
    LAYOUT: one phone column; setup, plan list, full-screen session. */
-.ask{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9}.ask .card{max-width:360px;width:100%}.ask h2{margin:0 0 6px}.src.two{grid-template-columns:1fr 1fr}.ask .src button{min-height:56px;font-size:18px}
+.ask{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:20px;z-index:9}.ask .card{max-width:360px;width:100%}.helpb{display:block;margin:2px auto 0;font-size:13px;opacity:.75;text-decoration:none}.card.help{max-height:88vh;overflow:auto}.card.help ul{list-style:none;padding:0;margin:8px 0 14px}.card.help li{padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:15px;line-height:1.35}.card.help li:last-child{border:0}.ask h2{margin:0 0 6px}.src.two{grid-template-columns:1fr 1fr}.ask .src button{min-height:56px;font-size:18px}
 body.man{--bg:#0b0d10;--ink:#eef2f7;--mut:#9ba5b1;--card:#15191e;--line:#2a313a;--acc:#4da3ff;--on:#04101f;--rest:#172231}
 body.man #ses{--kbs:#4da3ff}body.man #ses.work{background:#1f6fd1;--kbs:#04101f}body.man #ses.champ.work{background:linear-gradient(160deg,#e0a800,#1f6fd1)}body.man #ses.champ.rest{background:linear-gradient(160deg,#a87a00,#172231)}
 .dif{display:inline-block;font-size:12px;font-weight:800;padding:1px 8px;border-radius:999px;margin-right:4px;border:1.5px solid}.dif.de{color:var(--mut);border-color:var(--line)}.dif.dm{color:var(--acc);border-color:var(--acc)}.dif.dh{color:var(--on);background:var(--acc);border-color:var(--acc)}
@@ -137,6 +137,17 @@ ol{margin:8px 0 8px;padding-left:22px}li{margin-bottom:4px}.tip{font-size:14px;b
 </style>
 </head>
 <body>
+<div id="help" class="ask" hidden><div class="card help"><h2>💪 How it works</h2><ul>
+<li><b>⏱ Pick, tap, go.</b> Choose time and level, press Start. The coach handles timing, voice and beeps.</li>
+<li><b>🗣 Coach in your ear.</b> Next move, 3‑2‑1, “Go”, “Stop” and a push when it burns. Want quiet? Tap <i>Beeps only</i>.</li>
+<li><b>❓ How to do it.</b> Tap any move for pictures, steps and a ▶ YouTube demo.</li>
+<li><b>👑 King exercise</b> is the key move of the day. <b>🏆 Feeling strong?</b> Add a championship round at the end.</li>
+<li><b>🦵 Squats count.</b> 80 to 200 in every workout, counted live.</li>
+<li><b>⭐ Rate it.</b> The app learns what you like and what is too hard.</li>
+<li><b>🎤 My way</b> (Customize): say “core, legs, 15 minutes, hard”.</li>
+<li><b>📊 History:</b> minutes, squats and a body map of what you trained. <b>📅</b> Plan the next one in your calendar.</li>
+<li><b>🔒 Private.</b> Everything stays on this phone.</li>
+</ul><button class="btn big" id="helpX">Let's go 💪</button></div></div>
 <div id="sexAsk" class="ask" hidden><div class="card"><h2>Who is training?</h2><p class="small mut">This sets the exercise mix. You can change it any time in Customize.</p><div class="src two"><button data-v="w">Woman</button><button data-v="m">Man</button></div></div></div>
 <!-- HOME: pick time and level, press Start -->
 <main class="view" id="vHome">
@@ -159,6 +170,7 @@ ol{margin:8px 0 8px;padding-left:22px}li{margin-bottom:4px}.tip{font-size:14px;b
   <button class="btn big" id="go">Start workout</button>
   <button class="lnk mywk" id="myWk" data-go="vSaved" hidden></button>
   <nav class="nav"><button data-go="vCustom">Customize</button><button data-go="vLib">Library</button><button data-go="vHist">History</button></nav>
+  <button class="lnk helpb" id="helpBtn">ⓘ How to use</button>
 </main>
 
 <!-- SAVED WORKOUTS -->
@@ -772,7 +784,7 @@ $('sqOn').checked=st.sq!==false;$('sqOn').onchange=e=>{st.sq=e.target.checked;sa
 const setMute=()=>{const on=$('vOn').checked;$('mute').textContent=on?'🔊 Voice on · tap for beeps only':'🔇 Beeps only · tap for voice';$('mute').setAttribute('aria-pressed',String(!on))};
 $('vOn').onchange=e=>{st.v=e.target.checked;save();setMute()};
 $('mute').onclick=()=>{const on=!$('vOn').checked;$('vOn').checked=on;st.v=on;save();if(!on)voStop();setMute()};setMute();$('bOn').onchange=e=>{st.b=e.target.checked;save()};
-$('mix').onclick=regen;lvLabels();regen();
+$('helpBtn').onclick=()=>{$('help').hidden=false};$('helpX').onclick=()=>{$('help').hidden=true};$('help').onclick=e=>{if(e.target.id==='help')$('help').hidden=true};$('mix').onclick=regen;lvLabels();regen();
 $('hReset').onclick=()=>{hist={ex:{},no:[],adj:{e:0,m:0,h:0},log:[]};saveHist();lvLabels();regen()};
 
 /* ---------- sound + voice ---------- */
