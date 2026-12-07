@@ -138,7 +138,7 @@ ol{margin:8px 0 8px;padding-left:22px}li{margin-bottom:4px}.tip{font-size:14px;b
 </head>
 <body>
 <div id="rankInfo" class="ask" hidden><div class="card help"><h2>🥋 Your belt</h2><ul class="belts" id="rankL"></ul>
-<p class="small"><b>Earn points</b> with every workout: each minute counts ×1 on easy, ×1.5 on medium, ×2 on hard. A 🏆 championship round gives +15.</p>
+<p class="small"><b>Earn points</b> with every workout: each minute counts ×1 on easy, ×1.5 on medium, ×2 on hard. A 🏆 championship round gives extra: from +3 (10 min, easy) up to +20 (40 min, hard).</p>
 <p class="small"><b>Rest days are part of training.</b> After 5 days off your points fade by 5 a day, down to 0 after a long break. The belt you earned is yours for good, but the next belt needs its points again. Every workout brings you back up.</p>
 <button class="btn big" id="rankX">Osu! 💪</button></div></div>
 <div id="help" class="ask" hidden><div class="card help"><h2>💪 How it works</h2><ul>
@@ -606,8 +606,9 @@ function arrange(list,kp=0){if(list.length<3)return list;const head=list[0],rest
 /* ---------- belt rank: points for every workout, kept on the phone ---------- */
 const BELTS=[{n:'White belt',j:'Shoshin',c:'#f2f2f2',p:0},{n:'Yellow belt',j:'Kohai',c:'#f5d90a',p:100},{n:'Orange belt',j:'Deshi',c:'#ff8a1f',p:250},{n:'Green belt',j:'Senshi',c:'#2fbf5b',p:500},{n:'Blue belt',j:'Kenshi',c:'#2f7bff',p:850},{n:'Brown belt',j:'Senpai',c:'#9a6633',p:1300},{n:'Black belt',j:'Shodan',c:'#1b1b1b',p:1900},{n:'Red belt',j:'Sensei',c:'#d7263d',p:2700}];
 const beltOf=p=>{let i=0;while(i<BELTS.length-1&&p>=BELTS[i+1].p)i++;return i};
-/* points: every minute counts, harder counts more; a championship round gives 15 extra */
-const ptsOf=x=>Math.round((x.min||0)*({e:1,m:1.5,h:2}[x.lv]||1.5))+(x.ch?15:0);
+/* points: every minute counts, harder counts more; a championship round gives extra, from +3 (10 min easy) to +20 (40 min hard) */
+const CHB={q:{e:3,m:5,h:8},s:{e:6,m:9,h:13},l:{e:10,m:15,h:20}};
+const ptsOf=x=>Math.round((x.min||0)*({e:1,m:1.5,h:2}[x.lv]||1.5))+(x.ch?(CHB[x.tm]||CHB.s)[x.lv]||9:0);
 /* rest days are fine: after 5 days off points fade by 5 a day, down to 0 at most. The belt you earned stays,
    but the next belt needs its full points again, so after a long break you climb back up */
 const GRACE=5,LEAK=5,leak=(p,days)=>Math.max(0,p-Math.max(0,Math.floor(days)-GRACE)*LEAK);
@@ -988,7 +989,7 @@ const groups=e=>GX[e.id]||GC[e.c]||[];
 let sess={total:0,g:{},sq:0,saved:true};
 function account(){const S=steps[idx];if(!S)return;const rem=paused?left:Math.max(0,endAt-Date.now()),el=Math.max(0,(S.d*1000-rem)/1000);sess.total+=el;
   if(S.k==='work'){for(const g of groups(S.s.e))sess.g[g]=(sess.g[g]||0)+el;sess.sq+=(SQR[S.s.e.id]||0)*el}}
-function saveSess(){if(sess.saved||sess.total<60)return;sess.saved=true;if(curSaved){const w=(st.saved||[]).find(x=>x.id===curSaved);if(w){w.runs++;save()}}const _b0=rankNow().b;hist.sess.push({ts:Date.now(),lv:st.l,ch:champStart>=0?1:0,ids:[...new Set(seq.filter(x=>x.rounds).map(x=>x.e.id))],min:Math.round(sess.total/6)/10,sq:Math.round(sess.sq),g:Object.fromEntries(Object.entries(sess.g).map(([k,v])=>[k,Math.round(v)]))});saveHist();sess.pts=ptsOf(hist.sess[hist.sess.length-1]);const _b1=rankNow().b;sess.promo=_b1>_b0?BELTS[_b1]:null;stats()}
+function saveSess(){if(sess.saved||sess.total<60)return;sess.saved=true;if(curSaved){const w=(st.saved||[]).find(x=>x.id===curSaved);if(w){w.runs++;save()}}const _b0=rankNow().b;hist.sess.push({ts:Date.now(),lv:st.l,tm:st.t==='c'?(parse(st.c).min<=12?'q':parse(st.c).min<=25?'s':'l'):st.t,ch:champStart>=0?1:0,ids:[...new Set(seq.filter(x=>x.rounds).map(x=>x.e.id))],min:Math.round(sess.total/6)/10,sq:Math.round(sess.sq),g:Object.fromEntries(Object.entries(sess.g).map(([k,v])=>[k,Math.round(v)]))});saveHist();sess.pts=ptsOf(hist.sess[hist.sess.length-1]);const _b1=rankNow().b;sess.promo=_b1>_b0?BELTS[_b1]:null;stats()}
 const monday=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()};
 function wkLine(){const wk=monday(Date.now()),c=hist.sess.filter(x=>x.ts>=wk),m=Math.round(c.reduce((a,x)=>a+x.min,0)),q=Math.round(c.reduce((a,x)=>a+(x.sq||0),0));
   const last=hist.sess.length?Math.max(...hist.sess.map(x=>x.ts)):0,ago=last?(()=>{const h=Math.floor((Date.now()-last)/36e5),d=Math.floor(h/24),r=h%24;return h<1?'Last workout: just now':`Last workout ${d?d+(d>1?' days':' day'):''}${d&&r?' ':''}${r||!d?r+' h':''} ago`})():'';
