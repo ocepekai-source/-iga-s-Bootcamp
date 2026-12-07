@@ -612,14 +612,23 @@ const sqGoal=()=>st.sq!==false&&!(st.focus&&st.focus.length&&!st.focus.includes(
 function coachNote(){const f=(st.focus||[]).filter(a=>FOC[a]);const L=recentLoad();delete L.legs;delete L.tgu;
   const top=Object.entries(L).sort((a,b)=>b[1]-a[1])[0];const last=top&&top[1]>=1.5?`Last workouts had a lot of ${FN[top[0]]}, so today the rest leans elsewhere.`:'';
   return f.length?`Focus: ${f.map(a=>FN[a]).join(' + ')} (about 80%). ${last}`.trim():(hist.sess||[]).length?`Coach's choice: balanced, and different from your last workouts. ${last}`.trim():''}
+/* warm-up and cool-down follow the main workout: first a general warm-up move, then moves for the muscle groups the circuits use most,
+   each next pick covering a group not covered yet */
+const WT={march:['all'],jacks:['all','cardio'],circles:['arms'],hinge:['glutes','core'],reach:['legs','arms'],inchworm:['core','arms','glutes'],legswing:['legs','glutes'],hipcircle:['glutes','legs','core'],
+  cobra:['core'],fig4:['glutes'],butterfly:['legs','glutes'],child:['arms','core'],catcow:['core','arms'],fold:['glutes','legs'],ham:['glutes','legs'],quad:['legs']};
+function prepFor(cat,blocks,n,lv){const w={};for(const b of blocks)for(const e of b.list)for(const g of e.c==='tgu'?['legs','glutes','core','arms']:[MG[e.c]])w[g]=(w[g]||0)+b.rounds;
+  let pool=X.filter(e=>e.c===cat&&e.l.includes(lv)&&!hist.no.includes(e.id));if(pool.length<n)pool=X.filter(e=>e.c===cat&&e.l.includes(lv));const out=[];
+  if(cat==='warm'&&n>=2){const gen=shuf(pool.filter(e=>(WT[e.id]||[]).includes('all')))[0];if(gen){out.push(gen);pool=pool.filter(e=>e!==gen)}}
+  while(out.length<n&&pool.length){const sc=pool.map(e=>[e,(WT[e.id]||['all']).reduce((a,g)=>a+(g==='all'?.3:(w[g]||0)),0)+(favOn()&&isFav(e.id)?1.5:0)+Math.random()*.5]);
+    const best=sc.reduce((a,x)=>x[1]>a[1]?x:a)[0];out.push(best);pool=pool.filter(e=>e!==best);for(const g of WT[best.id]||[])if(w[g])w[g]/=3}
+  return out}
 function build(tm,lv){
   let T=TP[tm],slots=st.sex==='m'?SLOTS_M:SLOTS,tgu=lv==='h'&&tm!=='q';kbPref=tm==='q'&&lv==='h'?1:null;
   if(tm==='c'){const c=custom(lv);T=c.T;slots=c.slots;tgu=c.tgu;kbPref=c.o.kb}
   else{const f=focusSlots();if(f)slots=f;else{const b=slots===SLOTS_M?SLOTS_BM:SLOTS_B;slots=varySlots(slots);slots.b=varySlots(b)}}
   R0=recentIds(0);R1=recentIds(1);
   const L=lvl(lv),used=new Set(),seq=[];
-  const fw=X.filter(e=>e.c==='warm'&&e.l.includes(lv)&&favOn()&&isFav(e.id)),warm=shuf(fw).concat(shuf(X.filter(e=>e.c==='warm'&&e.l.includes(lv)&&!fw.includes(e)))).slice(0,T.warm);
-  const tr=tm==='q'||(tm==='c'&&parse(st.c).min<=12)?5:10;warm.forEach((e,i)=>seq.push({e,w:e.sd?40:30,rb:tr,sec:'Warm-up'}));
+  const tr=tm==='q'||(tm==='c'&&parse(st.c).min<=12)?5:10;
   const blocks=T.blocks.map(([n,rounds],bi)=>{
     const sl=(bi&&slots.b?slots.b:bi&&slots===SLOTS?SLOTS_B:bi&&slots===SLOTS_M?SLOTS_BM:slots).slice(0,n);let list=sl.map((c,i)=>pickFrom(c,lv,used,c==='squat'));
     if(tgu&&bi===0){const ci=list.findIndex((e,i)=>i>0&&e.c==='core');list[ci>0?ci:list.length-1]=byId.tgu}
@@ -648,6 +657,7 @@ function build(tm,lv){
   for(const b of blocks)b.list=arrange(b.list);
   /* still short of the squat goal: longer squat sets (up to 20 s more) instead of more squat moves */
   if(sqGoal())while(sqb<25&&est()<goal)sqb+=5;
+  prepFor('warm',blocks,T.warm,lv).forEach(e=>seq.push({e,w:e.sd?40:30,rb:tr,sec:'Warm-up'}));
   blocks.forEach(({list,rounds,sec},bi)=>{
     /* short rest between moves, about a minute between rounds and between circuits */
     for(let r=1;r<=rounds;r++)list.forEach((e,i)=>seq.push({e,bw:bOf(e,i),isNew:!!(blocks[bi].news&&blocks[bi].news.has(e)),king:i===0,w:wOf(e,i),rb:i===0?(r===1?(bi===0?15:60):(tr===5?30:L.rr)):(blocks[bi].news&&blocks[bi].news.has(e)&&r===1?Math.max(30,L.r):(short?Math.min(L.r,20):L.r)),sec,r,rounds,last:r===rounds&&rounds>1}));
@@ -655,7 +665,7 @@ function build(tm,lv){
   /* longer plank holds are paid for with slightly shorter rests between moves, so the total time stays the same */
   {let extra=seq.filter(x=>x.bw).reduce((a,x)=>a+x.w-x.bw,0);const fl=x=>x.king?30:15,rs=seq.filter(x=>x.r&&(x.r>1||!x.king)&&x.rb>fl(x));
     for(let g=0;extra>0&&g<20;g++){let cut=false;for(const x of rs){if(extra<=0)break;if(x.rb>fl(x)){x.rb-=5;extra-=5;cut=true}}if(!cut)break}}
-  (()=>{const fc=X.filter(e=>e.c==='cool'&&favOn()&&isFav(e.id));return shuf(fc).concat(shuf(X.filter(e=>e.c==='cool'&&!fc.includes(e))))})().slice(0,T.cool).forEach((e,i)=>seq.push({e,w:e.sd?60:30,rb:i===0?10:tr,sec:'Cool-down'}));
+  prepFor('cool',blocks,T.cool,lv).forEach((e,i)=>seq.push({e,w:e.sd?60:30,rb:i===0?10:tr,sec:'Cool-down'}));
   /* keep the session inside the chosen minutes: if it runs long, drop the move (never the king, a squat or a new move) that brings it closest to the chosen time */
   for(let g=0;g<4;g++){const tot=seq.reduce((a,x)=>a+x.w+x.rb,0);if(tot<=mins*60+30)break;
     const sqAll=seq.reduce((a,x)=>a+sqOf(x),0),sqE=e=>seq.filter(x=>x.e===e).reduce((a,x)=>a+sqOf(x),0);const cand=[...new Set(seq.filter(x=>x.r&&!x.king&&!x.isNew&&(x.e.c!=='squat'||sqAll-sqE(x.e)>=goal)&&(!['push','pull'].includes(x.e.c)||new Set(seq.filter(y=>y.r&&['push','pull'].includes(y.e.c)).map(y=>y.e)).size>(st.sex==='m'?2:1))).map(x=>x.e))].filter(e=>{const r1=seq.filter(x=>x.r===1&&x.sec===seq.find(y=>y.e===e&&y.r).sec);if(r1.length<=3)return false;const sq=r1.filter(x=>x.e.c==='squat').length-(e.c==='squat'?1:0),ot=r1.length-1-sq;return ot>=sq});
