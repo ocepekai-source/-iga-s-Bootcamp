@@ -587,9 +587,14 @@ function custom(lv){
   return {T:{warm,blocks:[[n,rounds]],cool},slots,o,tgu:lv==='h'&&o.min>=15&&(o.full||!o.areas.length)&&o.kb!==0};
 }
 const SQCAP=3,MG={squat:'legs',lunge:'legs',hinge:'glutes',core:'core',push:'arms',pull:'arms',cardio:'cardio',tgu:'tgu'};
-function arrange(list){if(list.length<3)return list;const head=list[0],rest=list.slice(1);let best=null,bs=1e9;
+/* how hard a move is on its own: harder levels only, kettlebell, explosive, Turkish get-up */
+const DF=e=>(e.l.includes('e')?0:1)+(e.l==='h'?1:0)+(e.t==='kb'?1:0)+(BALL[e.id]?.5:0)+(e.c==='tgu'?2:0);
+/* the king's place in the circuit: if another move is harder on its own, the king goes last (hardest because she is tired, and 10 s longer);
+   if the king is already the hardest, its place changes from workout to workout (last a bit more often) */
+function kingPos(list){const k=list[0],n=list.length,mx=Math.max(...list.slice(1).map(DF));return DF(k)<mx||Math.random()<.25?n-1:Math.random()*n|0}
+function arrange(list,kp=0){if(list.length<3)return list;const head=list[0],rest=list.slice(1);let best=null,bs=1e9;
   const pen=(a,b,w)=>(MG[a.c]===MG[b.c]?100*w:0)+(a.t==='kb'&&b.t==='kb'?10*w:0);
-  const perm=(arr,k)=>{if(k===arr.length){const o=[head,...arr];let sc=0;for(let i=1;i<o.length;i++)sc+=pen(o[i-1],o[i],1);sc+=pen(o[o.length-1],o[0],.3)+Math.random();if(sc<bs){bs=sc;best=o}return}
+  const perm=(arr,k)=>{if(k===arr.length){const o=arr.slice();o.splice(kp,0,head);let sc=0;for(let i=1;i<o.length;i++)sc+=pen(o[i-1],o[i],1);sc+=pen(o[o.length-1],o[0],.3)+Math.random();if(sc<bs){bs=sc;best=o}return}
     for(let i=k;i<arr.length;i++){[arr[k],arr[i]]=[arr[i],arr[k]];perm(arr,k+1);[arr[k],arr[i]]=[arr[i],arr[k]]}};
   perm(rest,0);return best}
 /* coach memory: how much each muscle group was trained in the last 3 workouts (the latest counts most) */
@@ -647,20 +652,25 @@ function build(tm,lv){
      Missing squats are added as an extra squat move inside the circuit, so the workout stays rounds of the same moves. */
   seq.note=tm==='c'?'':coachNote();
   const mins=tm==='c'?parse(st.c).min:{q:10,s:20,l:40}[tm],goal=mins<=12?80:mins<=25?110:150,max=mins<=25?160:200;seq.max=max;
-  let sqb=0;const short=mins<=12,added=new Set(),bOf=(e,i)=>L.w+(i===0||(short&&added.has(e))?10:0),wOf=(e,i)=>{const w=wOf0(e,i);return short&&e.c!=='squat'&&!HOLD[e.id]&&e.c!=='tgu'?Math.min(w,e.sd?50:30+(i===0?10:0)):w},wOf0=(e,i)=>HOLD[e.id]?HOLD[e.id][lv]:e.c==='tgu'?80:BALL[e.id]?BALL[e.id][lv]+(i===0?5:0):e.sd&&MAINC.includes(e.c)?SIDEW[lv]+(i===0?10:0):(e.w||L.w)+(i===0||(short&&added.has(e))?10:0)+(e.c==='squat'&&SQR[e.id]?sqb:0);
+  const K=new Set(blocks.map(b=>b.list[0]));let sqb=0;const short=mins<=12,added=new Set(),bOf=(e,i)=>L.w+(K.has(e)||(short&&added.has(e))?10:0),wOf=(e,i)=>{const w=wOf0(e,i);return short&&e.c!=='squat'&&!HOLD[e.id]&&e.c!=='tgu'?Math.min(w,e.sd?50:30+(K.has(e)?10:0)):w},wOf0=(e,i)=>HOLD[e.id]?HOLD[e.id][lv]:e.c==='tgu'?80:BALL[e.id]?BALL[e.id][lv]+(K.has(e)?5:0):e.sd&&MAINC.includes(e.c)?SIDEW[lv]+(K.has(e)?10:0):(e.w||L.w)+(K.has(e)||(short&&added.has(e))?10:0)+(e.c==='squat'&&SQR[e.id]?sqb:0);
   const est=()=>seq.reduce((a,x)=>a+sqOf(x),0)+blocks.reduce((a,b)=>a+b.rounds*b.list.reduce((x,e,i)=>x+(SQR[e.id]||0)*wOf(e,i),0),0);
   if(sqGoal()){let rot=lv==='e'?['wsquat','bwsquat','calfsquat','bss']:['wsquat','bwsquat','sumo','goblet','bss','kbbss'];if(favOn()){const fr=rot.filter(isFav);if(fr.length)rot=fr.concat(rot.filter(x=>!fr.includes(x)))}
     for(let k=0;k<(short?(lv==='e'?2:1):3)&&est()<goal;k++){const b=blocks[blocks.length-1-(k%blocks.length)];if(b.list.filter(e=>e.c==='squat').length>=SQCAP)continue;const id=rot.find(x=>!b.list.includes(byId[x])&&!hist.no.includes(x));if(!id)break;
       b.list.splice(Math.min(2+k,b.list.length),0,byId[id]);added.add(byId[id]);if(est()>max){b.list.splice(b.list.indexOf(byId[id]),1);break}}}
   /* variety: order each circuit so the same muscle group never comes twice in a row (also from the last move into the next round),
      and kettlebell and bodyweight moves alternate where possible. The king stays first. */
-  for(const b of blocks)b.list=arrange(b.list);
+  for(const b of blocks){
+    /* the king should be the hardest move: if another move is harder, try a harder version of the king's own move type */
+    const k0=b.list[0],mx=Math.max(...b.list.slice(1).map(DF));
+    if(DF(k0)<mx&&k0.c!=='tgu'){const alt=shuf(X.filter(e=>e.c===k0.c&&DF(e)>=mx&&e.l.includes(lv)&&(e.c!=='squat'||SQR[e.id])&&!b.list.includes(e)&&!hist.no.includes(e.id)&&(kbPref!==0||e.t==='bw')&&(st.src!=='fav'||isFav(e.id))))[0];
+      if(alt){b.list[0]=alt;K.delete(k0);K.add(alt);used.add(alt.id)}}
+    b.king=b.list[0];b.list=arrange(b.list,kingPos(b.list))}
   /* still short of the squat goal: longer squat sets (up to 20 s more) instead of more squat moves */
   if(sqGoal())while(sqb<25&&est()<goal)sqb+=5;
   prepFor('warm',blocks,T.warm,lv).forEach(e=>seq.push({e,w:e.sd?40:30,rb:tr,sec:'Warm-up'}));
   blocks.forEach(({list,rounds,sec},bi)=>{
     /* short rest between moves, about a minute between rounds and between circuits */
-    for(let r=1;r<=rounds;r++)list.forEach((e,i)=>seq.push({e,bw:bOf(e,i),isNew:!!(blocks[bi].news&&blocks[bi].news.has(e)),king:i===0,w:wOf(e,i),rb:i===0?(r===1?(bi===0?15:60):(tr===5?30:L.rr)):(blocks[bi].news&&blocks[bi].news.has(e)&&r===1?Math.max(30,L.r):(short?Math.min(L.r,20):L.r)),sec,r,rounds,last:r===rounds&&rounds>1}));
+    for(let r=1;r<=rounds;r++)list.forEach((e,i)=>seq.push({e,bw:bOf(e,i),isNew:!!(blocks[bi].news&&blocks[bi].news.has(e)),king:e===blocks[bi].king,w:wOf(e,i),rb:i===0?(r===1?(bi===0?15:60):(tr===5?30:L.rr)):(blocks[bi].news&&blocks[bi].news.has(e)&&r===1?Math.max(30,L.r):(short?Math.min(L.r,20):L.r)),sec,r,rounds,last:r===rounds&&rounds>1}));
   });
   /* longer plank holds are paid for with slightly shorter rests between moves, so the total time stays the same */
   {let extra=seq.filter(x=>x.bw).reduce((a,x)=>a+x.w-x.bw,0);const fl=x=>x.king?30:15,rs=seq.filter(x=>x.r&&(x.r>1||!x.king)&&x.rb>fl(x));
