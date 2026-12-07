@@ -101,7 +101,7 @@ ol{margin:8px 0 8px;padding-left:22px}li{margin-bottom:4px}.tip{font-size:14px;b
 .ctl button{border:0;cursor:pointer;font:inherit;font-weight:800;color:#fff;background:rgba(255,255,255,.2);border-radius:999px;min-width:56px;height:56px;font-size:20px}
 .ctl .pp{background:#fff;color:#17181a;min-width:150px;height:64px;font-size:20px}
 .swap{font-size:14px;font-weight:600;background:rgba(0,0,0,.22);border-radius:10px;padding:6px 10px;margin-top:4px}
-#ses.done{overflow-y:auto}#ses.done .stage,#ses.done .ctl button:not(.pp){display:none}#ses.done .mid{justify-content:flex-start;padding-top:8px;flex:none}.dark .btn.ghost{color:#fff;border-color:rgba(255,255,255,.45)}#ses.done .clock{font-size:64px}
+#ses.done{overflow-y:auto}.ctl2{display:flex;justify-content:center;margin-top:12px}.ctl2 button{border:0;cursor:pointer;font:inherit;font-weight:800;font-size:19px;color:#fff;background:rgba(255,255,255,.2);border-radius:999px;height:58px;min-width:260px;padding:0 24px}.ctl2 button[aria-pressed="true"]{background:#fff;color:#17181a}#ses.done .ctl2,#ses.offer .ctl2{display:none}#ses.done .stage,#ses.done .ctl button:not(.pp){display:none}#ses.done .mid{justify-content:flex-start;padding-top:8px;flex:none}.dark .btn.ghost{color:#fff;border-color:rgba(255,255,255,.45)}#ses.done .clock{font-size:64px}
 #rate{width:100%;max-width:420px;text-align:center}.rq{font-weight:800;margin:16px 0 8px}.rq span{font-weight:400;opacity:.8}
 .stars{display:flex;gap:8px;justify-content:center}.stars button{width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;font:inherit;font-size:22px;font-weight:800;cursor:pointer}
 .stars button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
@@ -264,6 +264,7 @@ ol{margin:8px 0 8px;padding-left:22px}li{margin-bottom:4px}.tip{font-size:14px;b
     </div>
   </div>
   <div class="ctl" id="ctl"><button id="back" aria-label="Previous">⏮</button><button class="pp" id="pp">Pause</button><button id="skip" aria-label="Next">⏭</button></div>
+  <div class="ctl2"><button id="mute" aria-pressed="false">🔊 Voice on</button></div>
 </div>
 
 <script>
@@ -768,7 +769,9 @@ for(const b of $('cChips').children)b.onclick=()=>{const w=b.textContent;let v=$
   if(v.toLowerCase().includes(w))v=v.replace(new RegExp(',?\\s*'+w,'i'),'');else if(group&&group.test(v))v=v.replace(group,w);else v=v?v+', '+w:w;
   $('cIn').value=v.replace(/^[,\s]+/,'');applyCustom()};
 $('sqOn').checked=st.sq!==false;$('sqOn').onchange=e=>{st.sq=e.target.checked;save();regen()};$('vOn').checked=st.v!==false;$('bOn').checked=st.b!==false;
-$('vOn').onchange=e=>{st.v=e.target.checked;save()};$('bOn').onchange=e=>{st.b=e.target.checked;save()};
+const setMute=()=>{const on=$('vOn').checked;$('mute').textContent=on?'🔊 Voice on · tap for beeps only':'🔇 Beeps only · tap for voice';$('mute').setAttribute('aria-pressed',String(!on))};
+$('vOn').onchange=e=>{st.v=e.target.checked;save();setMute()};
+$('mute').onclick=()=>{const on=!$('vOn').checked;$('vOn').checked=on;st.v=on;save();if(!on)voStop();setMute()};setMute();$('bOn').onchange=e=>{st.b=e.target.checked;save()};
 $('mix').onclick=regen;lvLabels();regen();
 $('hReset').onclick=()=>{hist={ex:{},no:[],adj:{e:0,m:0,h:0},log:[]};saveHist();lvLabels();regen()};
 
