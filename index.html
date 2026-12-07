@@ -1077,5 +1077,11 @@ stats();mountPlan('pn2');
 }
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+<script>
+/* offline + updates: the service worker keeps the app and voice clips on the phone; a new version is picked up when the app is opened */
+if('serviceWorker' in navigator&&location.protocol==='https:'){let had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{const ses=document.getElementById('ses');if(had&&!(ses&&ses.classList.contains('on')))location.reload();had=true})}
+</script>
 </body>
 </html>
