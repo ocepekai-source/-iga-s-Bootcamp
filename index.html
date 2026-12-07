@@ -154,7 +154,7 @@ ol{margin:8px 0 8px;padding-left:22px}li{margin-bottom:4px}.tip{font-size:14px;b
 <li><b>⭐ Rate it</b> at the end, and the app learns what you like. <b>📊 History</b> shows minutes, squats and a body map.</li>
 <li><b>🔒 Private.</b> Everything stays on this phone.</li>
 </ul><button class="btn big" id="helpX">Let's go 💪</button></div></div>
-<div id="sexAsk" class="ask" hidden><div class="card"><h2>Who is training?</h2><p class="small mut">This sets the exercise mix. You can change it any time in Customize.</p><p class="small" style="margin:12px 0 4px"><b>Kettlebells you have (kg)</b>, tap all:</p><div class="qchips kbc" data-kb><button data-k="2">2</button><button data-k="4">4</button><button data-k="6">6</button><button data-k="8">8</button><button data-k="12">12</button><button data-k="16">16</button><button data-k="20">20</button><button data-k="24">24</button><button data-k="30">30+</button></div><div class="src two" style="margin-top:12px"><button data-v="w">Woman</button><button data-v="m">Man</button></div></div></div>
+<div id="sexAsk" class="ask" hidden><div class="card"><h2>Who is training?</h2><p class="small mut">This sets the exercise mix. You can change it any time in Customize.</p><p class="small" style="margin:12px 0 4px"><b>Kettlebells you have (kg)</b>, tap all:</p><div class="qchips kbc" data-kb><button data-k="0">No weights</button><button data-k="2">2</button><button data-k="4">4</button><button data-k="6">6</button><button data-k="8">8</button><button data-k="12">12</button><button data-k="16">16</button><button data-k="20">20</button><button data-k="24">24</button><button data-k="30">30+</button></div><div class="src two" style="margin-top:12px"><button data-v="w">Woman</button><button data-v="m">Man</button></div></div></div>
 <!-- HOME: pick time and level, press Start -->
 <main class="view" id="vHome">
   <div class="hhead"><div><h1>Žiga's Bootcamp</h1><button class="wkline" id="homeWk" data-go="vHist"></button></div><div id="heroFig"></div></div>
@@ -212,7 +212,7 @@ ol{margin:8px 0 8px;padding-left:22px}li{margin-bottom:4px}.tip{font-size:14px;b
 <!-- CUSTOMIZE -->
 <section class="view" id="vCustom" hidden>
   <div class="vtop"><button class="back" data-go="vHome" aria-label="Back">‹</button><h2>Customize</h2></div>
-  <div class="card"><h3>Training for</h3><div class="src two" id="sexSeg"><button data-v="w">Woman</button><button data-v="m">Man</button></div><p class="small mut">Man: about 20% more arms and upper body, and blue colors.</p><h3 style="margin-top:16px">🏋️ Kettlebells you have (kg)</h3><div class="qchips kbc" data-kb><button data-k="2">2</button><button data-k="4">4</button><button data-k="6">6</button><button data-k="8">8</button><button data-k="12">12</button><button data-k="16">16</button><button data-k="20">20</button><button data-k="24">24</button><button data-k="30">30+</button></div><p class="small mut">Tap all you own. The coach picks moves and a weight for each move from these. None selected: bodyweight only.</p></div>
+  <div class="card"><h3>Training for</h3><div class="src two" id="sexSeg"><button data-v="w">Woman</button><button data-v="m">Man</button></div><p class="small mut">Man: about 20% more arms and upper body, and blue colors.</p><h3 style="margin-top:16px">🏋️ Kettlebells you have (kg)</h3><div class="qchips kbc" data-kb><button data-k="0">No weights</button><button data-k="2">2</button><button data-k="4">4</button><button data-k="6">6</button><button data-k="8">8</button><button data-k="12">12</button><button data-k="16">16</button><button data-k="20">20</button><button data-k="24">24</button><button data-k="30">30+</button></div><p class="small mut">Tap all you own. The coach picks moves and a weight for each move from these. <b>No weights:</b> bodyweight only, with harder moves, 5 s more work and 5 s less rest on medium and hard.</p></div>
   <div class="card"><h3>🎯 Focus</h3><p class="small mut">Tap the areas you want to work on most. They get about 80% of every workout, the rest stays mixed. With a focus that leaves out legs, the squat goal pauses. Change it any time, like telling your coach. Nothing selected: the coach keeps it balanced and different from your last workouts.</p><div class="qchips" id="fChips"><button data-f="legs">Legs</button><button data-f="glutes">Glutes</button><button data-f="core">Core</button><button data-f="arms">Upper body</button><button data-f="cardio">Cardio</button></div></div>
   <div class="card" id="cust">
     <h3>My way</h3>
@@ -551,7 +551,9 @@ let kbPref=null;
 const isFav=id=>(st.fav||[]).includes(id),favOn=()=>st.src==='fav'||st.src==='favnew';
 const favMain=()=>X.filter(e=>isFav(e.id)&&!['warm','cool'].includes(e.c));
 function pickFrom(cat,lv,used,reps){
-  let pool=X.filter(e=>e.c===cat&&e.l.includes(lv));
+  /* no weights on medium: the harder bodyweight moves from the hard list are allowed too */
+  const bwUp=lv==='m'&&!bells().length;
+  let pool=X.filter(e=>e.c===cat&&(e.l.includes(lv)||(bwUp&&e.l.includes('h'))));
   if(favOn()&&favMain().length>=2){const fp=pool.filter(e=>isFav(e.id));if(fp.length)pool=fp;else{const fm=favMain().filter(e=>e.l.includes(lv)&&e.c!=='tgu');const fresh=fm.filter(e=>!used.has(e.id));if(fm.length){const e=shuf(fresh.length?fresh:fm)[0];used.add(e.id);return e}}}
   if(reps){const r=pool.filter(e=>SQR[e.id]);if(r.length)pool=r}
   if(!pool.length)pool=X.filter(e=>['squat','hinge','core','lunge'].includes(e.c)&&e.l.includes(lv));
@@ -561,7 +563,7 @@ function pickFrom(cat,lv,used,reps){
   /* kettlebell share: easy mostly bodyweight, medium some, hard mostly kettlebell */
   const want=Math.random()<(kbPref??({e:.15,m:.45,h:.75})[lv])?'kb':'bw',pref=fresh.filter(e=>e.t===want);if(pref.length)fresh=pref;
   /* moves from well-rated workouts are picked more often, low-rated less */
-  const wt=e=>Math.max(.15,1+.25*(hist.ex[e.id]||0))*({1:1.3,2:1,3:.5})[e.rank]*(R0.has(e.id)?.35:R1.has(e.id)?.7:1)*kbFit(e);let sum=fresh.reduce((a,e)=>a+wt(e),0),x=Math.random()*sum,e=fresh[fresh.length-1];
+  const wt=e=>Math.max(.15,1+.25*(hist.ex[e.id]||0))*({1:1.3,2:1,3:.5})[e.rank]*(R0.has(e.id)?.35:R1.has(e.id)?.7:1)*kbFit(e)*(!bells().length&&lv!=='e'?1+.8*DF(e):1);let sum=fresh.reduce((a,e)=>a+wt(e),0),x=Math.random()*sum,e=fresh[fresh.length-1];
   for(const c of shuf(fresh)){x-=wt(c);if(x<=0){e=c;break}}
   used.add(e.id);return e;
 }
@@ -716,7 +718,7 @@ function build(tm,lv){
 /* ratings memory on this phone */
 let hist={ex:{},no:[],adj:{e:0,m:0,h:0},log:[],sess:[]};try{const h=JSON.parse(localStorage.getItem('kbcHist')||'null');if(h)hist=Object.assign(hist,h)}catch(e){}
 function saveHist(){try{localStorage.setItem('kbcHist',JSON.stringify(hist));localStorage.setItem('kbcTs',Date.now())}catch(e){}cloudSave()}
-function lvl(lv){const a=hist.adj[lv]||0,L=LV[lv];return Object.assign({},L,{w:L.w+a,r:Math.max(10,L.r-a)})}
+function lvl(lv){const a=hist.adj[lv]||0,L=LV[lv],bw=(()=>{try{return lv!=='e'&&!bells().length?5:0}catch(e){return 0}})();return Object.assign({},L,{w:L.w+a+bw,r:Math.max(10,L.r-a-bw),rr:L.rr-2*bw})}
 const fmt=s=>{const m=Math.floor(s/60),x=s%60;return m+':'+String(x).padStart(2,'0')};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -862,8 +864,8 @@ $('vOn').onchange=e=>{st.v=e.target.checked;save();setMute()};
 $('mute').onclick=()=>{const on=!$('vOn').checked;$('vOn').checked=on;st.v=on;save();if(!on)voStop();setMute()};setMute();$('bOn').onchange=e=>{st.b=e.target.checked;save()};
 $('rank').onclick=()=>{rankUI();$('rankInfo').hidden=false};$('rankX').onclick=()=>{$('rankInfo').hidden=true};$('rankInfo').onclick=e=>{if(e.target.id==='rankInfo')$('rankInfo').hidden=true};$('helpBtn').onclick=()=>{$('help').hidden=false};$('helpX').onclick=()=>{$('help').hidden=true};$('help').onclick=e=>{if(e.target.id==='help')$('help').hidden=true};const fSync=()=>{const f=st.focus||[];for(const b of $('fChips').children)b.setAttribute('aria-pressed',String(f.includes(b.dataset.f)));$('focusLine').textContent=f.length?'🎯 Focus: '+f.map(a=>FN[a]).join(' + ')+' · change':'🎯 Focus: balanced · set a focus ›'};
 for(const b of $('fChips').children)b.onclick=()=>{const f=st.focus||[],a=b.dataset.f;st.focus=f.includes(a)?f.filter(x=>x!==a):f.concat(a);save();fSync();regen()};fSync();
-const kbSync=()=>{const B=bells();for(const g of document.querySelectorAll('[data-kb]'))for(const b of g.children)b.setAttribute('aria-pressed',String(B.includes(+b.dataset.k)))};
-for(const g of document.querySelectorAll('[data-kb]'))for(const b of g.children)b.onclick=()=>{const k=+b.dataset.k,B=bells();st.bells=B.includes(k)?B.filter(x=>x!==k):B.concat(k).sort((a,b)=>a-b);save();kbSync();regen()};kbSync();
+const kbSync=()=>{const B=bells();for(const g of document.querySelectorAll('[data-kb]'))for(const b of g.children)b.setAttribute('aria-pressed',String(b.dataset.k==='0'?!B.length:B.includes(+b.dataset.k)));lvLabels()};
+for(const g of document.querySelectorAll('[data-kb]'))for(const b of g.children)b.onclick=()=>{const k=+b.dataset.k,B=bells();st.bells=k===0?[]:B.includes(k)?B.filter(x=>x!==k):B.concat(k).sort((a,b)=>a-b);save();kbSync();regen()};kbSync();
 $('mix').onclick=regen;lvLabels();regen();
 $('hReset').onclick=()=>{hist={ex:{},no:[],adj:{e:0,m:0,h:0},log:[]};saveHist();lvLabels();regen()};
 
