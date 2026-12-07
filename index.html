@@ -208,6 +208,7 @@ ol{margin:8px 0 8px;padding-left:22px}li{margin-bottom:4px}.tip{font-size:14px;b
       <label><input type="checkbox" id="sqOn" checked> Squat goal</label>
     </div>
     <div class="vrow"><label for="vSel" class="small mut">Voice</label><select id="vSel"><option>Phone default voice</option></select><button class="btn ghost tv" id="vTest">Test</button></div>
+    <p class="small mut" id="vHint" hidden>Voice sounds robotic? On iPhone open Settings, Accessibility, Spoken Content, Voices, English, and download a voice marked Enhanced or Premium (for example Daniel, Evan or Nathan). Then reopen this app and pick it here.</p>
   </div>
   <div class="card">
     <h3>Ratings</h3>
@@ -770,17 +771,25 @@ $('hReset').onclick=()=>{hist={ex:{},no:[],adj:{e:0,m:0,h:0},log:[]};saveHist();
 
 /* ---------- sound + voice ---------- */
 let ac=null,voice=null;
-const MALE=/Daniel|Aaron|Arthur|Alex\b|Tom\b|Fred|Gordon|Rishi|Oliver|Lee\b|Reed|Rocko|Eddy|Guy|Ryan|Thomas|Google UK English Male|\bMale/i;
+const MALE=/Daniel|Aaron|Arthur|Alex\b|Tom\b|Gordon|Rishi|Oliver|Lee\b|Evan|Nathan|Noah|Jamie|Malcolm|Guy|Ryan|Thomas|Google UK English Male|\bMale/i;
+/* novelty and old Eloquence voices sound robotic: never pick them */
+const ROBOT=/Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Junior|Ralph|Fred|Kathy|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley|eloquence|speech\.synthesis/i;
+const vq=v=>{const s=(v.voiceURI||'')+' '+v.name;return /premium/i.test(s)?3:/enhanced|neural|natural/i.test(s)?2:/Google/.test(v.name)?1:0};
+const vlabel=v=>v.name.replace(/\s*\((Enhanced|Premium)\)/i,'')+(vq(v)===3?' (Premium)':vq(v)===2?' (Enhanced)':'');
 function pickVoice(){
-  const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));if(!vs.length)return;
+  let vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));if(!vs.length)return;
+  const good=vs.filter(v=>!ROBOT.test(v.name+' '+(v.voiceURI||'')));if(good.length)vs=good;
+  vs.sort((x,y)=>vq(y)-vq(x)||(/en-GB/i.test(y.lang)-/en-GB/i.test(x.lang)));
   const men=vs.filter(v=>MALE.test(v.name)&&!/female/i.test(v.name));
-  voice=vs.find(v=>v.name===st.voice)||men.find(v=>/Daniel|Arthur|Aaron/.test(v.name))||men[0]||vs[0];
+  const best=vq(vs[0]),topMen=men.filter(v=>vq(v)===best);
+  voice=vs.find(v=>v.voiceURI===st.voiceU)||topMen.find(v=>/Daniel|Arthur|Aaron/.test(v.name))||topMen[0]||(men[0]&&vq(men[0])>=best-1?men[0]:null)||vs[0];
   const sel=$('vSel'),list=[...men,...vs.filter(v=>!men.includes(v))];
-  sel.innerHTML=list.map(v=>`<option${v===voice?' selected':''}>${esc(v.name)}</option>`).join('')+(men.length?'':'<option disabled>No male English voice on this phone</option>');
-  sel.onchange=()=>{voice=vs.find(v=>v.name===sel.value)||voice;st.voice=voice.name;save()};
+  sel.innerHTML=list.map((v,i)=>`<option value="${i}"${v===voice?' selected':''}>${esc(vlabel(v))}</option>`).join('');
+  sel.onchange=()=>{voice=list[+sel.value]||voice;st.voiceU=voice.voiceURI;st.voice=voice.name;save()};
+  const h=$('vHint');if(h)h.hidden=best>=2;
 }
 try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
-function say(t,cut){if(!st.v&&st.v!==undefined||!$('vOn').checked)return;try{if(cut)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(voice)u.voice=voice;u.lang=voice?voice.lang:'en-US';u.rate=1;u.pitch=.9;speechSynthesis.speak(u)}catch(e){}}
+function say(t,cut){if(!st.v&&st.v!==undefined||!$('vOn').checked)return;try{if(cut)speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);if(voice)u.voice=voice;u.lang=voice?voice.lang:'en-GB';u.rate=1;u.pitch=1;speechSynthesis.speak(u)}catch(e){}}
 function beep(long){if(!$('bOn').checked||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime,d=long?.5:.14;o.frequency.value=long?1320:880;o.type='sine';g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
 function unlock(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
 let lock=null;async function wake(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
