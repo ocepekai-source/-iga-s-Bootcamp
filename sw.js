@@ -1,5 +1,5 @@
 /* offline: keep the app files and the coach voice clips on the phone, refresh the app files when online */
-const C='bootcamp-v28',F=['./','./index.html','./manifest.webmanifest','./apple-touch-icon.png','./icon-192.png','./icon-512.png'];
+const C='bootcamp-v29',F=['./','./index.html','./manifest.webmanifest','./apple-touch-icon.png','./icon-192.png','./icon-512.png'];
 const voice=c=>fetch('voice/index.json').then(r=>r.json()).then(l=>Promise.all(l.map(k=>c.add('voice/'+k+'.mp3').catch(()=>{})))).catch(()=>{});
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
 /* the voice clips (about 7 MB) download in the background after the new version is active */
