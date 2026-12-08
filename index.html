@@ -209,11 +209,11 @@ details.adj .tweak{background:none;border:0;padding:0;margin:0}
 .row3 .btn{flex:1 1 140px;font-size:15px;min-height:46px;padding:8px 12px}
 .bkmsg{min-height:1.2em;margin-top:6px!important}
 
-/* 3.4: light look, bigger workout buttons, challenges, stats chart, belt celebration */
-body.light{color-scheme:light;--bg:#f3f5f3;--ink:#121613;--mut:#5b675f;--card:#ffffff;--line:#d4dcd6;--acc:#15913f;--on:#ffffff;--rest:#1b2a20;--kb:#121613}
-body.light.man{--bg:#f2f4f7;--ink:#10151c;--mut:#596472;--card:#ffffff;--line:#d2d9e2;--acc:#1f6fd1;--on:#ffffff}
-body.light #ses,body.light #how{color-scheme:dark;--bg:#0c0e0d;--ink:#eef3ef;--mut:#9aa69d;--card:#161a17;--line:#2a312c;--acc:#35d96b;--on:#06140b;--kb:#eef3ef}
-body.light.man #ses,body.light.man #how{--bg:#0b0d10;--ink:#eef2f7;--mut:#9ba5b1;--card:#15191e;--line:#2a313a;--acc:#4da3ff;--on:#04101f}
+/* 3.4: bigger workout buttons, challenges, stats chart, belt celebration */
+
+
+
+
 .ctl{gap:18px}.ctl button{min-width:76px;height:76px;font-size:28px}.ctl .pp{min-width:180px;height:84px;font-size:24px}
 #ses .top .x{width:56px;height:56px;font-size:28px}.ctl2 button{height:64px;font-size:20px}#ses .hbtn,#ses .hurt{min-height:52px;font-size:17px}
 @media(max-height:700px){.ctl button{width:68px;min-width:68px;height:68px}.ctl .pp{height:76px}.ctl2 button{height:54px;font-size:17px;min-width:0}#ses .top .x{width:48px;height:48px}}
@@ -233,7 +233,7 @@ body.light.man #ses,body.light.man #how{--bg:#0b0d10;--ink:#eef2f7;--mut:#9ba5b1
 .conf{position:absolute;inset:0;pointer-events:none}.conf i{position:absolute;top:-16px;width:9px;height:14px;border-radius:2px;opacity:0}
 .bu.go .conf i{animation-name:buFall;animation-timing-function:linear;animation-fill-mode:forwards}@keyframes buFall{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:.9;transform:translateY(108vh) rotate(720deg)}}
 @media(prefers-reduced-motion:reduce){.bu.go *,.chwin{animation:none!important}}
-body.light .strip button,body.light .badge{background:var(--bg)}body.light .view .rbar,body.light .ask .rbar{background:var(--line)}body.light .card.help li{border-color:var(--line)}body.light .view .belt,body.light .ask .belt{border-color:rgba(0,0,0,.3)}
+
 </style>
 </head>
 <body>
@@ -337,7 +337,6 @@ body.light .strip button,body.light .badge{background:var(--bg)}body.light .view
   <div class="vtop"><button class="back" data-go="vHome" aria-label="Back">‹</button><h2>Customize</h2></div>
   <div class="card"><h3>Training for</h3><div class="src two" id="sexSeg"><button data-v="w">Woman</button><button data-v="m">Man</button></div><p class="small mut">Man: about 20% more arms and upper body, and blue colors.</p><h3 style="margin-top:16px">🏋️ Kettlebells you have (kg)</h3><div class="qchips kbc" data-kb><button data-k="0">No weights</button><button data-k="2">2</button><button data-k="4">4</button><button data-k="6">6</button><button data-k="8">8</button><button data-k="12">12</button><button data-k="16">16</button><button data-k="20">20</button><button data-k="24">24</button><button data-k="30">30+</button></div><p class="small mut">Tap all you own. The coach picks moves and a weight for each move from these. <b>No weights</b> or only light bells: the coach makes up for it on medium and hard with harder moves, 5 s more work, 5 s less rest and a slow tempo on light kettlebell moves.</p></div>
   <div class="card"><h3>🩹 Go easy on</h3><p class="small mut">The coach leaves out moves that load these. Nothing selected: all moves are fine.</p><div class="qchips" data-care><button data-c="knees">Knees</button><button data-c="back">Lower back</button><button data-c="wrists">Wrists</button><button data-c="shoulders">Shoulders</button></div></div>
-  <div class="card"><h3>🌓 Look</h3><div class="src" id="thSeg"><button data-v="dark">Dark</button><button data-v="light">Light</button><button data-v="auto">Like the phone</button></div></div>
   <div class="card">
     <h3>Coach</h3>
     <div class="toggles">
@@ -1352,7 +1351,7 @@ function render(){
   for(const b of $('plan').querySelectorAll('[data-sw]'))b.onclick=()=>swapMove(b.dataset.sw);
 }
 seg('tSeg','t');seg('lSeg','l');if(!st.src)st.src='all';seg('srcSeg','src');seg('sexSeg','sex');
-const applySex=()=>document.body.classList.toggle('man',st.sex==='m');applySex();for(const b of $('sexSeg').children)b.addEventListener('click',applySex);const thApply=()=>{const m=st.th||'dark',L=m==='light'||(m==='auto'&&matchMedia('(prefers-color-scheme: light)').matches);document.body.classList.toggle('light',L);const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=L?'#f3f5f3':'#0c0e0d'};thApply();try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',thApply)}catch(e){}const thSeg=()=>{for(const b of $('thSeg').children){b.setAttribute('aria-pressed',b.dataset.v===(st.th||'dark'));b.onclick=()=>{st.th=b.dataset.v;save();thSeg();thApply()}}};thSeg();
+const applySex=()=>document.body.classList.toggle('man',st.sex==='m');applySex();for(const b of $('sexSeg').children)b.addEventListener('click',applySex);
 function askSex(){if(st.sex)return;const ob=$('sexAsk');ob.hidden=false;
   const go=k=>{ob.querySelectorAll('[data-s]').forEach(d=>d.hidden=+d.dataset.s!==k);ob.querySelectorAll('.dots i').forEach((d,i)=>d.classList.toggle('on',i===k))};go(0);
   for(const b of $('obExp').children)b.onclick=()=>{st.exp=b.dataset.v;const D={new:['q','e'],some:['s','e'],reg:['s','m']}[st.exp];st.t=D[0];st.l=D[1];save();seg('tSeg','t');seg('lSeg','l');
