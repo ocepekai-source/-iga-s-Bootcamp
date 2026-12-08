@@ -96,6 +96,8 @@ ol{margin:8px 0 8px;padding-left:22px}li{margin-bottom:4px}.tip{font-size:14px;b
 .cue{font-size:16px;opacity:.92;max-width:30em;min-height:1.5em}
 .stage{position:relative;width:min(62vw,240px,32vh);aspect-ratio:100/116}.stage svg{position:absolute;inset:0;width:100%;height:100%;color:#fff;transition:opacity .35s}
 .stage svg.hid{opacity:0}
+.a3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.a3 figure{margin:0;position:relative;background:#101316;border-radius:14px;overflow:hidden}.a3 svg{display:block;width:100%;height:auto;aspect-ratio:1/1.1}.a3 figcaption{position:absolute;left:10px;top:6px;font-size:12px;font-weight:600;color:#9ba5b1}.a3bar{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;margin:12px 0 6px}.a3bar i{height:4px;border-radius:2px;background:var(--line)}.a3bar i.on{background:var(--acc)}.a3cue{font-weight:600;font-size:17px;line-height:1.35;margin:6px 0 10px;min-height:2.7em}.a3ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.a3ctl button{font:inherit;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 16px}.a3ctl button[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}.a3ctl input{flex:1 1 140px;accent-color:var(--acc);height:44px}
+.stage.a3s{width:min(94vw,460px,56vh);aspect-ratio:auto}.stage.a3s svg{position:static;width:100%;height:auto}
 .nxt{font-size:15px;opacity:.9;margin-top:4px}
 .ctl{display:flex;gap:14px;justify-content:center;align-items:center;margin-top:10px}
 .ctl button{border:0;cursor:pointer;font:inherit;font-weight:800;color:#fff;background:rgba(255,255,255,.2);border-radius:999px;min-width:56px;height:56px;font-size:20px}
@@ -320,6 +322,124 @@ function fig(str,prev){
       arrow=`<g stroke="var(--acc)" stroke-width="2.2" fill="none" opacity=".95"><path d="M${A[0]} ${A[1]}Q${c[0]} ${c[1]} ${hx} ${hy}" stroke-dasharray="3 3"/><path d="M${hx-ux*5-uy*4} ${hy-uy*5+ux*4}L${hx} ${hy}L${hx-ux*5+uy*4} ${hy-uy*5-ux*4}"/></g>`}}
   return `<svg viewBox="0 -18 100 116" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="94" width="96" height="3" rx="1.5" fill="currentColor" stroke="none" opacity=".14"/>${bench}${far}${near}<circle cx="${h[0]}" cy="${h[1]}" r="7" fill="currentColor" stroke="none"/>${bell}${arrow}</svg>`;
 }
+/* ---------- two-angle 3D move animations ----------
+   One simple 3D body, posed by key poses, drawn from two camera angles at once.
+   Pose fields: P pelvis [x,y,z] (cm, y up, z = the way she faces); t torso [pitch fwd, roll, yaw] deg; h head pitch vs torso;
+   a ankles [[left],[right]]; ty toes out deg; fp foot pitch [l,r] (toes down); kp knee pole per leg (world) or null;
+   w hands in torso frame [x, up the torso, forward] (or W in world, converted once); ep elbow pole in torso frame; kb bell mode. */
+const A3=(()=>{
+const R=Math.PI/180,add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len=a=>Math.sqrt(dot(a,a)),nrm=a=>mul(a,1/(len(a)||1)),mix=(a,b,t)=>a+(b-a)*t;
+const LS=44,LT=45,TOR=50,UA=27,FA=25,HIP=9,SH=19;
+const rx=(v,a)=>{const c=Math.cos(a*R),s=Math.sin(a*R);return[v[0],v[1]*c-v[2]*s,v[1]*s+v[2]*c]};
+const rz=(v,a)=>{const c=Math.cos(a*R),s=Math.sin(a*R);return[v[0]*c-v[1]*s,v[0]*s+v[1]*c,v[2]]};
+const ry=(v,a)=>{const c=Math.cos(a*R),s=Math.sin(a*R);return[v[0]*c+v[2]*s,v[1],-v[0]*s+v[2]*c]};
+const rot=(v,t)=>ry(rz(rx(v,t[0]),t[1]),t[2]);
+const frame=t=>({D:rot([0,1,0],t),F:rot([0,0,1],t),X:rot([1,0,0],t)});
+const DEF={P:[0,95,0],t:[3,0,0],h:0,a:[[-12,8,0],[12,8,0]],ty:12,fp:[0,0],kp:null,w:[[-11,-3,4],[11,-3,4]],ep:[.2,-1,-.3],kb:''};
+function ik(A,B,l1,l2,pole){const v=sub(B,A),u=nrm(v),d=Math.min(len(v),l1+l2-.01),a=(l1*l1-l2*l2+d*d)/(2*d),r=Math.sqrt(Math.max(0,l1*l1-a*a));
+  let p=sub(pole,mul(u,dot(pole,u)));if(len(p)<1e-4)p=[0,1,0];return add(add(A,mul(u,a)),mul(nrm(p),r))}
+function prep(o){const q=Object.assign({},DEF,o);if(q.W){const f=frame(q.t);q.w=q.W.map(h=>{const v=sub(h,q.P);return[dot(v,f.X),dot(v,f.D),dot(v,f.F)]});delete q.W}return q}
+const L=(a,b,t)=>Array.isArray(a)?a.map((x,i)=>L(x,b[i],t)):typeof a==='number'?mix(a,b,t):(t<.5?a:b);
+function lerpPose(a,b,t){const o={};for(const k in a)o[k]=(k==='kp')?(t<.5?a[k]:b[k]):L(a[k],b[k],t);return o}
+/* world joints for a pose */
+function joints(q){const{D,F,X}=frame(q.t),P=q.P,o={P,D,F,X,legs:[],arms:[]};
+  o.N=add(P,mul(D,TOR));o.head=add(o.N,mul(rot([0,1,0],[q.t[0]+q.h,q.t[1],q.t[2]]),13));
+  o.hip=[-1,1].map(s=>add(P,mul(X,s*HIP)));o.sh=[-1,1].map(s=>add(add(P,mul(D,TOR-3)),mul(X,s*SH/2)));
+  [-1,1].forEach((s,i)=>{const A=q.a[i],fd=[s*Math.sin(q.ty*R),0,Math.cos(q.ty*R)],fp=q.fp[i]*R;
+    const pole=q.kp&&q.kp[i]?q.kp[i]:add(fd,[0,.15,0]);const K=ik(o.hip[i],A,LT,LS,pole);
+    let toe,heel;if(!q.fp[i]){const g=[A[0],2,A[2]];heel=add(g,mul(fd,-6));toe=add(g,mul(fd,17))}else{toe=add(A,mul(add(mul(fd,Math.cos(fp)),[0,-Math.sin(fp),0]),17));heel=add(A,mul(fd,-3))}
+    o.legs.push({H:o.hip[i],K,A,toe,heel});
+    const w=q.w[i],Hd=add(add(add(P,mul(X,w[0])),mul(D,w[1])),mul(F,w[2]));const e=q.ep;
+    const E=ik(o.sh[i],Hd,UA,FA,add(add(mul(X,s*e[0]),mul(D,e[1])),mul(F,e[2])));o.arms.push({S:o.sh[i],E,W:Hd})});
+  const m=mul(add(o.arms[0].W,o.arms[1].W),.5),k=q.kb;
+  if(k==='g')o.bell=[m,add(add(m,[0,-10,0]),mul(F,4))];
+  else if(k==='a')o.bell=[m,add(m,mul(nrm(sub(m,mul(add(o.sh[0],o.sh[1]),.5))),11))];
+  else if(k==='r'){const h=o.arms[1].W;o.bell=[h,add(add(h,mul(F,-8)),mul(D,-2))]}
+  else if(k==='p')o.bell=[m,add(add(P,mul(F,13)),mul(D,2))];
+  return o}
+/* camera: yaw turns the body, el looks down from above */
+function cam(v){const c=Math.cos(v[0]*R),s=Math.sin(v[0]*R),ce=Math.cos(v[1]*R),se=Math.sin(v[1]*R);
+  return p=>{const x=p[0]*c+p[2]*s,z=-p[0]*s+p[2]*c;return[x,-(p[1]*ce-z*se),z*ce+p[1]*se]}}
+const CARD='#101316',NEAR='#e9eef3',FAR='#8b95a0';
+const f1=n=>n.toFixed(1);
+function svgOf(o,J){const pr=[],dz=J(o.P)[2];
+  const seg=(a,b,w,far)=>{const A=J(a),B=J(b);pr.push({z:(A[2]+B[2])/2,s:`<line x1="${f1(A[0])}" y1="${f1(A[1])}" x2="${f1(B[0])}" y2="${f1(B[1])}" stroke="${CARD}" stroke-width="${w+3}"/><line x1="${f1(A[0])}" y1="${f1(A[1])}" x2="${f1(B[0])}" y2="${f1(B[1])}" stroke="${far?FAR:NEAR}" stroke-width="${w}"/>`})};
+  const isFar=(a,b)=>(J(a)[2]+J(b)[2])/2<dz-4;
+  o.legs.forEach(l=>{const f=isFar(l.H,l.A);seg(l.H,l.K,13,f);seg(l.K,l.A,10,f);seg(l.heel,l.toe,6,f)});
+  o.arms.forEach(a=>{const f=isFar(a.S,a.W);seg(a.S,a.E,8,f);seg(a.E,a.W,7,f)});
+  const T=[add(o.sh[0],mul(o.X,2)),add(o.sh[1],mul(o.X,-2)),add(o.hip[1],mul(o.X,-4)),add(o.hip[0],mul(o.X,4))].map(J),tz=T.reduce((s,p)=>s+p[2],0)/4;
+  const tp=T.map(p=>f1(p[0])+' '+f1(p[1])).join(' ');
+  pr.push({z:tz,s:`<polygon points="${tp}" fill="${NEAR}" stroke="${CARD}" stroke-width="21" stroke-linejoin="round"/><polygon points="${tp}" fill="${NEAR}" stroke="${NEAR}" stroke-width="17" stroke-linejoin="round"/>`});
+  const N=J(o.N),Hh=J(o.head);pr.push({z:Hh[2]-.1,s:`<line x1="${f1(N[0])}" y1="${f1(N[1])}" x2="${f1(Hh[0])}" y2="${f1(Hh[1])}" stroke="${NEAR}" stroke-width="7"/><circle cx="${f1(Hh[0])}" cy="${f1(Hh[1])}" r="12" fill="${CARD}"/><circle cx="${f1(Hh[0])}" cy="${f1(Hh[1])}" r="10.5" fill="${NEAR}"/>`});
+  if(o.bell){const g=J(o.bell[0]),c=J(o.bell[1]);let dx=g[0]-c[0],dy=g[1]-c[1];const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;
+    const px=-dy,py=dx,b1=[c[0]+dx*7+px*6.5,c[1]+dy*7+py*6.5],b2=[c[0]+dx*7-px*6.5,c[1]+dy*7-py*6.5],k1=[c[0]+dx*19+px*7,c[1]+dy*19+py*7],k2=[c[0]+dx*19-px*7,c[1]+dy*19-py*7];
+    pr.push({z:c[2],s:`<path d="M${f1(b1[0])} ${f1(b1[1])}C${f1(k1[0])} ${f1(k1[1])} ${f1(k2[0])} ${f1(k2[1])} ${f1(b2[0])} ${f1(b2[1])}" fill="none" stroke="var(--acc)" stroke-width="3.2"/><circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="10" fill="#10253d" stroke="var(--acc)" stroke-width="2.4"/>`})}
+  pr.sort((a,b)=>a.z-b.z);return pr.map(p=>p.s).join('')}
+/* ---- the moves ---- */
+const HIPS=[[-15,4,0],[15,4,0]],HIPE=[1,-.3,-.6],GW=[[-4,36,10],[4,36,10]],GE=[.15,-1,.15];
+const gTop={P:[0,94,0],t:[5,0,0],a:[[-18,8,0],[18,8,0]],ty:22,w:GW,ep:GE,kb:'g'},gBot={P:[0,35,-15],t:[38,0,0],h:-16,a:[[-18,8,0],[18,8,0]],ty:22,w:[[-4,38,10],[4,38,10]],ep:GE,kb:'g'};
+const lTop={P:[0,94,0],a:[[-10,8,0],[10,8,0]],w:HIPS,ep:HIPE},lMid={P:[0,80,-10],a:[[-10,22,-34],[10,8,2]],fp:[30,0],kp:[[0,-1,.2],null],w:HIPS,ep:HIPE},lBot={P:[0,50,-20],t:[6,0,0],a:[[-10,14,-64],[10,8,4]],fp:[65,0],kp:[[0,-1,.2],null],w:HIPS,ep:HIPE};
+const kl=p=>Object.assign({},p,{w:GW,ep:GE,kb:'g'});
+const PU={a:[[-7,16,-84],[7,16,-84]],fp:[70,70],kp:[[0,-1,0],[0,-1,0]],ep:[.5,-.8,-1]};
+const KP={a:[[-8,23,-80],[8,23,-80]],ty:180,fp:[-25,-25],kp:[[0,-1,0],[0,-1,0]],ep:[.5,-.8,-1]};
+const BR={a:[[-12,8,36],[12,8,36]],ty:8,kp:[[0,1,0],[0,1,0]],ep:[.2,0,-1]};
+const FV=[[0,0,'Front'],[90,0,'Side']],GV=[[90,0,'Side'],[140,16,'Angle']],BV=[[90,0,'Side'],[40,16,'Angle']];
+const M={
+ goblet:{k:[gTop,gBot],s:[[0,.7,0],[1,2.2,1],[1,.6,2],[0,1.3,3]],c:['Bell at your chest, feet a bit wider than hips. Brace.','Hips back and down, chest up, knees out over the toes.','As low as your back stays flat. Heels down, elbows inside the knees.','Push the floor away. Squeeze the glutes at the top.']},
+ pulse:{k:[gBot,Object.assign({},gBot,{P:[0,46,-12],t:[33,0,0]})],s:[[1,.5,0],[0,.5,1]],c:['Pulse up a hand\'s width, chest proud.','Sink back down. Stay low the whole time.']},
+ bwsquat:{k:[{P:[0,94,0],a:[[-15,8,0],[15,8,0]],ty:15},{P:[0,38,-16],t:[40,0,0],h:-22,a:[[-15,8,0],[15,8,0]],ty:15,W:[[-12,74,64],[12,74,64]],ep:[.2,-.2,-1]}],s:[[0,.6,0],[1,1.8,1],[1,.4,2],[0,1.2,3]],c:['Feet shoulder-width, toes slightly out.','Sit back and down, arms forward for balance.','Thighs about level with the floor, heels down.','Drive up through the whole foot.']},
+ sumo:{k:[{P:[0,92,0],a:[[-30,8,0],[30,8,0]],ty:40,w:[[-4,-2,8],[4,-2,8]],kb:'a'},{P:[0,58,-6],t:[14,0,0],h:-10,a:[[-30,8,0],[30,8,0]],ty:40,w:[[-4,-2,8],[4,-2,8]],kb:'a'}],s:[[0,.6,0],[1,1.8,1],[1,.4,2],[0,1.2,3]],c:['Wide stance, toes out, bell hanging in both hands.','Lower straight down, chest tall.','Knees push out over the toes.','Stand up and squeeze the glutes.']},
+ dead:{k:[{P:[0,94,0],a:[[-14,8,0],[14,8,0]],ty:10,W:[[-6,90,6],[6,90,6]],kb:'a'},{P:[0,58,-32],t:[65,0,0],h:-30,a:[[-14,8,0],[14,8,0]],ty:10,W:[[-5,27,9],[5,27,9]],kb:'a'}],s:[[0,.6,0],[1,1.6,1],[1,.4,2],[0,1.2,3]],c:['Bell between your feet, stand tall.','Push the hips back, flat back, knees soft.','Grab the handle, shoulders over the bell.','Stand up by driving the hips forward.']},
+ swing:{k:[{P:[0,68,-26],t:[58,0,0],h:-25,a:[[-17,8,0],[17,8,0]],ty:12,W:[[-4,50,-10],[4,50,-10]],kb:'a'},{P:[0,90,-6],t:[12,0,0],a:[[-17,8,0],[17,8,0]],ty:12,W:[[-4,86,20],[4,86,20]],kb:'a'},{P:[0,95,0],t:[-4,0,0],a:[[-17,8,0],[17,8,0]],ty:12,W:[[-4,136,49],[4,136,49]],kb:'a'}],
+  s:[[0,.35,0],[1,.3,1,'i'],[2,.35,1,'o'],[2,.1,1],[1,.35,2,'i'],[0,.35,2,'o']],c:['Hike the bell back between your legs.','Snap the hips forward. The bell floats to chest height.','Let it fall, hinge and hike again.']},
+ hinge:{k:[{P:[0,94,0],w:HIPS,ep:HIPE},{P:[0,86,-18],t:[60,0,0],h:-20,w:HIPS,ep:HIPE}],s:[[0,.6,0],[1,1.6,1],[1,.4,1],[0,1.2,2]],c:['Stand tall, hands on your hips.','Push the hips back, flat back, soft knees.','Squeeze the glutes and stand up tall.']},
+ lunge:{k:[lTop,lMid,lBot],s:[[0,.6,0],[1,.6,1,'i'],[2,.7,1,'o'],[2,.4,2],[1,.6,3,'i'],[0,.6,3,'o']],c:['Stand tall, feet hip-width.','Step one foot back and lower the back knee.','Back knee near the floor, front knee over the ankle.','Drive up through the front heel.']},
+ kblunge:{k:[kl(lTop),kl(lMid),kl(lBot)],s:[[0,.6,0],[1,.6,1,'i'],[2,.7,1,'o'],[2,.4,2],[1,.6,3,'i'],[0,.6,3,'o']],c:['Bell at your chest, stand tall.','Step one foot back and lower the back knee.','Back knee near the floor, chest up.','Drive up through the front heel.']},
+ push:{v:GV,k:[Object.assign({P:[0,42,0],t:[77,0,0],h:-10,W:[[-16,2,46],[16,2,46]]},PU),Object.assign({P:[0,24,3],t:[86,0,0],h:-10,W:[[-16,2,46],[16,2,46]]},PU)],s:[[0,.6,0],[1,1.4,1],[1,.3,1],[0,1,2]],c:['Hands under the shoulders, body in one straight line.','Lower the chest to just above the floor, elbows back.','Push the floor away, hips stay in line.']},
+ kpush:{v:GV,k:[Object.assign({P:[0,33,-5],t:[66,0,0],h:-10,W:[[-16,2,38],[16,2,38]]},KP),Object.assign({P:[0,26,-1],t:[104,0,0],h:-24,W:[[-16,2,38],[16,2,38]]},KP)],s:[[0,.6,0],[1,1.4,1],[1,.3,1],[0,1,2]],c:['Knees down, hands under the shoulders, hips in line.','Lower the chest towards the floor, elbows back.','Push back up, belly tight.']},
+ plank:{v:GV,k:[{P:[0,28,0],t:[84,0,0],h:-6,a:[[-7,16,-84],[7,16,-84]],fp:[70,70],kp:[[0,-1,0],[0,-1,0]],W:[[-6,3,72],[6,3,72]],ep:[.1,-.3,1]},{P:[0,29,0],t:[84,0,0],h:-6,a:[[-7,16,-84],[7,16,-84]],fp:[70,70],kp:[[0,-1,0],[0,-1,0]],W:[[-6,3,72],[6,3,72]],ep:[.1,-.3,1]}],s:[[1,1.6,0],[0,1.6,0]],c:['Elbows under the shoulders, squeeze glutes and belly, body in one line. Breathe.']},
+ bridge:{v:BV,k:[Object.assign({P:[0,12,0],t:[-88,0,0],W:[[-18,4,-6],[18,4,-6]]},BR),Object.assign({P:[0,40,4],t:[-118,0,0],h:28,W:[[-18,4,-6],[18,4,-6]]},BR)],s:[[0,.6,0],[1,1.1,1],[1,.6,2],[0,1.3,2]],c:['Lie on your back, feet flat, knees bent.','Drive the hips up, squeeze the glutes.','Shoulders to knees in one line, then lower slowly.']},
+ kbbridge:{v:BV,k:[Object.assign({P:[0,12,0],t:[-88,0,0]},BR,{w:[[-6,4,17],[6,4,17]],ep:[.6,.2,.6],kb:'p'}),Object.assign({P:[0,40,4],t:[-118,0,0],h:28},BR,{w:[[-6,4,17],[6,4,17]],ep:[.6,.2,.6],kb:'p'})],s:[[0,.6,0],[1,1.1,1],[1,.6,2],[0,1.3,2]],c:['Lie down, rest the bell on your hips and hold it.','Drive the hips up, squeeze the glutes.','Hold one second at the top, then lower slowly.']},
+ press:{k:[{P:[0,94,0],t:[2,0,0],a:[[-12,8,0],[12,8,0]],w:[[-11,-3,4],[8,40,12]],ep:[.25,-1,.35],kb:'r'},{P:[0,94,0],t:[0,0,0],a:[[-12,8,0],[12,8,0]],w:[[-11,-3,4],[11,98,2]],ep:[.6,-.2,.3],kb:'r'}],s:[[0,.6,0],[1,1,1,'o'],[1,.4,1],[0,1.3,2]],c:['Bell at the shoulder, wrist straight, brace.','Press straight up until the arm is locked.','Lower it back to the shoulder with control.']}
+};
+const EZ={e:t=>t<.5?2*t*t:1-(-2*t+2)**2/2,l:t=>t,i:t=>t*t,o:t=>1-(1-t)*(1-t)};
+for(const id in M){const m=M[id];m.k=m.k.map(prep);m.v=m.v||FV;m.T=m.s.reduce((a,x)=>a+x[1],0)}
+function at(m,t){t=((t%m.T)+m.T)%m.T;let a=0,from=m.s[m.s.length-1][0];
+  for(const x of m.s){if(t<=a+x[1]){const u=(EZ[x[3]||'e'])((t-a)/x[1]);return{q:lerpPose(m.k[from],m.k[x[0]],u),cue:x[2]}}a+=x[1];from=x[0]}
+  return{q:m.k[from],cue:0}}
+/* frame both views on the same scale */
+function boxes(m){if(m.B)return m.B;const bb=m.v.map(()=>[1e9,1e9,-1e9,-1e9]);
+  for(let i=0;i<=40;i++){const o=joints(at(m,m.T*i/40).q);m.v.forEach((v,j)=>{const J=cam(v),pts=[o.head,o.N,o.P,...o.legs.flatMap(l=>[l.K,l.A,l.toe,l.heel]),...o.arms.flatMap(a=>[a.E,a.W])];if(o.bell)pts.push(o.bell[1]);
+    for(const p of pts){const s=J(p),b=bb[j];b[0]=Math.min(b[0],s[0]-13);b[1]=Math.min(b[1],s[1]-13);b[2]=Math.max(b[2],s[0]+13);b[3]=Math.max(b[3],s[1]+13)}})}
+  const H=Math.max(...bb.map(b=>Math.max(b[3]-b[1]+14,(b[2]-b[0]+12)*1.1)));
+  return m.B=bb.map(b=>{const W=H/1.1,cx=(b[0]+b[2])/2;return[cx-W/2,b[3]+8-H,W,H]})}
+const has=id=>!!M[id];
+function viewSvg(m,j,t){const v=m.v[j],J=cam(v),o=joints(at(m,t).q),b=boxes(m)[j],g=J([o.P[0],0,o.P[2]]);
+  if(!v[1])return `<ellipse cx="${f1(g[0])}" cy="${f1(g[1]+2)}" rx="44" ry="4" fill="#000" opacity=".4"/>`+svgOf(o,J);
+  const fl=[[-45,0,-115],[45,0,-115],[45,0,95],[-45,0,95]].map(J).map(p=>f1(p[0])+' '+f1(p[1])).join(' ');
+  return `<polygon points="${fl}" fill="#1c2127"/>`+svgOf(o,J)}
+function html(id,full,info){const m=M[id];if(!m)return'';const B=boxes(m);
+  const views=m.v.map((v,j)=>`<figure><svg viewBox="${B[j].map(f1).join(' ')}" stroke-linecap="round" aria-hidden="true"></svg><figcaption>${v[2]}</figcaption></figure>`).join('');
+  if(!full)return`<div class="a3" data-a3="${id}">${views}</div>`;
+  return`<div class="a3w" data-a3w="${id}"><div class="a3" data-a3="${id}">${views}</div>${m.c.length>1?`<div class="a3bar">${m.c.map(()=>'<i></i>').join('')}</div>`:''}<p class="a3cue"></p>
+   <div class="a3ctl"><button type="button" data-a3c="play" aria-pressed="true">Pause</button><button type="button" data-a3c="slow" aria-pressed="false">Slow</button><input type="range" min="0" max="1000" value="0" data-a3c="scrub" aria-label="Position in the move"></div></div>`}
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;let last=performance.now();
+function paint(el){const m=M[el.dataset.a3];if(!m)return;const svgs=el.querySelectorAll('svg');m.v.forEach((v,j)=>{if(svgs[j])svgs[j].innerHTML=viewSvg(m,j,el._t)});
+  const w=el.closest('.a3w');if(w){const c=at(m,el._t).cue;w.querySelectorAll('.a3bar i').forEach((x,i)=>x.classList.toggle('on',i<=c));const p=w.querySelector('.a3cue');if(p.textContent!==m.c[c])p.textContent=m.c[c];
+    const r=w.querySelector('[data-a3c=scrub]');if(r&&el._play)r.value=Math.round(((el._t%m.T)/m.T)*1000)}}
+function tick(now){const dt=Math.min(.1,(now-last)/1000);last=now;
+  for(const el of document.querySelectorAll('.a3')){if(el._t===undefined){el._t=0;el._play=!still;el._sp=1;paint(el);const b=el.closest('.a3w')?.querySelector('[data-a3c=play]');if(b&&!el._play){b.textContent='Play';b.setAttribute('aria-pressed','false')}}
+    if(el._play&&el.offsetParent!==null){el._t+=dt*el._sp;paint(el)}}
+  requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a3c]');if(!b||b.type==='range')return;const el=b.closest('.a3w').querySelector('.a3');
+  if(b.dataset.a3c==='play'){el._play=!el._play;b.textContent=el._play?'Pause':'Play';b.setAttribute('aria-pressed',el._play)}
+  else{el._sp=el._sp===1?.4:1;b.setAttribute('aria-pressed',el._sp!==1)}});
+document.addEventListener('input',ev=>{const r=ev.target;if(r.dataset.a3c!=='scrub')return;const w=r.closest('.a3w'),el=w.querySelector('.a3'),m=M[el.dataset.a3];
+  el._play=false;const b=w.querySelector('[data-a3c=play]');b.textContent='Play';b.setAttribute('aria-pressed','false');el._t=r.value/1000*m.T;paint(el)});
+return{has,html};
+})();
 const ST="50,13 50,24 50,52 50,38 50,53 _ _ 50,72 50,92 _ _",HIPS="50,13 50,24 50,52 57,38 50,52 _ _ 50,72 50,92 _ _";
 const SUP="14,84 24,88 50,88 36,90 46,90 _ _ 64,70 72,92 _ _",PLK="87,57 78,62 46,77 78,76 78,91 _ _ 30,84 14,91 _ _",FOURS="80,60 72,66 42,66 72,78 72,91 _ _ 42,90 22,91 _ _";
 const OHP="50,13 50,24 50,52 52,10 52,-3 50,38 50,53 50,72 50,92 _ _ kb54,-9";
@@ -791,7 +911,7 @@ function how(e){
   const D=DET[e.id]||{},cap=e.p.length===1?['Hold this position']:e.p.length===2?['1 · Start','2 · Move to']:['1 · Start','2 · Halfway','3 · Finish'];
   const fr=e.p.map((p,i)=>`<figure>${fig(p,i?e.p[i-1]:null)}<figcaption>${cap[i]}</figcaption></figure>`).join('');
   const li=a=>(a||[]).map(x=>`<li>${esc(x)}</li>`).join('');
-  return `<button class="fav" data-fav="${e.id}" aria-pressed="${isFav(e.id)}">${isFav(e.id)?'★ In my favorites':'☆ Add to my favorites'}</button><div class="poses n${e.p.length}">${fr}</div>
+  return `<button class="fav" data-fav="${e.id}" aria-pressed="${isFav(e.id)}">${isFav(e.id)?'★ In my favorites':'☆ Add to my favorites'}</button>${A3.has(e.id)?A3.html(e.id,true):`<div class="poses n${e.p.length}">${fr}</div>`}
    <a class="vid" href="${ytURL(e)}" target="_blank" rel="noopener">▶ Watch a demo video on YouTube</a>
    <p class="meta">${e.t==='kb'?'Kettlebell'+(kgOf(e)?' '+kgLab(kgOf(e)):''):'Bodyweight'}${e.sd?' · one side, then switch at the beep':''}${groups(e).length?' · Works: '+groups(e).map(g=>GN[g]).join(', '):''}</p>
    ${D.s?`<h4>Starting position</h4><p>${esc(D.s)}</p>`:''}
@@ -971,7 +1091,7 @@ function champ(yes){clearInterval(offerT);$('champ').hidden=true;offering=false;
     seq.splice(ci+1,0,...add);champStart=ci+1;mkSteps();offerAt=-1;idx=steps.findIndex(S=>S.k==='work'&&S.i===ci)}
   startStep(idx+1,false,true)}
 $('cYes').onclick=()=>{unlock();champ(true)};$('cNo').onclick=()=>champ(false);
-function stage(e){$('sStage').innerHTML=e.p.map((p,i)=>fig(p,i?e.p[i-1]:null).replace(/var\(--acc\)/g,'var(--kbs)').replace('<svg',`<svg class="${i?'hid':''}"`)).join('');clearInterval(flip);let f=0;if(e.p.length>1)flip=setInterval(()=>{const sv=$('sStage').children;f=(f+1)%sv.length;[...sv].forEach((x,j)=>x.classList.toggle('hid',j!==f))},1300)}
+function stage(e){if(A3.has(e.id)){clearInterval(flip);$('sStage').className='stage a3s';$('sStage').innerHTML=A3.html(e.id,false);return}$('sStage').className='stage';$('sStage').innerHTML=e.p.map((p,i)=>fig(p,i?e.p[i-1]:null).replace(/var\(--acc\)/g,'var(--kbs)').replace('<svg',`<svg class="${i?'hid':''}"`)).join('');clearInterval(flip);let f=0;if(e.p.length>1)flip=setInterval(()=>{const sv=$('sStage').children;f=(f+1)%sv.length;[...sv].forEach((x,j)=>x.classList.toggle('hid',j!==f))},1300)}
 function startStep(i,silent,noAcc){
   if(idx>=0&&steps[idx]&&!noAcc)account();
   idx=i;const S=steps[i];if(!S)return finish();
