@@ -96,7 +96,7 @@ ol{margin:8px 0 8px;padding-left:22px}li{margin-bottom:4px}.tip{font-size:14px;b
 .cue{font-size:16px;opacity:.92;max-width:30em;min-height:1.5em}
 .stage{position:relative;width:min(62vw,240px,32vh);aspect-ratio:100/116}.stage svg{position:absolute;inset:0;width:100%;height:100%;color:#fff;transition:opacity .35s}
 .stage svg.hid{opacity:0}
-.a3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.a3 figure{margin:0;position:relative;background:#101316;border-radius:14px;overflow:hidden}.a3 svg{display:block;width:100%;height:auto;aspect-ratio:1/1.1}.a3 figcaption{position:absolute;left:10px;top:6px;font-size:12px;font-weight:600;color:#9ba5b1}.a3bar{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;margin:12px 0 6px}.a3bar i{height:4px;border-radius:2px;background:var(--line)}.a3bar i.on{background:var(--acc)}.a3cue{font-weight:600;font-size:17px;line-height:1.35;margin:6px 0 10px;min-height:2.7em}.a3ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.a3ctl button{font:inherit;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 16px}.a3ctl button[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}.a3ctl input{flex:1 1 140px;accent-color:var(--acc);height:44px}
+.a3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.a3 figure{margin:0;position:relative;background:#101316;border-radius:14px;overflow:hidden}.a3 svg{display:block;width:100%;height:auto;aspect-ratio:1/1.1}.a3 figcaption{position:absolute;left:10px;top:6px;font-size:12px;font-weight:600;color:#9ba5b1}.a3list{margin:12px 0 10px;padding-left:1.4em;display:grid;gap:5px;font-size:16px;line-height:1.4}.a3list li{transition:color .3s}.a3list li::marker{color:var(--mut);font-weight:700}.a3w.stepping .a3list li{color:var(--mut)}.a3w.stepping .a3list li.on{color:var(--ink)}.a3w.stepping .a3list li.on::marker{color:var(--acc)}.a3ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.a3ctl button{font:inherit;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 16px}.a3ctl button[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}.a3ctl input{flex:1 1 140px;accent-color:var(--acc);height:44px}.a3t{color:var(--mut);font-size:13px}
 .stage.a3s{width:min(94vw,460px,56vh);aspect-ratio:auto}.stage.a3s svg{position:static;width:100%;height:auto}
 .nxt{font-size:15px;opacity:.9;margin-top:4px}
 .ctl{display:flex;gap:14px;justify-content:center;align-items:center;margin-top:10px}
@@ -340,6 +340,7 @@ details.adj .tweak{background:none;border:0;padding:0;margin:0}
 <!-- HISTORY -->
 <section class="view" id="vHist" hidden>
   <div class="vtop"><button class="back" data-go="vHome" aria-label="Back">‹</button><h2>History</h2></div>
+  <button class="rankc" id="hRank" aria-label="Your belt and points"></button>
   <section class="wk" id="wk"></section>
   <details class="pd"><summary>Plan the next workout in the calendar</summary><div id="pn2"></div></details>
 </section>
@@ -418,69 +419,120 @@ function fig(str,prev){
       arrow=`<g stroke="var(--acc)" stroke-width="2.2" fill="none" opacity=".95"><path d="M${A[0]} ${A[1]}Q${c[0]} ${c[1]} ${hx} ${hy}" stroke-dasharray="3 3"/><path d="M${hx-ux*5-uy*4} ${hy-uy*5+ux*4}L${hx} ${hy}L${hx-ux*5+uy*4} ${hy-uy*5-ux*4}"/></g>`}}
   return `<svg viewBox="0 -18 100 116" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="94" width="96" height="3" rx="1.5" fill="currentColor" stroke="none" opacity=".14"/>${bench}${far}${near}<circle cx="${h[0]}" cy="${h[1]}" r="7" fill="currentColor" stroke="none"/>${bell}${arrow}</svg>`;
 }
-/* ---------- two-angle 3D move animations ----------
-   One simple 3D body, posed by key poses, drawn from two camera angles at once.
-   Pose fields: P pelvis [x,y,z] (cm, y up, z = the way she faces); t torso [pitch fwd, roll, yaw] deg; h head pitch vs torso;
-   a ankles [[left],[right]]; ty toes out deg; fp foot pitch [l,r] (toes down); kp knee pole per leg (world) or null;
-   w hands in torso frame [x, up the torso, forward] (or W in world, converted once); ep elbow pole in torso frame; kb bell mode. */
+/* ---------- two-angle 3D move animations, v5 ----------
+   Slim mannequin: ribcage, belly and pelvis are 3D ellipsoids projected exactly, tapered limbs, small plain head.
+   Poses: P pelvis [x,y,z] cm (y up, z = facing); torso either t:[pitch,roll,yaw,preYaw] degrees, t:number (forward lean) or tD/tF vectors (tX sets the shoulder line);
+   py/pr level pelvis turn and tilt (lv:1, set automatically when py is given); h head pitch, hx head tilt, lk look at the bell;
+   a ankles; ty toes out; fp foot pitch (toes down); kp knee poles; w hands in torso frame [x,up,fwd] or W in world; ep elbow pole;
+   up arm locked vertical; hg arms hang under gravity; hl hand on own leg [weight, 0 hip..1 knee..2 ankle]; kb bell mode, kh bell hand.
+   Timeline s:[[pose or [path], seconds, cue, ease]], eases e (sine in-out), l, i (in), o (out); spline through paths. */
 const A3=(()=>{
 const R=Math.PI/180,add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
-const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len=a=>Math.sqrt(dot(a,a)),nrm=a=>mul(a,1/(len(a)||1)),mix=(a,b,t)=>a+(b-a)*t;
-const LS=44,LT=45,TOR=50,UA=27,FA=25,HIP=9,SH=19;
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len=a=>Math.sqrt(dot(a,a)),nrm=a=>mul(a,1/(len(a)||1)),mix=(a,b,t)=>a+(b-a)*t,lerp=(a,b,t)=>add(a,mul(sub(b,a),t));
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const LT=45,LS=44,UA=29,FA=26,HIP=8.5,SHW=15,SHU=44;
 const rx=(v,a)=>{const c=Math.cos(a*R),s=Math.sin(a*R);return[v[0],v[1]*c-v[2]*s,v[1]*s+v[2]*c]};
 const rz=(v,a)=>{const c=Math.cos(a*R),s=Math.sin(a*R);return[v[0]*c-v[1]*s,v[0]*s+v[1]*c,v[2]]};
 const ry=(v,a)=>{const c=Math.cos(a*R),s=Math.sin(a*R);return[v[0]*c+v[2]*s,v[1],-v[0]*s+v[2]*c]};
 const rot=(v,t)=>ry(rz(rx(ry(v,t[3]||0),t[0]),t[1]),t[2]);
-const frame=t=>({D:rot([0,1,0],t),F:rot([0,0,1],t),X:rot([1,0,0],t)});
-const DEF={P:[0,95,0],t:[3,0,0,0],h:0,a:[[-12,8,0],[12,8,0]],ty:[12,12],fp:[0,0],kp:null,w:[[-11,-3,4],[11,-3,4]],ep:[.2,-1,-.3],kb:{},kh:'b',kbp:[0,0,0]};
-const KBS={g:{g:1},a:{a:1},r:{r:1},p:{p:1},u:{u:1}};
+function rk(v,k,a){const c=Math.cos(a*R),s=Math.sin(a*R);return add(add(mul(v,c),mul(cross(k,v),s)),mul(k,dot(k,v)*(1-c)))}
+const DEF={P:[0,95,0],tD:[0,1,0],tF:[0,0,1],lv:0,py:0,pr:0,h:0,hx:0,lk:0,a:[[-12,8,0],[12,8,0]],ty:[12,12],fp:[0,0],kp:null,
+  w:[[-17,-8,3],[17,-8,3]],ep:[.3,-1,-.4],up:[0,0],hg:0,hl:[[0,0],[0,0]],kb:{},kh:'b',kbp:[0,0,0]};
+const KBS={g:{g:1},a:{a:1},r:{r:1},p:{p:1},u:{u:1},c:{c:1},w:{w:1}};
 function ik(A,B,l1,l2,pole){const v=sub(B,A),u=nrm(v),d=Math.min(len(v),l1+l2-.01),a=(l1*l1-l2*l2+d*d)/(2*d),r=Math.sqrt(Math.max(0,l1*l1-a*a));
   let p=sub(pole,mul(u,dot(pole,u)));if(len(p)<1e-4)p=[0,1,0];return add(add(A,mul(u,a)),mul(nrm(p),r))}
-function prep(o){const q=Object.assign({},DEF,o);if(typeof q.kb==='string'){if(q.kb==='r'&&!o.kh)q.kh='r';q.kb=Object.assign({},KBS[q.kb]||{})}if(!Array.isArray(q.ty))q.ty=[q.ty,q.ty];if(q.t.length<4)q.t=[...q.t,0,0,0].slice(0,4);if(q.W){const f=frame(q.t);q.w=q.W.map((h,i)=>{if(!h)return q.w[i];const v=sub(h,q.P);return[dot(v,f.X),dot(v,f.D),dot(v,f.F)]})}delete q.W;return q}
-const L=(a,b,t)=>Array.isArray(a)?a.map((x,i)=>L(x,b[i],t)):typeof a==='number'?mix(a,b,t):(t<.5?a:b);
-function lerpPose(a,b,t){const o={};for(const k in a){if(k==='kp')o[k]=t<.5?a[k]:b[k];else if(k==='kb'){o.kb={};for(const j of new Set([...Object.keys(a.kb),...Object.keys(b.kb)]))o.kb[j]=mix(a.kb[j]||0,b.kb[j]||0,t)}else o[k]=L(a[k],b[k],t)}return o}
-/* world joints for a pose */
-function joints(q){const{D,F,X}=frame(q.t),P=q.P,o={P,D,F,X,legs:[],arms:[]};
-  o.N=add(P,mul(D,TOR));o.head=add(o.N,mul(rot([0,1,0],[q.t[0]+q.h,q.t[1],q.t[2],q.t[3]]),13));
-  o.hip=[-1,1].map(s=>add(P,mul(X,s*HIP)));o.sh=[-1,1].map(s=>add(add(P,mul(D,TOR-3)),mul(X,s*SH/2)));
+function frame(q){const D=nrm(q.tD),F=nrm(sub(q.tF,mul(D,dot(q.tF,D))));return{D,F,X:cross(D,F)}}
+function prep(o){if(o._p)return o;const q=Object.assign({},DEF,o);
+  if(Array.isArray(o.t)){const t=[...o.t,0,0,0].slice(0,4);q.tD=rot([0,1,0],t);q.tF=rot([0,0,1],t)}
+  else if(typeof o.t==='number'){q.tD=rx([0,1,0],o.t);q.tF=rx([0,0,1],o.t)}delete q.t;
+  if(o.tX){const D=nrm(q.tD),X=nrm(sub(o.tX,mul(D,dot(o.tX,D))));q.tF=cross(X,D)}delete q.tX;
+  if(o.py!==undefined||o.pr!==undefined)q.lv=o.lv??1;
+  if(typeof q.kb==='string'){if(q.kb==='r'&&!o.kh)q.kh='r';q.kb=Object.assign({},KBS[q.kb]||{})}
+  if(!Array.isArray(q.ty))q.ty=[q.ty,q.ty];if(!Array.isArray(q.fp))q.fp=[q.fp,q.fp];
+  if(q.W){const f=frame(q);q.w=q.W.map((h,i)=>{if(!h)return q.w[i];const v=sub(h,q.P);return[dot(v,f.X),dot(v,f.D),dot(v,f.F)]})}delete q.W;
+  q._p=1;return q}
+const cr=(p0,p1,p2,p3,t)=>Array.isArray(p1)?p1.map((x,i)=>cr(p0[i],x,p2[i],p3[i],t)):typeof p1==='number'?.5*(2*p1+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+(-p0+3*p1-3*p2+p3)*t*t*t):(t<.5?p1:p2);
+function blend(p0,p1,p2,p3,t){const o={};for(const k in p1){if(k==='kp'){const a=p1.kp,b=p2.kp;o.kp=(a||b)?[0,1].map(i=>{const x=a&&a[i],y=b&&b[i];return x&&y?lerp(x,y,t):(t<.5?x:y)||null}):null}
+  else if(k==='kh')o[k]=t<.5?p1[k]:p2[k];
+  else if(k==='kb'){o.kb={};for(const j of new Set([...Object.keys(p1.kb),...Object.keys(p2.kb)]))o.kb[j]=mix(p1.kb[j]||0,p2.kb[j]||0,t)}
+  else o[k]=cr(p0[k]??p1[k],p1[k],p2[k]??p1[k],p3[k]??p2[k]??p1[k],t)}return o}
+function joints(q,br){const{D,F,X}=frame(q),P=q.P,o={P,D,F,X,legs:[],arms:[]};
+  const fw=ry([0,0,1],q.py),Xl=rk(ry([1,0,0],q.py),fw,q.pr),Xp=nrm(lerp(X,Xl,q.lv)),Xpp=nrm(sub(Xp,mul(D,dot(Xp,D)))),Fp=cross(Xpp,D);
+  o.hip=[-1,1].map(s=>add(P,mul(Xp,s*HIP)));
+  const at=(x,u,f)=>add(add(add(P,mul(X,x)),mul(D,u)),mul(F,f));
+  o.sh=[-1,1].map(s=>at(s*SHW,SHU,-1));
+  const b=1+.018*(br||0);
+  o.torso=[[add(add(P,mul(D,3)),mul(Fp,-1)),[Xpp,D,Fp],[12.6,9.5,8.6]],[at(0,17,.3),[X,D,F],[10.6,11.5,7.8]],[at(0,33,.6),[X,D,F],[12.4*b,14,8.6*b]]];
+  o.N=at(0,SHU+3,-.5);
+  const hu=nrm(add(add(mul(D,Math.cos(q.h*R)),mul(F,Math.sin(q.h*R))),mul(X,Math.sin(q.hx*R))));
+  o.head=add(add(o.N,mul(hu,11.5)),mul(F,.8));
   [-1,1].forEach((s,i)=>{const A=q.a[i],fd=[s*Math.sin(q.ty[i]*R),0,Math.cos(q.ty[i]*R)],fp=q.fp[i]*R;
-    const pole=q.kp&&q.kp[i]?q.kp[i]:add(fd,[0,.15,0]);const K=ik(o.hip[i],A,LT,LS,pole);
-    let toe,heel;if(!q.fp[i]){const g=[A[0],2,A[2]];heel=add(g,mul(fd,-6));toe=add(g,mul(fd,17))}else{toe=add(A,mul(add(mul(fd,Math.cos(fp)),[0,-Math.sin(fp),0]),17));heel=add(A,mul(fd,-3))}
-    o.legs.push({H:o.hip[i],K,A,toe,heel});
-    const w=q.w[i],Hd=add(add(add(P,mul(X,w[0])),mul(D,w[1])),mul(F,w[2]));const e=q.ep;
-    const E=ik(o.sh[i],Hd,UA,FA,add(add(mul(X,s*e[0]),mul(D,e[1])),mul(F,e[2])));o.arms.push({S:o.sh[i],E,W:Hd})});
-  const kh=q.kh,gr=kh==='r'?o.arms[1].W:kh==='l'?o.arms[0].W:mul(add(o.arms[0].W,o.arms[1].W),.5),sh=kh==='r'?o.sh[1]:kh==='l'?o.sh[0]:mul(add(o.sh[0],o.sh[1]),.5);
+    const pole=q.kp&&q.kp[i]?q.kp[i]:add(fd,[0,.1,0]);const K=ik(o.hip[i],A,LT,LS,pole);
+    let toe,heel;if(Math.abs(q.fp[i])<.5){heel=add([A[0],3.4,A[2]],mul(fd,-4.5));toe=add([A[0],2.8,A[2]],mul(fd,17))}
+    else{toe=add(A,mul(add(mul(fd,Math.cos(fp)),[0,-Math.sin(fp),0]),17));heel=add(A,mul(add(mul(fd,Math.cos(fp)),[0,-Math.sin(fp),0]),-4))}
+    o.legs.push({H:o.hip[i],K,A,heel,toe})});
+  [-1,1].forEach((s,i)=>{const w=q.w[i];let Hd=at(w[0],w[1],w[2]);
+    if(q.hg>0){const m=mul(add(o.sh[0],o.sh[1]),.5),gx=SHW-4,dy=Math.sqrt(Math.max(1,(UA+FA-1.5)**2-gx*gx-9));Hd=lerp(Hd,add(m,[s*4,-dy,3]),q.hg)}
+    if(q.up[i]>0)Hd=lerp(Hd,add(o.sh[i],[0,UA+FA-.8,0]),q.up[i]);
+    const hl=q.hl[i];if(hl[0]>0){const L=o.legs[i],u=hl[1],p=u<=1?lerp(L.H,L.K,u):lerp(L.K,L.A,u-1);Hd=lerp(Hd,add(p,[-s*6.5,0,5]),hl[0])}
+    const e=q.ep,E=ik(o.sh[i],Hd,UA,FA,add(add(mul(X,s*e[0]),mul(D,e[1])),mul(F,e[2])));
+    let hd=nrm(sub(Hd,E));if(Hd[1]<7){const f=[F[0],0,F[2]];hd=len(f)>.2?nrm(add(nrm(f),[s*.2*X[0],0,s*.2*X[2]])):hd}
+    o.arms.push({S:o.sh[i],E,W:Hd,Hn:add(Hd,mul(hd,4)),s})});
+  const kh=q.kh,ar=kh==='r'?[o.arms[1]]:kh==='l'?[o.arms[0]]:o.arms;
+  const gr=mul(ar.reduce((s,a)=>add(s,a.Hn),[0,0,0]),1/ar.length),sh=mul(ar.reduce((s,a)=>add(s,a.S),[0,0,0]),1/ar.length);
   let c=[0,0,0],sw=0;const k=q.kb;
-  const C={g:()=>add(add(gr,[0,-10,0]),mul(F,4)),a:()=>add(gr,mul(nrm(sub(gr,sh)),11)),r:()=>add(add(gr,mul(F,-8)),mul(D,-2)),p:()=>add(add(P,mul(F,13)),mul(D,2)),u:()=>add(gr,[0,11,0]),w:()=>q.kbp};
+  const C={c:()=>at(0,27,18.6),g:()=>add(add(gr,[0,-12,0]),mul(F,1)),a:()=>add(gr,mul(nrm(sub(gr,sh)),12.5)),
+    r:()=>{const a=ar[0],fa=nrm(sub(a.W,a.E)),nb=add(mul(F,-.6),mul(X,.8*a.s)),bk=nrm(sub(nb,mul(fa,dot(nb,fa))));return add(add(a.Hn,mul(fa,-6)),mul(bk,10.5))},
+    p:()=>add(add(P,mul(F,13)),mul(D,2)),u:()=>add(gr,[0,11,0]),w:()=>q.kbp};
   for(const j in k)if(k[j]>0&&C[j]){c=add(c,mul(C[j](),k[j]));sw+=k[j]}
-  if(sw>.01)o.bell=[gr,mul(c,1/sw)];
+  if(sw>.01){o.bell=[gr,mul(c,1/sw)];o.bellg=((k.g||0)+(k.c||0))>.5}
+  let fc=add(mul(F,Math.cos(q.h*R)),mul(D,-Math.sin(q.h*R)));
+  if(q.lk>0&&o.bell)fc=nrm(lerp(nrm(fc),nrm(sub(o.bell[1],o.head)),q.lk));
+  fc=nrm(sub(fc,mul(hu,dot(fc,hu))));o.hax=[cross(hu,fc),hu,fc];
   return o}
-/* camera: yaw turns the body, el looks down from above */
 function cam(v){const c=Math.cos(v[0]*R),s=Math.sin(v[0]*R),ce=Math.cos(v[1]*R),se=Math.sin(v[1]*R);
   return p=>{const x=p[0]*c+p[2]*s,z=-p[0]*s+p[2]*c;return[x,-(p[1]*ce-z*se),z*ce+p[1]*se]}}
-const CARD='#101316',NEAR='#e9eef3',FAR='#8b95a0';
+const CARD='#101316',NEAR='#e9eef3',FAR='#8d97a2',OL=1.7;
 const f1=n=>n.toFixed(1);
-function svgOf(o,J){const pr=[],dz=J(o.P)[2];
-  const seg=(a,b,w,far)=>{const A=J(a),B=J(b);pr.push({z:(A[2]+B[2])/2,s:`<line x1="${f1(A[0])}" y1="${f1(A[1])}" x2="${f1(B[0])}" y2="${f1(B[1])}" stroke="${CARD}" stroke-width="${w+3}"/><line x1="${f1(A[0])}" y1="${f1(A[1])}" x2="${f1(B[0])}" y2="${f1(B[1])}" stroke="${far?FAR:NEAR}" stroke-width="${w}"/>`})};
-  const isFar=(a,b)=>(J(a)[2]+J(b)[2])/2<dz-4;
-  o.legs.forEach(l=>{const f=isFar(l.H,l.A);seg(l.H,l.K,13,f);seg(l.K,l.A,10,f);seg(l.heel,l.toe,6,f)});
-  o.arms.forEach(a=>{const f=isFar(a.S,a.W);seg(a.S,a.E,8,f);seg(a.E,a.W,7,f)});
-  const T=[add(o.sh[0],mul(o.X,2)),add(o.sh[1],mul(o.X,-2)),add(o.hip[1],mul(o.X,-4)),add(o.hip[0],mul(o.X,4))].map(J),tz=T.reduce((s,p)=>s+p[2],0)/4;
-  const tp=T.map(p=>f1(p[0])+' '+f1(p[1])).join(' ');
-  pr.push({z:tz,s:`<polygon points="${tp}" fill="${NEAR}" stroke="${CARD}" stroke-width="21" stroke-linejoin="round"/><polygon points="${tp}" fill="${NEAR}" stroke="${NEAR}" stroke-width="17" stroke-linejoin="round"/>`});
-  const N=J(o.N),Hh=J(o.head);pr.push({z:Hh[2]-.1,s:`<line x1="${f1(N[0])}" y1="${f1(N[1])}" x2="${f1(Hh[0])}" y2="${f1(Hh[1])}" stroke="${NEAR}" stroke-width="7"/><circle cx="${f1(Hh[0])}" cy="${f1(Hh[1])}" r="12" fill="${CARD}"/><circle cx="${f1(Hh[0])}" cy="${f1(Hh[1])}" r="10.5" fill="${NEAR}"/>`});
+function cap(A,B,ra,rb,col){const dx=B[0]-A[0],dy=B[1]-A[1],d=Math.hypot(dx,dy);
+  if(d<=Math.abs(ra-rb)+.01){const r=Math.max(ra,rb),C=ra>rb?A:B;return`<circle cx="${f1(C[0])}" cy="${f1(C[1])}" r="${f1(r)}" fill="${col}"/>`}
+  const th=Math.atan2(dy,dx),be=Math.acos((ra-rb)/d),p=(C,r,a)=>f1(C[0]+r*Math.cos(a))+' '+f1(C[1]+r*Math.sin(a));
+  return`<path d="M${p(A,ra,th+be)}L${p(B,rb,th+be)}A${f1(rb)} ${f1(rb)} 0 0 0 ${p(B,rb,th-be)}L${p(A,ra,th-be)}A${f1(ra)} ${f1(ra)} 0 1 0 ${p(A,ra,th+be)}Z" fill="${col}"/>`}
+function ell(J,c,ax,r,grow,col){const O=J([0,0,0]),u=ax.map((a,i)=>{const p=J(a);return[(p[0]-O[0])*r[i],(p[1]-O[1])*r[i]]});
+  let A=0,B=0,Cc=0;for(const v of u){A+=v[0]*v[0];B+=v[0]*v[1];Cc+=v[1]*v[1]}
+  const m=(A+Cc)/2,d=Math.sqrt(((A-Cc)/2)**2+B*B),r1=Math.sqrt(m+d)+grow,r2=Math.sqrt(Math.max(0,m-d))+grow,an=.5*Math.atan2(2*B,A-Cc)/R,C=J(c);
+  return`<ellipse cx="${f1(C[0])}" cy="${f1(C[1])}" rx="${f1(r1)}" ry="${f1(r2)}" transform="rotate(${f1(an)} ${f1(C[0])} ${f1(C[1])})" fill="${col}"/>`}
+function svgOf(o,J,extra){const pr=(extra||[]).slice(),dz=J(o.torso[1][0])[2],Z=p=>J([p[0],0,p[2]])[2],pz=Z(o.P),sz=Z(mul(add(o.sh[0],o.sh[1]),.5));
+  const seg=(a,b,r1,r2,col)=>{const A=J(a),B=J(b);return{o:cap(A,B,r1+OL,r2+OL,CARD),f:cap(A,B,r1,r2,col)}};
+  const both=p=>p.o+p.f,dot2=(p,r,col)=>`<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${r}" fill="${col}"/>`;
+  const nearTh=[];
+  o.legs.forEach(l=>{const zl=(J(l.H)[2]+J(l.A)[2])/2,far=(Z(l.H)+Z(l.A))/2<pz-4,col=far?FAR:NEAR,th=seg(l.H,l.K,6.8,4.5,col);
+    if(far)pr.push({z:zl,s:both(th)});else nearTh.push(th);
+    const Kp=J(l.K);pr.push({z:Math.max(Kp[2],J(l.A)[2])-2,s:both(seg(l.K,l.A,4.5,2.8,col))+dot2(Kp,4.4,col)});
+    pr.push({z:Math.max(J(l.toe)[2],J(l.A)[2])-2.5,s:both(seg(l.heel,l.toe,2.9,2.1,col))})});
+  const gob=o.bell&&o.bellg;
+  o.arms.forEach(a=>{const z=(J(a.S)[2]+J(a.E)[2])/2,col=(Z(a.S)+Z(a.W))/2<sz-4?FAR:NEAR;
+    pr.push({z:z+2.5,s:both(seg(a.S,a.E,4.1,3.1,col))});
+    pr.push({z:Math.max(J(a.E)[2],J(a.W)[2])+(gob?6:1.5),s:both(seg(a.E,a.W,3.1,2.3,col))+both(seg(a.W,a.Hn,2.5,2.9,col))+dot2(J(a.E),3,col)})});
+  const E=t=>({o:ell(J,t[0],t[1],t[2],OL,CARD),f:ell(J,t[0],t[1],t[2],0,NEAR)});
+  const up=[E(o.torso[1]),E(o.torso[2]),seg(add(o.N,mul(o.D,-6)),o.N,3.8,3.5,NEAR),seg(o.torso[0][0],o.torso[2][0],9.2,10,NEAR)],pe=E(o.torso[0]);
+  pr.push({z:dz+1,s:up.map(p=>p.o).join('')+pe.o+nearTh.map(p=>p.o).join('')+nearTh.map(p=>p.f).join('')+pe.f+up.map(p=>p.f).join('')});
+  const Hc=J(o.head),hd=E([o.head,o.hax,[7.6,9.6,8.6]]);pr.push({z:Hc[2]+1,s:hd.o+hd.f});
   if(o.bell){const g=J(o.bell[0]),c=J(o.bell[1]);let dx=g[0]-c[0],dy=g[1]-c[1];const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;
-    const px=-dy,py=dx,b1=[c[0]+dx*7+px*6.5,c[1]+dy*7+py*6.5],b2=[c[0]+dx*7-px*6.5,c[1]+dy*7-py*6.5],k1=[c[0]+dx*19+px*7,c[1]+dy*19+py*7],k2=[c[0]+dx*19-px*7,c[1]+dy*19-py*7];
-    pr.push({z:c[2],s:`<path d="M${f1(b1[0])} ${f1(b1[1])}C${f1(k1[0])} ${f1(k1[1])} ${f1(k2[0])} ${f1(k2[1])} ${f1(b2[0])} ${f1(b2[1])}" fill="none" stroke="var(--acc)" stroke-width="3.2"/><circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="10" fill="#10253d" stroke="var(--acc)" stroke-width="2.4"/>`})}
+    const px=-dy,py=dx,P2=(a,b)=>f1(c[0]+dx*a+px*b)+' '+f1(c[1]+dy*a+py*b);
+    const handle=`M${P2(7,7)}C${P2(19.5,8.5)} ${P2(19.5,-8.5)} ${P2(7,-7)}`;
+    pr.push({z:c[2]-(o.bellg?4:0),s:`<path d="${handle}" fill="none" stroke="${CARD}" stroke-width="7.6"/><path d="${handle}" fill="none" stroke="var(--acc)" stroke-width="3.8" stroke-linecap="round"/>`+
+      `<circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="${f1(10.8+OL)}" fill="${CARD}"/><circle cx="${f1(c[0])}" cy="${f1(c[1])}" r="9.6" fill="#10253d" stroke="var(--acc)" stroke-width="2.4"/>`+
+      `<path d="M${P2(-9.6,6)}L${P2(-9.6,-6)}" stroke="var(--acc)" stroke-width="2.4"/>`})}
   pr.sort((a,b)=>a.z-b.z);return pr.map(p=>p.s).join('')}
 /* ---- the moves ---- */
-const HIPS=[[-15,4,0],[15,4,0]],HIPE=[1,-.3,-.6],GW=[[-4,36,10],[4,36,10]],GE=[.15,-1,.15];
-const gTop={P:[0,94,0],t:[5,0,0],a:[[-18,8,0],[18,8,0]],ty:22,w:GW,ep:GE,kb:'g'},gBot={P:[0,35,-15],t:[38,0,0],h:-16,a:[[-18,8,0],[18,8,0]],ty:22,w:[[-4,38,10],[4,38,10]],ep:GE,kb:'g'};
+const HIPS=[[-15,4,0],[15,4,0]],HIPE=[1,-.3,-.6],GW=[[-5.5,34,19],[5.5,34,19]],GE=[.12,-1,.3];
+const gTop={P:[0,96.3,0],t:[2,0,0],a:[[-18,8,0],[18,8,0]],ty:20,w:GW,ep:GE,kb:'c'},gBot={P:[0,46,-17.5],t:[30,0,0],h:-16,a:[[-18,8,0],[18,8,0]],ty:20,w:GW,ep:GE,kb:'c'};
 const lTop={P:[0,94,0],a:[[-10,8,0],[10,8,0]],w:HIPS,ep:HIPE},lMid={P:[0,80,-10],a:[[-10,22,-34],[10,8,2]],fp:[30,0],kp:[[0,-1,.2],null],w:HIPS,ep:HIPE},lBot={P:[0,50,-20],t:[6,0,0],a:[[-10,14,-64],[10,8,4]],fp:[65,0],kp:[[0,-1,.2],null],w:HIPS,ep:HIPE};
-const kl=p=>Object.assign({},p,{w:GW,ep:GE,kb:'g'});
+const kl=p=>Object.assign({},p,{w:GW,ep:GE,kb:'c'});
 const PU={a:[[-7,16,-84],[7,16,-84]],fp:[70,70],kp:[[0,-1,0],[0,-1,0]],ep:[.5,-.8,-1]};
 const KP={a:[[-8,23,-80],[8,23,-80]],ty:180,fp:[-25,-25],kp:[[0,-1,0],[0,-1,0]],ep:[.5,-.8,-1]};
-const BR={a:[[-12,8,36],[12,8,36]],ty:8,kp:[[0,1,0],[0,1,0]],ep:[.2,0,-1]};
+const BR={a:[[-12,8,36],[12,8,36]],ty:8,kp:[[0,1,0],[0,1,0]],ep:[1,0,.1]};
 const FV=[[0,0,'Front'],[90,0,'Side']],GV=[[90,0,'Side'],[140,16,'Angle']],BV=[[90,0,'Side'],[40,16,'Angle']];
 const M={
  goblet:{k:[gTop,gBot],s:[[0,.7,0],[1,2.2,1],[1,.6,2],[0,1.3,3]],c:['Bell at your chest, feet a bit wider than hips. Brace.','Hips back and down, chest up, knees out over the toes.','As low as your back stays flat. Heels down, elbows inside the knees.','Push the floor away. Squeeze the glutes at the top.']},
@@ -488,7 +540,7 @@ const M={
  bwsquat:{k:[{P:[0,94,0],a:[[-15,8,0],[15,8,0]],ty:15},{P:[0,38,-16],t:[40,0,0],h:-22,a:[[-15,8,0],[15,8,0]],ty:15,W:[[-12,74,64],[12,74,64]],ep:[.2,-.2,-1]}],s:[[0,.6,0],[1,1.8,1],[1,.4,2],[0,1.2,3]],c:['Feet shoulder-width, toes slightly out.','Sit back and down, arms forward for balance.','Thighs about level with the floor, heels down.','Drive up through the whole foot.']},
  sumo:{k:[{P:[0,92,0],a:[[-30,8,0],[30,8,0]],ty:40,w:[[-4,-2,8],[4,-2,8]],kb:'a'},{P:[0,58,-6],t:[14,0,0],h:-10,a:[[-30,8,0],[30,8,0]],ty:40,w:[[-4,-2,8],[4,-2,8]],kb:'a'}],s:[[0,.6,0],[1,1.8,1],[1,.4,2],[0,1.2,3]],c:['Wide stance, toes out, bell hanging in both hands.','Lower straight down, chest tall.','Knees push out over the toes.','Stand up and squeeze the glutes.']},
  dead:{k:[{P:[0,94,0],a:[[-14,8,0],[14,8,0]],ty:10,W:[[-6,90,6],[6,90,6]],kb:'a'},{P:[0,58,-32],t:[65,0,0],h:-30,a:[[-14,8,0],[14,8,0]],ty:10,W:[[-5,27,9],[5,27,9]],kb:'a'}],s:[[0,.6,0],[1,1.6,1],[1,.4,2],[0,1.2,3]],c:['Bell between your feet, stand tall.','Push the hips back, flat back, knees soft.','Grab the handle, shoulders over the bell.','Stand up by driving the hips forward.']},
- swing:{k:[{P:[0,68,-26],t:[58,0,0],h:-25,a:[[-17,8,0],[17,8,0]],ty:12,W:[[-4,50,-10],[4,50,-10]],kb:'a'},{P:[0,90,-6],t:[12,0,0],a:[[-17,8,0],[17,8,0]],ty:12,W:[[-4,86,20],[4,86,20]],kb:'a'},{P:[0,95,0],t:[-4,0,0],a:[[-17,8,0],[17,8,0]],ty:12,W:[[-4,136,49],[4,136,49]],kb:'a'}],
+ swing:{k:[{P:[0,68,-26],t:[58,0,0],h:-25,a:[[-17,8,0],[17,8,0]],ty:12,W:[[-4,58,-16],[4,58,-16]],kb:'a'},{P:[0,90,-6],t:[12,0,0],a:[[-17,8,0],[17,8,0]],ty:12,W:[[-4,86,20],[4,86,20]],kb:'a'},{P:[0,95,0],t:[-4,0,0],a:[[-17,8,0],[17,8,0]],ty:12,W:[[-4,136,49],[4,136,49]],kb:'a'}],
   s:[[0,.35,0],[1,.3,1,'i'],[2,.35,1,'o'],[2,.1,1],[1,.35,2,'i'],[0,.35,2,'o']],c:['Hike the bell back between your legs.','Snap the hips forward. The bell floats to chest height.','Let it fall, hinge and hike again.']},
  hinge:{k:[{P:[0,94,0],w:HIPS,ep:HIPE},{P:[0,86,-18],t:[60,0,0],h:-20,w:HIPS,ep:HIPE}],s:[[0,.6,0],[1,1.6,1],[1,.4,1],[0,1.2,2]],c:['Stand tall, hands on your hips.','Push the hips back, flat back, soft knees.','Squeeze the glutes and stand up tall.']},
  lunge:{k:[lTop,lMid,lBot],s:[[0,.6,0],[1,.6,1,'i'],[2,.7,1,'o'],[2,.4,2],[1,.6,3,'i'],[0,.6,3,'o']],c:['Stand tall, feet hip-width.','Step one foot back and lower the back knee.','Back knee near the floor, front knee over the ankle.','Drive up through the front heel.']},
@@ -496,7 +548,7 @@ const M={
  push:{v:GV,k:[Object.assign({P:[0,42,0],t:[77,0,0],h:-10,W:[[-16,2,46],[16,2,46]]},PU),Object.assign({P:[0,24,3],t:[86,0,0],h:-10,W:[[-16,2,46],[16,2,46]]},PU)],s:[[0,.6,0],[1,1.4,1],[1,.3,1],[0,1,2]],c:['Hands under the shoulders, body in one straight line.','Lower the chest to just above the floor, elbows back.','Push the floor away, hips stay in line.']},
  kpush:{v:GV,k:[Object.assign({P:[0,33,-5],t:[66,0,0],h:-10,W:[[-16,2,38],[16,2,38]]},KP),Object.assign({P:[0,26,-1],t:[104,0,0],h:-24,W:[[-16,2,38],[16,2,38]]},KP)],s:[[0,.6,0],[1,1.4,1],[1,.3,1],[0,1,2]],c:['Knees down, hands under the shoulders, hips in line.','Lower the chest towards the floor, elbows back.','Push back up, belly tight.']},
  plank:{v:GV,k:[{P:[0,28,0],t:[84,0,0],h:-6,a:[[-7,16,-84],[7,16,-84]],fp:[70,70],kp:[[0,-1,0],[0,-1,0]],W:[[-6,3,72],[6,3,72]],ep:[.1,-.3,1]},{P:[0,29,0],t:[84,0,0],h:-6,a:[[-7,16,-84],[7,16,-84]],fp:[70,70],kp:[[0,-1,0],[0,-1,0]],W:[[-6,3,72],[6,3,72]],ep:[.1,-.3,1]}],s:[[1,1.6,0],[0,1.6,0]],c:['Elbows under the shoulders, squeeze glutes and belly, body in one line. Breathe.']},
- bridge:{v:BV,k:[Object.assign({P:[0,12,0],t:[-88,0,0],W:[[-18,4,-6],[18,4,-6]]},BR),Object.assign({P:[0,40,4],t:[-118,0,0],h:28,W:[[-18,4,-6],[18,4,-6]]},BR)],s:[[0,.6,0],[1,1.1,1],[1,.6,2],[0,1.3,2]],c:['Lie on your back, feet flat, knees bent.','Drive the hips up, squeeze the glutes.','Shoulders to knees in one line, then lower slowly.']},
+ bridge:{v:BV,k:[Object.assign({P:[0,12,0],t:[-88,0,0],W:[[-21,4,5],[21,4,5]]},BR),Object.assign({P:[0,40,4],t:[-118,0,0],h:28,W:[[-21,4,5],[21,4,5]]},BR)],s:[[0,.6,0],[1,1.1,1],[1,.6,2],[0,1.3,2]],c:['Lie on your back, feet flat, knees bent.','Drive the hips up, squeeze the glutes.','Shoulders to knees in one line, then lower slowly.']},
  kbbridge:{v:BV,k:[Object.assign({P:[0,12,0],t:[-88,0,0]},BR,{w:[[-6,4,17],[6,4,17]],ep:[.6,.2,.6],kb:'p'}),Object.assign({P:[0,40,4],t:[-118,0,0],h:28},BR,{w:[[-6,4,17],[6,4,17]],ep:[.6,.2,.6],kb:'p'})],s:[[0,.6,0],[1,1.1,1],[1,.6,2],[0,1.3,2]],c:['Lie down, rest the bell on your hips and hold it.','Drive the hips up, squeeze the glutes.','Hold one second at the top, then lower slowly.']},
  press:{k:[{P:[0,94,0],t:[2,0,0],a:[[-12,8,0],[12,8,0]],w:[[-11,-3,4],[8,40,12]],ep:[.25,-1,.35],kb:'r'},{P:[0,94,0],t:[0,0,0],a:[[-12,8,0],[12,8,0]],w:[[-11,-3,4],[11,98,2]],ep:[.6,-.2,.3],kb:'r'}],s:[[0,.6,0],[1,1,1,'o'],[1,.4,1],[0,1.3,2]],c:['Bell at the shoulder, wrist straight, brace.','Press straight up until the arm is locked.','Lower it back to the shoulder with control.']}
 };
@@ -511,25 +563,25 @@ const SQB={P:[0,38,-16],t:[40,0,0],h:-22,a:[[-15,8,0],[15,8,0]],ty:15,W:[[-12,74
 const PL={P:[0,42,0],t:[77,0,0],h:-10,W:[[-16,2,46],[16,2,46]],a:[[-7,16,-84],[7,16,-84]],fp:[70,70],kp:[[0,-1,0],[0,-1,0]],ep:[.5,-.8,-1]};
 const FPL={P:[0,28,0],t:[84,0,0],h:-6,a:[[-7,16,-84],[7,16,-84]],fp:[70,70],kp:[[0,-1,0],[0,-1,0]],W:[[-6,3,72],[6,3,72]],ep:[.1,-.3,1]};
 const QD={P:[0,49,0],t:[90,0,0],h:-15,W:[[-12,2,47],[12,2,47]],a:[[-9,6,-44],[9,6,-44]],ty:180,fp:[1,1],kp:[[0,-1,0],[0,-1,0]],ep:[.3,-.3,1]};
-const SU={P:[0,12,0],t:[-88,0,0],a:[[-12,8,36],[12,8,36]],ty:8,kp:[[0,1,0],[0,1,0]],W:[[-18,4,-6],[18,4,-6]],ep:[.2,0,-1]};
-const SUT={P:[0,12,0],t:[-88,0,0],a:[[-9,55,44],[9,55,44]],ty:0,fp:[-30,-30],kp:[[0,1,0],[0,1,0]],W:[[-18,4,-6],[18,4,-6]],ep:[.2,0,-1]};
+const SU={P:[0,12,0],t:[-88,0,0],a:[[-12,8,36],[12,8,36]],ty:8,kp:[[0,1,0],[0,1,0]],W:[[-21,4,5],[21,4,5]],ep:[1,0,.1]};
+const SUT={P:[0,12,0],t:[-88,0,0],a:[[-9,55,44],[9,55,44]],ty:0,fp:[-30,-30],kp:[[0,1,0],[0,1,0]],W:[[-21,4,5],[21,4,5]],ep:[1,0,.1]};
 const PR={P:[0,10,0],t:[90,0,0],h:-5,a:[[-9,6,-88],[9,6,-88]],ty:180,fp:[20,20],kp:[[0,1,0],[0,1,0]],W:[[-12,4,99],[12,4,99]],ep:[.3,-.2,-1]};
 const SEAT={P:[0,10,0],t:[-5,0,0],a:[[-12,8,42],[12,8,42]],ty:8,kp:[[0,1,0],[0,1,0]]};
 const SPL={P:[0,22,0],t:[70,0,0,90],h:0,a:[[0,6,-84],[0,16,-82]],ty:[-90,90],fp:[1,1],kp:[[1,0,0],[1,0,0]],W:[[22,3,46],null],w:[[0,0,0],[13,4,2]],ep:[1,0,.3]};
 const SV=[[-90,0,'Front'],[-150,16,'Angle']],DV=[[90,0,'Side'],[30,12,'Angle']];
-const hikeR={P:[0,68,-26],t:[58,0,0],h:-25,a:[[-17,8,0],[17,8,0]],W:[[-24,60,10],[4,50,-10]],kb:'a',kh:'r'},midR={P:[0,90,-6],t:[12,0,0],a:[[-17,8,0],[17,8,0]],W:[[-14,86,10],[4,86,20]],kb:'a',kh:'r'};
+const hikeR={P:[0,68,-26],t:[58,0,0],h:-25,a:[[-17,8,0],[17,8,0]],W:[[-24,60,10],[4,58,-16]],kb:'a',kh:'r'},midR={P:[0,90,-6],t:[12,0,0],a:[[-17,8,0],[17,8,0]],W:[[-14,86,10],[4,86,20]],kb:'a',kh:'r'};
 const rackR={P:[0,94,0],t:[2,0,0],a:[[-14,8,0],[14,8,0]],w:[[-11,-3,4],[8,40,12]],ep:[.25,-1,.35],kb:'r',kh:'r'},ohR=X_(rackR,{t:[0,0,0],w:[[-11,-3,4],[11,98,2]],ep:[.6,-.2,.3]});
 const kneel=(o)=>X_({P:[0,22,-6],t:[100,0,0],h:10,a:[[-8,6,-14],[8,6,-14]],ty:180,fp:[1,1],kp:[[0,-.2,1],[0,-.2,1]],W:[[-12,3,95],[12,3,95]],ep:[.2,-.5,1]},o);
 const SIDE=[[0,0,'Front'],[90,0,'Side']];
 Object.assign(M,{
- march:{k:[{a:[[-10,52,40],[10,8,0]],fp:[20,0],kp:[[0,0,1],null],w:[[-11,2,-20],[11,20,30]]},{a:[[-10,8,0],[10,52,40]],fp:[0,20],kp:[null,[0,0,1]],w:[[-11,20,30],[11,2,-20]]}],s:[[0,.5,0],[1,.5,1]],c:['Knee to hip height, swing the opposite arm.','Switch legs and keep marching tall.']},
+ march:{k:[{a:[[-10,52,40],[10,8,0]],fp:[20,0],kp:[[0,0,1],null],w:[[-11,2,-20],[11,20,30]]},{a:[[-10,8,0],[10,52,40]],fp:[0,20],kp:[null,[0,0,1]],w:[[-11,20,30],[11,2,-20]]},{a:[[-10,8,0],[10,8,0]],w:[[-13,8,5],[13,8,5]]}],s:[[[2,0],.5,0],[[2,1],.5,1]],c:['Knee to hip height, swing the opposite arm.','Switch legs and keep marching tall.']},
  jacks:{k:[{P:[0,95,0],a:[[-8,8,0],[8,8,0]],w:[[-14,-2,2],[14,-2,2]]},{P:[0,98,0],a:[[-32,12,0],[32,12,0]],fp:[20,20],w:[[-32,94,0],[32,94,0]],ep:[1,0,0]}],s:[[1,.35,0],[0,.35,1]],c:['Jump the feet wide, arms overhead.','Jump back in. Keep it light.']},
  circles:{k:[{w:[[-60,56,0],[60,56,0]]},{w:[[-60,47,9],[60,47,9]]},{w:[[-60,38,0],[60,38,0]]},{w:[[-60,47,-9],[60,47,-9]]}],s:[[1,.3,0,'l'],[2,.3,0,'l'],[3,.3,0,'l'],[0,.3,0,'l']],c:['Arms straight out to the sides, draw circles that slowly grow.']},
  reach:{k:[X_(SQB),X_(STD,{w:OH,ep:[.3,0,-1]})],s:[[0,1.4,0],[0,.4,0],[1,1.4,1],[1,.5,1]],c:['Sit down into a comfortable squat.','Stand up and reach both arms high.']},
- inchworm:{v:GV,k:[{P:[0,80,-14],t:[125,0,0],h:10,a:[[-8,8,0],[8,8,0]],W:[[-12,2,30],[12,2,30]]},sh(PL,84)],s:[[0,.6,0],[1,1.8,1],[1,.5,1],[0,1.8,2]],c:['Fold forward, hands to the floor.','Walk the hands out to a high plank.','Walk them back and roll up.']},
+ inchworm:{v:GV,k:[{P:[0,80,-14],t:[125,0,0],h:10,a:[[-8,8,0],[8,8,0]],W:[[-12,2,30],[12,2,30]]},sh(PL,84),{P:[0,80,6],t:[118,0,0],h:5,a:[[-8,8,0],[8,8,0]],W:[[-13,2,64],[13,2,64]]}],s:[[0,.6,0],[[2,1],1.8,1],[1,.5,1],[[2,0],1.8,2]],c:['Fold forward, hands to the floor.','Walk the hands out to a high plank.','Walk them back and roll up.']},
  legswing:{v:SIDE,k:[{a:[[-10,8,0],[10,32,62]],fp:[0,1],w:[[-15,4,0],[40,40,20]],ep:[1,-.5,0]},{t:[8,0,0],a:[[-10,8,0],[10,40,-56]],fp:[0,40],w:[[-15,4,0],[40,40,20]],ep:[1,-.5,0]}],s:[[0,.7,0],[1,.7,1]],c:['Swing one leg forward, relaxed.','Let it swing back behind you.']},
  hipcircle:{k:[{P:[0,94,6],t:[-4,0,0],a:[[-17,8,0],[17,8,0]],w:[[-15,4,0],[15,4,0]],ep:[1,-.3,-.6]},{P:[6,94,0],t:[0,-5,0],a:[[-17,8,0],[17,8,0]],w:[[-15,4,0],[15,4,0]],ep:[1,-.3,-.6]},{P:[0,94,-6],t:[6,0,0],a:[[-17,8,0],[17,8,0]],w:[[-15,4,0],[15,4,0]],ep:[1,-.3,-.6]},{P:[-6,94,0],t:[0,5,0],a:[[-17,8,0],[17,8,0]],w:[[-15,4,0],[15,4,0]],ep:[1,-.3,-.6]}],s:[[1,.6,0,'l'],[2,.6,0,'l'],[3,.6,0,'l'],[0,.6,0,'l']],c:['Hands on hips, draw big slow circles with the hips.']},
- buttkick:{k:[{P:[0,96,0],a:[[-9,60,-28],[9,10,0]],fp:[60,10],kp:[[0,-1,.4],null],w:[[-11,22,26],[11,10,-12]],ep:[.2,-1,-.5]},{P:[0,96,0],a:[[-9,10,0],[9,60,-28]],fp:[10,60],kp:[null,[0,-1,.4]],w:[[-11,10,-12],[11,22,26]],ep:[.2,-1,-.5]}],s:[[0,.3,0],[1,.3,1]],c:['Kick each heel up towards your bum.','Swing the arms, stay light on your feet.']},
+ buttkick:{k:[{P:[0,96,0],a:[[-9,60,-28],[9,10,0]],fp:[60,10],kp:[[0,-1,.4],null],w:[[-11,22,26],[11,10,-12]],ep:[.2,-1,-.5]},{P:[0,96,0],a:[[-9,10,0],[9,60,-28]],fp:[10,60],kp:[null,[0,-1,.4]],w:[[-11,10,-12],[11,22,26]],ep:[.2,-1,-.5]},{P:[0,93,0],a:[[-9,9,0],[9,9,0]],fp:[12,12],w:[[-12,16,8],[12,16,8]],ep:[.2,-1,-.5]}],s:[[[2,0],.3,0,'l'],[[2,1],.3,1,'l']],c:['Kick each heel up towards your bum.','Swing the arms, stay light on your feet.']},
  wsquat:{k:[{P:[0,91,0],a:[[-32,8,0],[32,8,0]],ty:45,w:CHP,ep:CHE},{P:[0,56,-4],t:[8,0,0],a:[[-32,8,0],[32,8,0]],ty:45,w:CHP,ep:CHE}],s:[[0,.6,0],[1,1.8,1],[1,.4,1],[0,1.2,2]],c:['Feet wide, toes turned out.','Sink straight down, knees out over the toes.','Squeeze glutes and inner thighs to stand.']},
  bss:{pr:[[-25,0,-75,25,44,-42]],k:[{P:[0,90,-10],a:[[-9,50,-58],[10,8,22]],ty:[180,10],fp:[1,0],kp:[[0,-1,0],null],w:[[-15,4,0],[15,4,0]],ep:[1,-.3,-.6]},{P:[0,52,-12],t:[10,0,0],a:[[-9,50,-58],[10,8,22]],ty:[180,10],fp:[1,0],kp:[[0,-1,.2],null],w:[[-15,4,0],[15,4,0]],ep:[1,-.3,-.6]}],s:[[0,.6,0],[1,1.6,1],[1,.4,1],[0,1.2,2]],c:['Back foot on a chair, front foot a big step forward.','Lower straight down until the front thigh is about level.','Push through the front heel to stand.']},
  kbbss:{pr:[[-25,0,-75,25,44,-42]],k:[{P:[0,90,-10],a:[[-9,50,-58],[10,8,22]],ty:[180,10],fp:[1,0],kp:[[0,-1,0],null],w:[[-13,-3,4],[11,-3,4]],kb:'a',kh:'l'},{P:[0,52,-12],t:[10,0,0],a:[[-9,50,-58],[10,8,22]],ty:[180,10],fp:[1,0],kp:[[0,-1,.2],null],w:[[-13,-3,4],[11,-3,4]],kb:'a',kh:'l'}],s:[[0,.6,0],[1,1.6,1],[1,.4,1],[0,1.2,2]],c:['Back foot on a chair, bell in the hand on the back-leg side.','Lower straight down, chest tall.','Drive up through the front heel.']},
@@ -541,13 +593,13 @@ Object.assign(M,{
  curtsybw:{k:[X_(lTop),X_(lBot,{a:[[14,14,-48],[10,8,4]],t:[6,0,0]})],s:[[0,.6,0],[1,1.4,1],[1,.4,1],[0,1.2,2]],c:['Stand tall, hands on hips.','Step one foot back and across, like a curtsy, bend both knees.','Push back up.']},
  curtsy:{k:[kl(lTop),X_(kl(lBot),{a:[[14,14,-48],[10,8,4]]})],s:[[0,.6,0],[1,1.4,1],[1,.4,1],[0,1.2,2]],c:['Bell at your chest.','Step one foot back and across, bend both knees.','Push back up.']},
  sidelungebw:{k:[{a:[[-14,8,0],[14,8,0]],w:CHP,ep:CHE},{P:[20,66,-16],t:[30,0,0],h:-15,a:[[-55,8,0],[38,8,4]],ty:[20,25],w:CHP,ep:CHE}],s:[[0,.6,0],[1,1.4,1],[1,.4,1],[0,1.2,2]],c:['Stand tall, hands together at the chest.','Big step to the side, sit back into that hip. Other leg straight.','Push back to the middle.']},
- sidelunge:{k:[{a:[[-14,8,0],[14,8,0]],w:GW,ep:GE,kb:'g'},{P:[20,66,-16],t:[30,0,0],h:-15,a:[[-55,8,0],[38,8,4]],ty:[20,25],w:GW,ep:GE,kb:'g'}],s:[[0,.6,0],[1,1.4,1],[1,.4,1],[0,1.2,2]],c:['Wide stance, bell at your chest.','Shift to one side, bend that knee, hips back. Other leg straight.','Push back to the middle.']},
+ sidelunge:{k:[{a:[[-14,8,0],[14,8,0]],w:GW,ep:GE,kb:'c'},{P:[20,66,-16],t:[30,0,0],h:-15,a:[[-55,8,0],[38,8,4]],ty:[20,25],w:GW,ep:GE,kb:'c'}],s:[[0,.6,0],[1,1.4,1],[1,.4,1],[0,1.2,2]],c:['Wide stance, bell at your chest.','Shift to one side, bend that knee, hips back. Other leg straight.','Push back to the middle.']},
  stepup:{pr:[[-24,0,22,24,45,66]],k:[{P:[0,92,-4],t:[8,0,0],a:[[-10,8,0],[10,53,40]],fp:[0,1],w:[[-15,4,0],[15,4,0]],ep:[1,-.3,-.6]},{P:[0,136,32],t:[6,0,0],a:[[-10,62,22],[10,53,40]],fp:[30,1],kp:[[0,0,1],null],w:[[-15,4,0],[15,4,0]],ep:[1,-.3,-.6]}],s:[[0,.6,0],[1,1.3,1],[1,.4,1],[0,1.3,2]],c:['One foot flat on the chair.','Push through that heel and stand up onto it.','Step down slowly.']},
  wallsit:{v:DV,pr:[[-45,0,-46,45,170,-38]],k:[{P:[0,52,-26],t:[0,0,0],a:[[-12,8,19],[12,8,19]],kp:[[0,1,1],[0,1,1]],W:[[-12,56,8],[12,56,8]],ep:[.3,-.5,-.5]},{P:[0,53,-26],t:[0,0,0],a:[[-12,8,19],[12,8,19]],kp:[[0,1,1],[0,1,1]],W:[[-12,57,8],[12,57,8]],ep:[.3,-.5,-.5]}],s:[[1,1.5,0],[0,1.5,0]],c:['Back flat on the wall, thighs about level, knees over the ankles. Breathe.']},
  fwdlunge:{k:[X_(lTop),X_(lTop,{a:[[-10,8,0],[10,24,34]],fp:[0,10],kp:[null,[0,0,1]],P:[0,92,6]}),X_(sh(lBot,62),{a:[[-10,14,-2],[10,8,66]]})],s:[[0,.6,0],[1,.6,1,'i'],[2,.7,1,'o'],[2,.4,2],[1,.6,3,'i'],[0,.6,3,'o']],c:['Stand tall, hands on hips.','Big step forward.','Lower the back knee towards the floor.','Push off the front foot to step back.']},
  splitsq:{k:[{P:[0,88,0],a:[[-10,12,-34],[10,8,30]],fp:[55,0],kp:[[0,-1,.2],null],w:[[-15,4,0],[15,4,0]],ep:[1,-.3,-.6]},{P:[0,50,-2],a:[[-10,12,-34],[10,8,30]],fp:[55,0],kp:[[0,-1,.2],null],w:[[-15,4,0],[15,4,0]],ep:[1,-.3,-.6]}],s:[[0,.6,0],[1,1.5,1],[1,.4,1],[0,1.2,2]],c:['Long step stance, back heel up, hands on hips.','Lower straight down, back knee near the floor.','Push up through the front foot.']},
  suitcase:{k:[X_(STD,{a:[[-14,8,0],[14,8,0]],w:[[-11,-3,4],[13,-3,2]],kb:'a',kh:'r'}),{P:[0,62,-22],t:[45,0,0],h:-20,a:[[-14,8,0],[14,8,0]],W:[[-14,52,20],[24,26,2]],kb:'a',kh:'r'}],s:[[0,.6,0],[1,1.5,1],[1,.4,1],[0,1.3,2]],c:['Bell on the floor beside one foot.','Hinge down with a flat back, grab it with one hand.','Stand up tall without leaning sideways.']},
- donkey:{v:GV,k:[X_(QD),X_(QD,{a:[[-9,96,-44],[9,6,-44]],fp:[-60,1],kp:[[0,-.3,-1],[0,-1,0]]})],s:[[0,.5,0],[1,1,1],[1,.3,1],[0,1,2]],c:['On hands and knees, back flat.','Press one foot up toward the ceiling, knee bent.','Lower without touching down.']},
+ donkey:{v:GV,k:[X_(QD),X_(QD,{a:[[-9,88,-52],[9,6,-44]],fp:[-70,1],kp:[[0,-1,-.4],[0,-1,0]]})],s:[[0,.5,0],[1,1,1],[1,.3,1],[0,1,2]],c:['On hands and knees, back flat.','Press one foot up toward the ceiling, knee bent.','Lower without touching down.']},
  hydrant:{v:[[0,0,'Front'],[140,16,'Angle']],k:[X_(QD),X_(QD,{P:[3,49,0],a:[[-44,40,-38],[9,6,-44]],kp:[[-1,0,0],[0,-1,0]]})],s:[[0,.5,0],[1,1,1],[1,.3,1],[0,1,2]],c:['On hands and knees, back flat.','Lift one bent knee out to the side.','Lower slowly, hips stay square.']},
  slbridge:{v:BV,k:[X_(SU,{a:[[-12,8,36],[10,52,74]],ty:[8,0],fp:[0,-60]}),X_(SU,{P:[0,40,4],t:[-118,0,0],h:28,a:[[-12,8,36],[10,74,84]],ty:[8,0],fp:[0,-60]})],s:[[0,.6,0],[1,1.1,1],[1,.6,1],[0,1.3,2]],c:['One foot flat, the other leg reaching up.','Press through the heel and lift the hips.','Lower slowly.']},
  goodmorning:{k:[{P:[0,94,0],a:[[-12,8,0],[12,8,0]],w:HB,ep:HBE},{P:[0,86,-18],t:[60,0,0],h:-20,a:[[-12,8,0],[12,8,0]],w:HB,ep:HBE}],s:[[0,.6,0],[1,1.6,1],[1,.4,1],[0,1.2,2]],c:['Feet hip-width, hands lightly behind the head.','Soft knees, hips back, chest tips forward with a flat back.','Squeeze the glutes to stand tall.']},
@@ -578,7 +630,7 @@ Object.assign(M,{
  kside:{v:SV,k:[X_(SPL,{P:[0,10,-4],t:[84,0,0,90],a:[[2,6,-56],[2,14,-54]],kp:[[1,-.3,-.3],[1,-.3,-.3]]}),X_(SPL,{P:[0,22,-4],t:[72,0,0,90],a:[[2,6,-56],[2,14,-54]],kp:[[1,-.3,-.3],[1,-.3,-.3]]})],s:[[0,.6,0],[1,1,1],[1,1.5,1],[0,1,0]],c:['On your side, elbow under the shoulder, knees bent.','Lift the hips so knees, hips and head line up. Hold.']},
  hipdip:{v:SV,k:[X_(SPL),X_(SPL,{P:[0,10,0],t:[84,0,0,90]})],s:[[0,.4,0],[1,.8,1],[0,.8,2]],c:['Side plank on the forearm.','Lower the hip toward the floor.','Lift it back up high.']},
  crunch:{v:BV,k:[X_(SU,{W:undefined,w:HB,ep:HBE}),X_(SU,{W:undefined,t:[-62,0,0],h:15,w:HB,ep:HBE})],s:[[0,.5,0],[1,.9,1,'o'],[1,.3,1],[0,1,2]],c:['Lie down, knees bent, fingertips behind the head.','Curl the shoulders off the floor.','Lower with control.']},
- situp:{v:BV,k:[X_(SU,{W:undefined,w:[[-10,47,40],[10,47,40]],ep:[.2,-1,0]}),X_(SU,{W:undefined,t:[-5,0,0],w:FWD,ep:[.2,-1,0]})],s:[[0,.5,0],[1,1.6,1],[1,.3,1],[0,1.8,2]],c:['Lie down, knees bent, arms reaching forward.','Roll up one vertebra at a time until you sit tall.','Roll back down slowly.']},
+ situp:{v:BV,k:[X_(SU,{W:undefined,w:[[-10,24,28],[10,24,28]],ep:[.6,-1,0]}),X_(SU,{W:undefined,t:[-5,0,0],w:FWD,ep:[.2,-1,0]})],s:[[0,.5,0],[1,1.6,1],[1,.3,1],[0,1.8,2]],c:['Lie down, knees bent, arms reaching forward.','Roll up one vertebra at a time until you sit tall.','Roll back down slowly.']},
  bike:{v:BV,k:[X_(SUT,{W:undefined,t:[-65,0,0,-20],h:15,a:[[-9,30,26],[9,30,82]],fp:[-30,-30],w:HB,ep:HBE}),X_(SUT,{W:undefined,t:[-65,0,0,20],h:15,a:[[-9,30,82],[9,30,26]],fp:[-30,-30],w:HB,ep:HBE})],s:[[0,.8,0],[1,.8,1]],c:['Left knee in, turn the right elbow toward it.','Switch sides in a slow pedalling motion.']},
  rev:{v:BV,k:[X_(SUT),X_(SUT,{P:[0,16,-4],t:[-98,0,0],a:[[-9,74,12],[9,74,12]]})],s:[[0,.5,0],[1,1,1],[1,.3,1],[0,1.2,2]],c:['On your back, knees bent 90 degrees above the hips.','Curl the hips off the floor, knees toward the chest.','Lower slowly without swinging.']},
  bug:{v:BV,k:[X_(SUT,{W:undefined,w:[[-10,47,50],[10,47,50]],ep:[.2,-1,0]}),X_(SUT,{W:undefined,a:[[-9,14,86],[9,55,44]],fp:[-60,-30],kp:[[0,1,0],[0,1,0]],w:[[-10,47,50],[10,96,10]],ep:[.2,-1,0]})],s:[[0,.4,0],[1,1.2,1],[1,.3,1],[0,1,2]],c:['On your back, arms up, knees above the hips.','Lower one arm and the opposite leg towards the floor.','Return and switch sides.']},
@@ -588,15 +640,15 @@ Object.assign(M,{
  bear:{v:GV,k:[X_(QD,{P:[0,54,0],a:[[-9,12,-44],[9,12,-44]],fp:[50,50]}),X_(QD,{P:[0,55,0],a:[[-9,12,-44],[9,12,-44]],fp:[50,50]})],s:[[1,1.5,0],[0,1.5,0]],c:['Knees two finger-widths off the floor, back flat like a table. Breathe.']},
  twist:{v:SIDE,k:[X_(SEAT,{t:[-35,0,0],w:[[-4,30,16],[4,30,16]],ep:[.3,-1,.2],kb:'g'}),X_(SEAT,{t:[-35,0,0,40],w:[[-4,22,16],[4,22,16]],ep:[.3,-1,.2],kb:'g'}),X_(SEAT,{t:[-35,0,0,-40],w:[[-4,22,16],[4,22,16]],ep:[.3,-1,.2],kb:'g'})],s:[[1,.6,0],[0,.5,0],[2,.6,1],[0,.5,1]],c:['Turn the chest and tap the bell beside one hip.','Turn to the other side.']},
  hollow:{v:BV,k:[X_(SU,{W:undefined,t:[-70,0,0],h:10,a:[[-6,30,86],[6,30,86]],ty:0,fp:[-70,-70],kp:[[0,1,0],[0,1,0]],w:OH,ep:[.3,0,-1]}),X_(SU,{W:undefined,t:[-72,0,0],h:10,a:[[-6,28,86],[6,28,86]],ty:0,fp:[-70,-70],kp:[[0,1,0],[0,1,0]],w:OH,ep:[.3,0,-1]})],s:[[1,1.5,0],[0,1.5,0]],c:['Arms overhead, shoulders and legs off the floor, lower back down. Hold.']},
- legraise:{v:BV,k:[X_(SU,{a:[[-8,8,88],[8,8,88]],ty:0,fp:[-80,-80],W:[[-8,3,4],[8,3,4]]}),X_(SU,{a:[[-8,96,10],[8,96,10]],ty:0,fp:[-10,-10],W:[[-8,3,4],[8,3,4]]})],s:[[0,.5,0],[1,1.2,1],[1,.3,1],[0,1.6,2]],c:['On your back, hands under the bum, legs long.','Lift straight legs up to vertical.','Lower slowly, stop just above the floor.']},
+ legraise:{v:BV,k:[X_(SU,{a:[[-8,8,88],[8,8,88]],ty:0,fp:[-80,-80],W:[[-8,3,4],[8,3,4]]}),X_(SU,{a:[[-8,96,10],[8,96,10]],ty:0,fp:[-10,-10],W:[[-8,3,4],[8,3,4]]}),X_(SU,{a:[[-8,70,62],[8,70,62]],ty:0,fp:[-45,-45],W:[[-8,3,4],[8,3,4]]})],s:[[0,.5,0],[[2,1],1.2,1],[1,.3,1],[[2,0],1.6,2]],c:['On your back, hands under the bum, legs long.','Lift straight legs up to vertical.','Lower slowly, stop just above the floor.']},
  flutter:{v:BV,k:[X_(SU,{a:[[-8,34,84],[8,16,87]],ty:0,fp:[-70,-70],W:[[-8,3,4],[8,3,4]]}),X_(SU,{a:[[-8,16,87],[8,34,84]],ty:0,fp:[-70,-70],W:[[-8,3,4],[8,3,4]]})],s:[[0,.35,0,'l'],[1,.35,0,'l']],c:['Legs a little off the floor, small kicks up and down, lower back pressed down.']},
  heeltap:{v:BV,k:[X_(SU,{W:undefined,t:[-72,0,12],h:10,w:[[-12,-8,14],[12,-8,14]],ep:[.2,-1,0]}),X_(SU,{W:undefined,t:[-72,0,-12],h:10,w:[[-12,-8,14],[12,-8,14]],ep:[.2,-1,0]})],s:[[0,.5,0],[1,.5,1]],c:['Shoulders up, reach to touch one heel.','Then the other. Keep the shoulders up.']},
  pjacks:{v:GV,k:[X_(PL,{a:[[-6,16,-84],[6,16,-84]]}),X_(PL,{a:[[-28,16,-82],[28,16,-82]]})],s:[[1,.35,0],[0,.35,0]],c:['Jump the feet wide and back together, hips level, belly tight.']},
- climb:{v:GV,k:[X_(PL,{a:[[-7,16,-84],[10,18,-22]],fp:[70,50],kp:[[0,-1,0],[0,-1,1]]}),X_(PL,{a:[[-10,18,-22],[7,16,-84]],fp:[50,70],kp:[[0,-1,1],[0,-1,0]]})],s:[[0,.35,0],[1,.35,1]],c:['Drive one knee toward the chest.','Switch, keep a steady rhythm.']},
+ climb:{v:GV,k:[X_(PL,{a:[[-7,16,-84],[10,18,-22]],fp:[70,50],kp:[[0,-1,0],[0,-1,1]]}),X_(PL,{a:[[-10,18,-22],[7,16,-84]],fp:[50,70],kp:[[0,-1,1],[0,-1,0]]}),X_(PL,{P:[0,47,0],a:[[-8,26,-54],[8,26,-54]],fp:[60,60],kp:[[0,-1,.4],[0,-1,.4]]})],s:[[[2,0],.35,0],[[2,1],.35,1]],c:['Drive one knee toward the chest.','Switch, keep a steady rhythm.']},
  burpee:{v:SIDE,k:[X_(STD,{a:[[-12,8,0],[12,8,0]]}),{P:[0,46,-10],t:[62,0,0],h:-20,a:[[-12,8,0],[12,8,0]],W:[[-14,2,40],[14,2,40]]},sh(PL,-6)],s:[[0,.4,0],[1,.8,0],[2,.6,1],[2,.3,1],[1,.6,1],[0,.8,2]],c:['Squat down, hands on the floor.','Step or jump the feet back to a plank, then back in.','Stand up tall.']},
  boxing:{k:[{P:[0,90,0],t:[5,0,-15],a:[[-10,8,18],[12,10,-22]],ty:[10,40],fp:[0,30],w:[[-7,55,18],[7,55,18]],ep:[.3,-1,0]},{P:[0,90,2],t:[8,0,-25],a:[[-10,8,18],[12,10,-22]],ty:[10,40],fp:[0,30],w:[[-4,52,62],[7,55,18]],ep:[.3,-1,0]},{P:[0,90,2],t:[8,0,15],a:[[-10,8,18],[12,10,-22]],ty:[10,40],fp:[0,30],w:[[-7,55,18],[4,52,62]],ep:[.3,-1,0]}],s:[[1,.25,0,'o'],[0,.25,0],[2,.25,1,'o'],[0,.3,1]],c:['Fists by the chin, throw a quick jab.','Then a cross. Stay light on your feet.']},
  ytraise:{v:GV,k:[X_(PR,{W:undefined,h:-10,w:[[-36,88,0],[36,88,0]],ep:[1,0,0]}),X_(PR,{W:undefined,h:-10,w:[[-36,88,-12],[36,88,-12]],ep:[1,0,0]}),X_(PR,{W:undefined,h:-10,w:[[-61,47,-10],[61,47,-10]],ep:[0,0,-1]})],s:[[0,.4,0],[1,.8,0],[0,.6,0],[2,.8,1],[0,.6,1]],c:['Lift the arms in a Y overhead, thumbs up, then lower.','Now out to the sides in a T, then lower.']},
- highknees:{k:[{P:[0,97,0],a:[[-10,58,38],[10,12,0]],fp:[30,20],kp:[[0,0,1],null],w:[[-11,2,-20],[11,26,28]],ep:[.2,-1,-.5]},{P:[0,97,0],a:[[-10,12,0],[10,58,38]],fp:[20,30],kp:[null,[0,0,1]],w:[[-11,26,28],[11,2,-20]],ep:[.2,-1,-.5]}],s:[[0,.25,0],[1,.25,0]],c:['Run on the spot, knees to hip height, pump the arms.']},
+ highknees:{k:[{P:[0,97,0],a:[[-10,58,38],[10,12,0]],fp:[30,20],kp:[[0,0,1],null],w:[[-11,2,-20],[11,26,28]],ep:[.2,-1,-.5]},{P:[0,97,0],a:[[-10,12,0],[10,58,38]],fp:[20,30],kp:[null,[0,0,1]],w:[[-11,26,28],[11,2,-20]],ep:[.2,-1,-.5]},{P:[0,93,0],a:[[-10,9,3],[10,9,3]],fp:[12,12],w:[[-12,12,4],[12,12,4]],ep:[.2,-1,-.5]}],s:[[[2,0],.25,0,'l'],[[2,1],.25,0,'l']],c:['Run on the spot, knees to hip height, pump the arms.']},
  skaters:{v:SIDE,k:[{P:[30,78,-8],t:[28,0,0],h:-15,a:[[12,22,-32],[40,8,0]],fp:[50,0],kp:[[0,-1,0],null],w:[[8,20,30],[50,10,-20]],ep:[.3,-1,0]},mir({P:[30,78,-8],t:[28,0,0],h:-15,a:[[12,22,-32],[40,8,0]],fp:[50,0],kp:[[0,-1,0],null],w:[[8,20,30],[50,10,-20]],ep:[.3,-1,0]})],s:[[1,.5,0,'e'],[1,.2,0],[0,.5,1,'e'],[0,.2,1]],c:['Leap sideways onto one foot, other leg swings behind.','Leap back to the other side, land softly.']},
  child:{v:GV,k:[kneel({}),kneel({P:[0,23,-6],t:[98,0,0]})],s:[[1,1.8,0],[0,1.8,0]],c:['Sit back onto your heels, arms long, forehead down. Breathe deep.']},
  catcow:{v:GV,k:[X_(QD,{P:[0,51,0],t:[94,0,0],h:40}),X_(QD,{P:[0,48,0],t:[84,0,0],h:-40})],s:[[0,1.4,0],[1,1.4,1]],c:['Round the back up like a cat, breathing out.','Let the belly sink and look up, breathing in.']},
@@ -608,52 +660,106 @@ Object.assign(M,{
  butterfly:{v:SIDE,k:[{P:[0,10,0],t:[-5,0,0],a:[[-6,8,30],[6,8,30]],ty:0,fp:[0,0],kp:[[-1,.4,0],[1,.4,0]],W:[[-8,14,30],[8,14,30]],ep:[.6,-.3,0]},{P:[0,10,0],t:[25,0,0],h:5,a:[[-6,8,30],[6,8,30]],ty:0,fp:[0,0],kp:[[-1,.3,0],[1,.3,0]],W:[[-8,14,30],[8,14,30]],ep:[.6,-.3,0]}],s:[[0,.8,0],[1,1.6,1],[1,1.5,1],[0,1.3,0]],c:['Sit tall, soles together, knees fall out to the sides.','Lean forward gently with a long back.']},
  aroundbody:{k:[{w:[[-4,2,16],[4,2,16]],ep:[.3,-1,0],kb:'g'},{w:[[-12,-2,4],[24,6,0]],ep:[.5,-1,0],kb:'g',kh:'r'},{w:[[-12,-2,4],[8,6,-20]],ep:[.6,-1,-.2],kb:'g',kh:'r'},{w:[[-8,6,-20],[12,-2,4]],ep:[.6,-1,-.2],kb:'g',kh:'l'},{w:[[-24,6,0],[12,-2,4]],ep:[.5,-1,0],kb:'g',kh:'l'}],s:[[1,.4,0,'l'],[2,.4,0,'l'],[3,.15,0,'l'],[4,.4,0,'l'],[0,.4,0,'l']],c:['Stand tall, pass the bell hand to hand around your waist.']},
  fig8:{k:[{P:[0,80,-16],t:[50,0,0],h:-20,a:[[-26,8,0],[26,8,0]],ty:20,W:[[-30,62,20],[2,40,-4]],kb:'g',kh:'r'},{P:[0,80,-16],t:[50,0,0],h:-20,a:[[-26,8,0],[26,8,0]],ty:20,W:[[-28,44,16],[24,62,20]],kb:'g',kh:'l'},{P:[0,80,-16],t:[50,0,0],h:-20,a:[[-26,8,0],[26,8,0]],ty:20,W:[[-2,40,-4],[30,62,20]],kb:'g',kh:'l'},{P:[0,80,-16],t:[50,0,0],h:-20,a:[[-26,8,0],[26,8,0]],ty:20,W:[[-24,62,20],[28,44,16]],kb:'g',kh:'r'}],s:[[1,.6,0],[2,.6,0],[3,.6,0],[0,.6,0]],c:['Wide stance, small hinge, pass the bell between the legs in a figure 8.']},
- suitmarch:{k:[{a:[[-10,52,40],[10,8,0]],fp:[20,0],kp:[[0,0,1],null],w:[[-11,-3,4],[13,-3,2]],kb:'a',kh:'r'},{a:[[-10,8,0],[10,52,40]],fp:[0,20],kp:[null,[0,0,1]],w:[[-11,-3,4],[13,-3,2]],kb:'a',kh:'r'}],s:[[0,.8,0],[1,.8,1]],c:['Bell in one hand by your side, knee to hip height.','March slowly, do not lean towards the bell.']},
+ suitmarch:{k:[{a:[[-10,52,40],[10,8,0]],fp:[20,0],kp:[[0,0,1],null],w:[[-11,-3,4],[13,-3,2]],kb:'a',kh:'r'},{a:[[-10,8,0],[10,52,40]],fp:[0,20],kp:[null,[0,0,1]],w:[[-11,-3,4],[13,-3,2]],kb:'a',kh:'r'},{a:[[-10,8,0],[10,8,0]],w:[[-11,-3,4],[13,-3,2]],kb:'a',kh:'r'}],s:[[[2,0],.8,0],[[2,1],.8,1]],c:['Bell in one hand by your side, knee to hip height.','March slowly, do not lean towards the bell.']},
  dips:{v:DV,pr:[[-25,0,-72,25,44,-33]],k:[{P:[0,51,-20],t:[5,0,0],a:[[-12,8,42],[12,8,42]],kp:[[0,1,1],[0,1,1]],W:[[-16,46,-32],[16,46,-32]],ep:[.2,0,-1]},{P:[0,30,-18],t:[8,0,0],a:[[-12,8,42],[12,8,42]],kp:[[0,1,1],[0,1,1]],W:[[-16,46,-32],[16,46,-32]],ep:[.2,0,-1]}],s:[[0,.5,0],[1,1.3,1],[1,.3,1],[0,1.1,2]],c:['Hands on the chair edge behind you, knees bent.','Bend the elbows straight back and lower the hips.','Press up until the arms are straight.']},
  pike:{v:DV,k:[{P:[0,85,-8],t:[138,0,0],h:-10,a:[[-10,10,-50],[10,10,-50]],fp:[50,50],kp:[[0,-1,0],[0,-1,0]],W:[[-14,2,40],[14,2,40]],ep:[.4,-.6,-1]},{P:[0,80,-4],t:[152,0,0],h:-10,a:[[-10,10,-50],[10,10,-50]],fp:[50,50],kp:[[0,-1,0],[0,-1,0]],W:[[-14,2,40],[14,2,40]],ep:[.4,-.6,-1]}],s:[[0,.5,0],[1,1.3,1],[1,.3,1],[0,1.1,2]],c:['Downward dog shape, hips high.','Bend the elbows, lower the head toward the floor.','Press back up.']},
  tgu:{v:[[90,0,'Side'],[30,14,'Angle']],k:[X_(SU,{a:[[-12,8,86],[12,8,36]],ty:[0,8],fp:[-80,0],W:[[-30,4,-10],[10,64,-46]],ep:[.2,0,-1],kb:'a',kh:'r'}),X_(SU,{t:[-45,0,0],h:-20,a:[[-12,8,86],[12,8,36]],ty:[0,8],fp:[-80,0],W:[[-30,3,-20],[10,98,-33]],ep:[1,-.6,-.4],kb:'a',kh:'r'}),X_(SU,{t:[-20,0,0],h:-10,a:[[-12,8,86],[12,8,36]],ty:[0,8],fp:[-80,0],W:[[-32,3,-36],[10,108,-18]],ep:[.3,-.2,-1],kb:'a',kh:'r'}),{P:[0,50,-10],t:[5,0,0],a:[[-10,6,-50],[10,8,30]],ty:[180,10],fp:[1,0],kp:[[0,-1,0],null],W:[[-20,40,-6],[10,150,-8]],kb:'a',kh:'r'},{P:[0,94,0],a:[[-12,8,0],[12,8,0]],W:[[-14,90,4],[10,192,0]],kb:'a',kh:'r'}],
   s:[[0,.8,0],[1,1.1,1],[2,1.1,2],[3,1.4,3],[4,1.2,4],[4,.6,4],[3,1.2,5],[2,1.4,5],[1,1.1,5],[0,1.1,5]],c:['Lie down, bell pressed up, same-side knee bent.','Roll to the elbow, eyes on the bell.','Up to the hand, chest tall.','Sweep the leg under to a kneel.','Stand up, arm locked overhead.','Reverse slowly back down.']}
 });
-const EZ={e:t=>t<.5?2*t*t:1-(-2*t+2)**2/2,l:t=>t,i:t=>t*t,o:t=>1-(1-t)*(1-t)};
+/* ---- rebuilt moves (v5): written from coaching references, joint angles checked ---- */
+const N_GA=[[-18,8,0],[18,8,0]],N_GW=[[-5.5,34,19],[5.5,34,19]],N_GE=[.12,-1,.3];
+const N_SA=[[-33,8,0],[33,8,0]];
+const N_WA=[[-15,8,6],[15,8,-6]],N_WT=[45,-45],N_WH=[[-15,-8,1],[0,0,0]];
+Object.assign(M,{
+ goblet:{n:'Goblet squat',tempo:'2 s down, short pause, 1.5 s up',
+  k:[{P:[0,96.3,0],t:2,a:N_GA,ty:20,w:N_GW,ep:N_GE,kb:'c'},
+     {P:[0,80,-8],t:12,h:-6,a:N_GA,ty:20,w:N_GW,ep:N_GE,kb:'c'},
+     {P:[0,46,-17.5],t:30,h:-16,a:N_GA,ty:20,w:N_GW,ep:N_GE,kb:'c'},
+     {P:[0,70,-13],t:22,h:-12,a:N_GA,ty:20,w:N_GW,ep:N_GE,kb:'c'}],
+  s:[[0,.8,0],[[1,2],2,1,'e'],[2,.5,2],[[3,0],1.5,3,'e']],
+  c:['Bell hugged to the chest by the horns, elbows tucked. Feet about shoulder width, toes slightly out.','Knees and hips bend together. Sit down between your heels, chest proud, bell stays on the chest.','Thighs about parallel, heels down, elbows inside the knees, back flat.','Push the floor away. Chest and hips rise together.']},
+ sumo:{n:'Sumo squat',tempo:'2 s down, short pause, 1.5 s up',
+  k:[{P:[0,93.3,0],t:2,a:N_SA,ty:42,hg:1,kb:'a'},
+     {P:[0,76,-3],t:6,h:-3,a:N_SA,ty:42,hg:1,kb:'a'},
+     {P:[0,51,-6],t:10,h:-6,a:N_SA,ty:42,hg:1,kb:'a'},
+     {P:[0,70,-4.5],t:8,h:-4,a:N_SA,ty:42,hg:1,kb:'a'}],
+  s:[[0,.8,0],[[1,2],2,1,'e'],[2,.5,2],[[3,0],1.5,3,'e']],
+  c:['Wide stance, toes turned out, bell hanging on long arms between the legs.','Sit straight down between the heels, chest tall, bell stays close.','Knees out over the toes, thighs about parallel.','Drive up and squeeze the glutes at the top.']},
+ windmill:{n:'Kettlebell windmill',tempo:'3 s down, 1 s pause, 2.5 s up',v:[[0,0,'Front'],[-45,8,'Angle']],
+  k:[{P:[0,95.8,0],py:-35,tD:[0,1,0],tF:[-.57,0,.82],h:-18,lk:.6,a:N_WA,ty:N_WT,w:N_WH,up:[0,1],ep:[.3,-1,-.3],kb:'r'},
+     {P:[4.5,95.2,-5.5],py:-40,pr:10,tD:[-.42,.8,.42],tX:[.6,.75,.3],h:-12,lk:.8,a:N_WA,ty:N_WT,w:N_WH,hl:[[.8,.6],[0,0]],up:[0,1],ep:[.3,-1,-.3],kb:'r'},
+     {P:[8,93.7,-11],py:-45,pr:22,tD:[-.68,-.26,.68],tX:[.2,1,.2],h:-8,lk:.95,a:N_WA,ty:N_WT,w:N_WH,hl:[[1,1.5],[0,0]],up:[0,1],ep:[.3,-1,-.3],kb:'r'}],
+  s:[[0,1,0],[[1,2],3,1,'e'],[2,1,2],[[1,0],2.5,3,'e']],
+  c:['Bell locked out overhead. Feet about hip width, both turned 45° away from the bell. Eyes on the bell.','Push the hip back and out over the straight back leg. The free hand slides down the inside of the front leg.','Pause low: shoulders stacked under the bell, arm vertical, front knee soft, spine long.','Squeeze the glutes and stand back up, arm locked the whole time.']}
+});
+/* ---- real-world tempo: seconds per timeline step, from common coaching tempos (strength ~2 s down / 1.5 s up, ballistics ~2 s per rep, cardio at a pace a normal person keeps) ---- */
+{const S4=[.8,2,.4,1.5],HOLD=[1.8,1.8],LU=[.8,.9,1.1,.5,.9,.9];
+ const RT={pulse:[.55,.55],bwsquat:S4,dead:[.8,2,.5,1.5],hinge:S4,lunge:LU,kblunge:LU,fwdlunge:LU,push:[.6,1.8,.3,1.2],kpush:[.6,1.8,.3,1.2],plank:HOLD,
+  bridge:[.8,1.3,1,1.6],kbbridge:[.8,1.3,1,1.6],press:[.8,1.5,.5,1.8],march:[.65,.65],jacks:[.65,.65],circles:[.35,.35,.35,.35],reach:[1.6,.4,1.6,.6],
+  inchworm:[.8,2.6,.6,2.6],legswing:[.75,.75],hipcircle:[.75,.75,.75,.75],buttkick:[.38,.38],wsquat:S4,bss:S4,kbbss:S4,squathold:HOLD,calfsquat:[1.8,.4,1.6,.6],
+  jumpsquat:[.5,.4,.6,.5],thruster:[.5,.3,1.2,.5,1.8],racksquat:S4,curtsybw:[.8,1.8,.4,1.5],curtsy:[.8,1.8,.4,1.5],sidelungebw:[.8,1.8,.4,1.5],sidelunge:[.8,1.8,.4,1.5],
+  stepup:[.8,1.6,.4,1.6],wallsit:HOLD,splitsq:S4,suitcase:[.8,2,.4,1.6],donkey:[.6,1.2,.5,1.2],hydrant:[.6,1.2,.5,1.2],slbridge:[.8,1.3,1,1.6],goodmorning:S4,
+  hipthrust:[.8,1.3,1,1.6],sldl:[.8,2.2,.4,1.8],sumodl:[.8,2,.4,1.6],clean:[.35,.3,.35,.8,.4,.4],snatch:[.35,.3,.4,.8,.4,.4],cleanpress:[.35,.3,.35,.5,1.3,.4,1.3,.4,.4],
+  pushpress:[.6,.35,.45,.6,1.6],renegade:[.6,1.2,.4,1.2],floorpress:[.8,1.5,.4,1.8],bentrow:[.6,1.2,.5,1.6],curl:[.6,1.3,.4,1.8],halo:[.9,.9,.9,.9],row:[.6,1.2,.5,1.6],
+  taps:[.6,.8,.8],superman:[.8,1.2,1.5,1.5],incline:[.6,1.8,.3,1.2],hplank:HOLD,legplank:[.6,.9,1,.9],updown:[.5,.9,.9,.4,.9,.9],side:[.8,1.2,2,1.2],kside:[.8,1.2,2,1.2],
+  hipdip:[.5,1.2,1.2],crunch:[.5,1.2,.4,1.4],situp:[.6,2,.4,2.2],bike:[1,1],rev:[.6,1.3,.4,1.6],bug:[.5,1.6,.4,1.4],kbbug:[.5,1.6,.4,1.4],pullover:[.6,2,.4,1.8],
+  bird:[.6,1.3,1.2,1.3],bear:HOLD,twist:[.8,.6,.8,.6],hollow:HOLD,legraise:[.6,1.6,.4,2.2],flutter:[.45,.45],heeltap:[.7,.7],pjacks:[.6,.6],climb:[.4,.4],
+  burpee:[.5,.9,.8,.4,.8,1],boxing:[.35,.35,.35,.4],ytraise:[.5,1.2,.8,1.2,.8],highknees:[.35,.35],skaters:[.6,.3,.6,.3],child:[2,2],catcow:[2,2],fold:[1.5,1.2,1.5,1.2],
+  ham:[1,2,2,1.8],quad:HOLD,cobra:[.8,2,1.5,1.8],aroundbody:[.6,.6,.25,.6,.6],fig8:[.9,.9,.9,.9],suitmarch:[.9,.9],dips:[.6,1.8,.3,1.3],pike:[.6,1.8,.3,1.3],
+  tgu:[1.2,2,2,2.5,2.2,1,2.2,2.5,2,1.8]};
+ for(const id in RT){const m=M[id];if(!m)continue;if(RT[id].length!==m.s.length)throw new Error('retime '+id);m.s=m.s.map((x,i)=>[x[0],RT[id][i],x[2],x[3]])}}
+const EZ={e:t=>.5-.5*Math.cos(Math.PI*t),l:t=>t,i:t=>1-Math.cos(Math.PI*t/2),o:t=>Math.sin(Math.PI*t/2)};
 for(const id in M){const m=M[id];m.k=m.k.map(prep);m.v=m.v||FV;m.T=m.s.reduce((a,x)=>a+x[1],0)}
-function at(m,t){t=((t%m.T)+m.T)%m.T;let a=0,from=m.s[m.s.length-1][0];
-  for(const x of m.s){if(t<=a+x[1]){const u=(EZ[x[3]||'e'])((t-a)/x[1]);return{q:lerpPose(m.k[from],m.k[x[0]],u),cue:x[2]}}a+=x[1];from=x[0]}
+function at(m,t){t=((t%m.T)+m.T)%m.T;let a=0,from=[].concat(m.s[m.s.length-1][0]).pop();
+  for(const x of m.s){const path=[from,...[].concat(x[0])];if(t<=a+x[1]){const u=(EZ[x[3]||'e'])((t-a)/x[1]),n=path.length-1,f=Math.min(u*n,n-1e-6),i=Math.floor(f),lt=f-i,K=j=>m.k[path[Math.max(0,Math.min(n,j))]];
+      return{q:blend(K(i-1),K(i),K(i+1),K(i+2),lt),cue:x[2]}}a+=x[1];from=path[path.length-1]}
   return{q:m.k[from],cue:0}}
-/* frame both views on the same scale */
+const breath=t=>Math.sin(t*2*Math.PI/3.6);
+const corners=b=>{const c=[];for(const x of [b[0],b[3]])for(const y of [b[1],b[4]])for(const z of [b[2],b[5]])c.push([x,y,z]);return c};
 function boxes(m){if(m.B)return m.B;const bb=m.v.map(()=>[1e9,1e9,-1e9,-1e9]);
-  for(let i=0;i<=40;i++){const o=joints(at(m,m.T*i/40).q);m.v.forEach((v,j)=>{const J=cam(v),pts=[o.head,o.N,o.P,...o.legs.flatMap(l=>[l.K,l.A,l.toe,l.heel]),...o.arms.flatMap(a=>[a.E,a.W])];if(o.bell)pts.push(o.bell[1]);for(const pb of m.pr||[])pts.push(...corners(pb));
-    for(const p of pts){const s=J(p),b=bb[j];b[0]=Math.min(b[0],s[0]-13);b[1]=Math.min(b[1],s[1]-13);b[2]=Math.max(b[2],s[0]+13);b[3]=Math.max(b[3],s[1]+13)}})}
+  for(let i=0;i<=60;i++){const o=joints(at(m,m.T*i/60).q);m.v.forEach((v,j)=>{const J=cam(v),pts=[o.head,o.N,o.P,...o.hip,...o.legs.flatMap(l=>[l.K,l.A,l.toe,l.heel]),...o.arms.flatMap(a=>[a.E,a.Hn])];if(o.bell)pts.push(o.bell[1]);for(const pb of m.pr||[])pts.push(...corners(pb));
+    for(const p of pts){const s=J(p),b=bb[j];b[0]=Math.min(b[0],s[0]-14);b[1]=Math.min(b[1],s[1]-14);b[2]=Math.max(b[2],s[0]+14);b[3]=Math.max(b[3],s[1]+14)}})}
   const H=Math.max(...bb.map(b=>Math.max(b[3]-b[1]+14,(b[2]-b[0]+12)*1.1)));
   return m.B=bb.map(b=>{const W=H/1.1,cx=(b[0]+b[2])/2;return[cx-W/2,b[3]+8-H,W,H]})}
 const has=id=>!!M[id];
 function hull(P){P=P.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];
   for(const p of P){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(const p of P.reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}return lo.slice(0,-1).concat(up.slice(0,-1))}
-const corners=b=>{const c=[];for(const x of [b[0],b[3]])for(const y of [b[1],b[4]])for(const z of [b[2],b[5]])c.push([x,y,z]);return c};
-function props(m,J){return(m.pr||[]).map(b=>`<polygon points="${hull(corners(b).map(J)).map(p=>f1(p[0])+' '+f1(p[1])).join(' ')}" fill="#262c33" stroke="#3a434e" stroke-width="1.5" stroke-linejoin="round"/>`).join('')}
-function viewSvg(m,j,t){const v=m.v[j],J=cam(v),o=joints(at(m,t).q),b=boxes(m)[j],g=J([o.P[0],0,o.P[2]]);
-  if(!v[1])return `<ellipse cx="${f1(g[0])}" cy="${f1(g[1]+2)}" rx="44" ry="4" fill="#000" opacity=".4"/>`+props(m,J)+svgOf(o,J);
-  const fl=[[-45,0,-115],[45,0,-115],[45,0,95],[-45,0,95]].map(J).map(p=>f1(p[0])+' '+f1(p[1])).join(' ');
-  return `<polygon points="${fl}" fill="#1c2127"/>`+props(m,J)+svgOf(o,J)}
-function html(id,full,info){const m=M[id];if(!m)return'';const B=boxes(m);
-  const views=m.v.map((v,j)=>`<figure><svg viewBox="${B[j].map(f1).join(' ')}" stroke-linecap="round" aria-hidden="true"></svg><figcaption>${v[2]}</figcaption></figure>`).join('');
+/* props are depth sorted with the body by their nearest face, so a box in front hides the legs behind it */
+function props(m,J){return(m.pr||[]).map(b=>({z:Math.max(...corners(b).map(p=>J(p)[2]))-.5,s:`<polygon points="${hull(corners(b).map(J)).map(p=>f1(p[0])+' '+f1(p[1])).join(' ')}" fill="#262c33" stroke="#3a434e" stroke-width="1.5" stroke-linejoin="round"/>`}))}
+function viewSvg(m,j,t){const v=m.v[j],J=cam(v),o=joints(at(m,t).q,breath(t)),g=J([o.P[0],0,o.P[2]]);
+  if(!v[1])return `<ellipse cx="${f1(g[0])}" cy="${f1(g[1]+2)}" rx="46" ry="4" fill="#000" opacity=".4"/>`+svgOf(o,J,props(m,J));
+  const fl=[[-60,0,-115],[60,0,-115],[60,0,95],[-60,0,95]].map(J).map(p=>f1(p[0])+' '+f1(p[1])).join(' ');
+  return `<polygon points="${fl}" fill="#1c2127"/>`+svgOf(o,J,props(m,J))}
+/* step by step: each stage plays slowly, then holds its pose long enough to read the cue */
+function steps(m){if(m.S)return m.S;const S=[];let a=0,st=0,cur=null;
+  m.s.forEach((x,i)=>{const p=[].concat(x[0]),from=i?[].concat(m.s[i-1][0]).pop():[].concat(m.s[m.s.length-1][0]).pop(),hold=p.every(k=>k===from);
+    const d=hold?Math.min(x[1],.5):Math.max(x[1]*2,1.4);if(!cur||cur.c!==x[2]){cur={c:x[2]};}
+    S.push({st,d,r0:a,rd:x[1],c:x[2]});st+=d;a+=x[1];
+    const nx=m.s[(i+1)%m.s.length];if(nx[2]!==x[2]||i===m.s.length-1){const rd=Math.min(4,Math.max(2,1+m.c[x[2]].length*.03));S.push({st,d:rd,r0:a,rd:0,c:x[2]});st+=rd}});
+  return m.S={L:S,T:st}}
+function stepAt(m,t){const S=steps(m);t=((t%S.T)+S.T)%S.T;for(const x of S.L)if(t<=x.st+x.d)return{rt:x.r0+(x.rd?(t-x.st)/x.d*x.rd:0)-(x.rd?0:1e-4),c:x.c};return{rt:0,c:0}}
+function html(id,full){const m=M[id];if(!m)return'';const B=boxes(m);
+  const views=m.v.map((v,j)=>`<figure><svg viewBox="${B[j].map(f1).join(' ')}" aria-hidden="true"></svg><figcaption>${v[2]}</figcaption></figure>`).join('');
   if(!full)return`<div class="a3" data-a3="${id}">${views}</div>`;
-  return`<div class="a3w" data-a3w="${id}"><div class="a3" data-a3="${id}">${views}</div>${m.c.length>1?`<div class="a3bar">${m.c.map(()=>'<i></i>').join('')}</div>`:''}<p class="a3cue"></p>
-   <div class="a3ctl"><button type="button" data-a3c="play" aria-pressed="true">Pause</button><button type="button" data-a3c="slow" aria-pressed="false">Slow</button><input type="range" min="0" max="1000" value="0" data-a3c="scrub" aria-label="Position in the move"></div></div>`}
-const still=matchMedia('(prefers-reduced-motion: reduce)').matches;let last=performance.now();
-function paint(el){const m=M[el.dataset.a3];if(!m)return;const svgs=el.querySelectorAll('svg');m.v.forEach((v,j)=>{if(svgs[j])svgs[j].innerHTML=viewSvg(m,j,el._t)});
-  const w=el.closest('.a3w');if(w){const c=at(m,el._t).cue;w.querySelectorAll('.a3bar i').forEach((x,i)=>x.classList.toggle('on',i<=c));const p=w.querySelector('.a3cue');if(p.textContent!==m.c[c])p.textContent=m.c[c];
-    const r=w.querySelector('[data-a3c=scrub]');if(r&&el._play)r.value=Math.round(((el._t%m.T)/m.T)*1000)}}
-function tick(now){const dt=Math.min(.1,(now-last)/1000);last=now;
-  for(const el of document.querySelectorAll('.a3')){if(el._t===undefined){el._t=0;el._play=!still;el._sp=1;paint(el);const b=el.closest('.a3w')?.querySelector('[data-a3c=play]');if(b&&!el._play){b.textContent='Play';b.setAttribute('aria-pressed','false')}}
-    if(el._play&&el.offsetParent!==null){el._t+=dt*el._sp;paint(el)}}
+  return`<div class="a3w" data-a3w="${id}"><div class="a3" data-a3="${id}">${views}</div><ol class="a3list">${m.c.map(c=>`<li>${c}</li>`).join('')}</ol>
+   <div class="a3ctl"><button type="button" data-a3c="play" aria-pressed="true">Pause</button>${m.c.length>1?'<button type="button" data-a3c="step" aria-pressed="false">Step by step</button>':''}<input type="range" min="0" max="1000" value="0" data-a3c="scrub" aria-label="Position in the move"><span class="a3t">${m.T.toFixed(1)} s per rep</span></div></div>`}
+let last=0;const still=typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function paint(el){const m=M[el.dataset.a3];if(!m)return;let rt=el._t,c=-1;if(el._step){const s=stepAt(m,el._t);rt=s.rt;c=s.c}
+  const svgs=el.querySelectorAll('svg');m.v.forEach((v,j)=>{if(svgs[j])svgs[j].innerHTML=viewSvg(m,j,rt)});
+  const w=el.closest('.a3w');if(w){if(el._c!==c){el._c=c;w.querySelectorAll('.a3list li').forEach((x,i)=>x.classList.toggle('on',i===c));w.classList.toggle('stepping',c>=0)}
+    const r=w.querySelector('[data-a3c=scrub]');if(r&&el._play)r.value=Math.round(((((rt%m.T)+m.T)%m.T)/m.T)*1000)}}
+function tick(now){const dt=last?Math.min(.1,(now-last)/1000):0;last=now;
+  for(const el of document.querySelectorAll('.a3')){if(el._t===undefined){el._t=0;el._play=!still;paint(el);const b=el.closest('.a3w')?.querySelector('[data-a3c=play]');if(b&&!el._play){b.textContent='Play';b.setAttribute('aria-pressed','false')}}
+    if(el._play&&el.offsetParent!==null){el._t+=dt;paint(el)}}
   requestAnimationFrame(tick)}
-requestAnimationFrame(tick);
-document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a3c]');if(!b||b.type==='range')return;const el=b.closest('.a3w').querySelector('.a3');
-  if(b.dataset.a3c==='play'){el._play=!el._play;b.textContent=el._play?'Pause':'Play';b.setAttribute('aria-pressed',el._play)}
-  else{el._sp=el._sp===1?.4:1;b.setAttribute('aria-pressed',el._sp!==1)}});
+if(typeof document!=='undefined'){requestAnimationFrame(tick);
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a3c]');if(!b||b.type==='range')return;const w=b.closest('.a3w'),el=w.querySelector('.a3'),pb=w.querySelector('[data-a3c=play]');
+  if(b.dataset.a3c==='play'){el._play=!el._play}
+  else{el._step=!el._step;el._t=0;el._play=true;b.setAttribute('aria-pressed',!!el._step)}
+  pb.textContent=el._play?'Pause':'Play';pb.setAttribute('aria-pressed',el._play);paint(el)});
 document.addEventListener('input',ev=>{const r=ev.target;if(r.dataset.a3c!=='scrub')return;const w=r.closest('.a3w'),el=w.querySelector('.a3'),m=M[el.dataset.a3];
-  el._play=false;const b=w.querySelector('[data-a3c=play]');b.textContent='Play';b.setAttribute('aria-pressed','false');el._t=r.value/1000*m.T;paint(el)});
-return{has,html,ids:()=>Object.keys(M),T:id=>M[id].T};
+  el._play=false;el._step=false;const s=w.querySelector('[data-a3c=step]');if(s)s.setAttribute('aria-pressed','false');const b=w.querySelector('[data-a3c=play]');b.textContent='Play';b.setAttribute('aria-pressed','false');el._t=r.value/1000*m.T;paint(el)});}
+return{has,html,ids:()=>Object.keys(M),T:id=>M[id].T,M,viewSvg,boxes,at,joints,prep,steps,stepAt};
 })();
 const ST="50,13 50,24 50,52 50,38 50,53 _ _ 50,72 50,92 _ _",HIPS="50,13 50,24 50,52 57,38 50,52 _ _ 50,72 50,92 _ _";
 const SUP="14,84 24,88 50,88 36,90 46,90 _ _ 64,70 72,92 _ _",PLK="87,57 78,62 46,77 78,76 78,91 _ _ 30,84 14,91 _ _",FOURS="80,60 72,66 42,66 72,78 72,91 _ _ 42,90 22,91 _ _";
@@ -1002,6 +1108,9 @@ function rankNow(){let p=0,b=0,last=null;for(const x of [...(hist.sess||[])].sor
   const idle=last==null?0:(Date.now()-last)/864e5,p2=last==null?0:leak(p,idle);return {p:p2,b,lost:p-p2,idle}}
 function rankUI(){const r=rankNow(),i=r.b,b=BELTS[i],nx=BELTS[i+1],pc=nx?Math.max(0,Math.round(100*(r.p-b.p)/(nx.p-b.p))):100,pp=Math.round(r.p);
   $('rank').innerHTML=`<span class="belt" style="background:${b.c}"></span><span class="rk"><span class="rt"><span><b>${b.j}</b> · ${b.n}</span><small>${r.idle>GRACE&&r.lost>0?'missed you 💪 ':''}${nx?`${pp}/${nx.p}`:'Sensei 🥋'}</small></span><span class="rbar"><i style="width:${pc}%"></i></span></span><span class="go">›</span>`;
+  const tot=(hist.sess||[]).reduce((a,x)=>a+ptsOf(x),0),hr=$('hRank');
+  /* History always shows the belt and the total points earned */
+  if(hr)hr.innerHTML=`<span class="belt" style="background:${b.c}"></span><span class="rk"><span class="rt"><span><b>${b.j}</b> · ${b.n}</span><small>${tot} points total</small></span><span class="rbar"><i style="width:${pc}%"></i></span><small class="mut">${nx?`${pp} of ${nx.p} points toward ${nx.n}`:'Highest belt reached'}</small></span><span class="go">›</span>`;
   $('rankL').innerHTML=BELTS.map((x,k)=>`<li class="${k===i?'me':''}"><span class="belt" style="background:${x.c}"></span><b>${x.j}</b> ${x.n}<em>${x.p} pts</em></li>`).join('')}
 /* coach memory: how much each muscle group was trained in the last 3 workouts (the latest counts most) */
 const FOC={legs:['squat','lunge'],glutes:['hinge','lunge'],core:['core'],arms:['pull','push'],cardio:['cardio','hinge']},FN={legs:'legs',glutes:'glutes',core:'core',arms:'upper body',cardio:'cardio'};
@@ -1268,7 +1377,7 @@ $('sqOn').checked=st.sq!==false;$('sqOn').onchange=e=>{st.sq=e.target.checked;sa
 const setMute=()=>{const on=$('vOn').checked;$('mute').textContent=on?'🔊 Voice on · tap for beeps only':'🔇 Beeps only · tap for voice';$('mute').setAttribute('aria-pressed',String(!on))};
 $('vOn').onchange=e=>{st.v=e.target.checked;save();setMute()};
 $('mute').onclick=()=>{const on=!$('vOn').checked;$('vOn').checked=on;st.v=on;save();if(!on)voStop();setMute()};setMute();$('bOn').onchange=e=>{st.b=e.target.checked;save()};
-$('rank').onclick=()=>{rankUI();$('rankInfo').hidden=false};$('rankX').onclick=()=>{$('rankInfo').hidden=true};$('rankInfo').onclick=e=>{if(e.target.id==='rankInfo')$('rankInfo').hidden=true};$('helpBtn').onclick=()=>{$('help').hidden=false};$('helpX').onclick=()=>{$('help').hidden=true};$('help').onclick=e=>{if(e.target.id==='help')$('help').hidden=true};const fSync=()=>{const f=st.focus||[];for(const b of $('fChips').children)b.setAttribute('aria-pressed',String(f.includes(b.dataset.f)));$('focusLine').textContent=f.length?'🎯 Focus: '+f.map(a=>FN[a]).join(' + '):'🎯 Balanced mix'};
+$('rank').onclick=$('hRank').onclick=()=>{rankUI();$('rankInfo').hidden=false};$('rankX').onclick=()=>{$('rankInfo').hidden=true};$('rankInfo').onclick=e=>{if(e.target.id==='rankInfo')$('rankInfo').hidden=true};$('helpBtn').onclick=()=>{$('help').hidden=false};$('helpX').onclick=()=>{$('help').hidden=true};$('help').onclick=e=>{if(e.target.id==='help')$('help').hidden=true};const fSync=()=>{const f=st.focus||[];for(const b of $('fChips').children)b.setAttribute('aria-pressed',String(f.includes(b.dataset.f)));$('focusLine').textContent=f.length?'🎯 Focus: '+f.map(a=>FN[a]).join(' + '):'🎯 Balanced mix'};
 for(const b of $('fChips').children)b.onclick=()=>{const f=st.focus||[],a=b.dataset.f;st.focus=f.includes(a)?f.filter(x=>x!==a):f.concat(a);save();fSync();regen()};fSync();
 const kbSync=()=>{const B=bells();for(const g of document.querySelectorAll('[data-kb]'))for(const b of g.children)b.setAttribute('aria-pressed',String(b.dataset.k==='0'?!B.length:B.includes(+b.dataset.k)));lvLabels()};
 for(const g of document.querySelectorAll('[data-kb]'))for(const b of g.children)b.onclick=()=>{const k=+b.dataset.k,B=bells();st.bells=k===0?[]:B.includes(k)?B.filter(x=>x!==k):B.concat(k).sort((a,b)=>a-b);save();kbSync();regen()};kbSync();
@@ -1485,7 +1594,7 @@ function wkLine(){const wk=monday(Date.now()),c=hist.sess.filter(x=>x.ts>=wk),m=
   const G=+(st.goal||3),n=c.length,dots='●'.repeat(Math.min(n,G))+'○'.repeat(Math.max(0,G-n));
   $('homeWk').textContent=`This week ${dots} ${n} of ${G} workouts`+(n>=G?' 🎯':'')+(m?` · ${m} min`:'')+' ›'+(ago?'\n'+ago:'');$('homeWk').style.whiteSpace='pre-line'}
 setInterval(()=>{try{wkLine()}catch(e){}},60000);
-function stats(){wkLine();
+function stats(){wkLine();try{rankUI()}catch(e){}
   const P=st.per||'w',now=new Date(),start=P==='w'?monday(Date.now()):P==='m'?new Date(now.getFullYear(),now.getMonth(),1).getTime():new Date(now.getFullYear(),0,1).getTime();
   const NAME={w:'This week',m:'This month',y:'This year'}[P],TARGET={w:12,m:50,y:550}[P];
   const cur=hist.sess.filter(x=>x.ts>=start),min=cur.reduce((a,x)=>a+x.min,0),g={};
