@@ -1652,12 +1652,14 @@ function wkLine(){const wk=monday(Date.now()),c=hist.sess.filter(x=>x.ts>=wk),m=
   $('homeWk').textContent=`This week ${dots} ${n} of ${G} workouts`+(n>=G?' 🎯':'')+(m?` · ${m} min`:'')+' ›'+(ago?'\n'+ago:'');$('homeWk').style.whiteSpace='pre-line'}
 setInterval(()=>{try{wkLine()}catch(e){}},60000);
 function stats(){wkLine();try{rankUI()}catch(e){}
-  const P=st.per||'w',now=new Date(),start=P==='w'?monday(Date.now()):P==='m'?new Date(now.getFullYear(),now.getMonth(),1).getTime():new Date(now.getFullYear(),0,1).getTime();
-  const NAME={w:'This week',m:'This month',y:'This year'}[P],TARGET={w:12,m:50,y:550}[P];
+  const P=st.per==='m'?'m':st.per==='o'||st.per==='y'?'o':'w',now=new Date(),start=P==='w'?monday(Date.now()):P==='m'?new Date(now.getFullYear(),now.getMonth(),1).getTime():Date.now()-40*864e5;
+  const NAME={w:'This week',m:'This month',o:'Overall fitness'}[P];
+  /* 10/10 = enough work for that area: about 3 workouts a week, about 10 a month, about 14 in the last 40 days. Minutes of work per area, a typical 20 min workout gives legs and glutes ~9, core ~4, back and arms ~2-4. Women reach 10/10 on upper body sooner; beginners sooner everywhere */
+  const man=st.sex==='m',WT0={legs:25,glutes:26,core:12,back:man?9:6,arms:man?12:7},XP={new:.7,some:.85,reg:1}[st.exp]||.85,PM={w:1,m:3.5,o:4.7}[P],TARGET=k=>WT0[k]*XP*PM;
   const cur=hist.sess.filter(x=>x.ts>=start),min=cur.reduce((a,x)=>a+x.min,0),g={};
   for(const x of cur)for(const k in x.g)g[k]=(g[k]||0)+x.g[k]/60;
   /* score out of 10 per area: about 12 min a week (50 a month, 550 a year) of work for that area = 10/10 */
-  const score=k=>Math.min(10,Math.round((g[k]||0)/TARGET*10)),col=k=>SCOL(score(k));
+  const score=k=>Math.min(10,Math.round((g[k]||0)/TARGET(k)*10)),col=k=>SCOL(score(k));
   const r=(k,x,y,w,h,rx)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx||5}" fill="${col(k)}"/>`,N='var(--mut)';
   const body=(cx,front)=>`<circle cx="${cx}" cy="14" r="10" fill="${N}" opacity=".35"/>
     ${r('arms',cx-29,28,10,56,5)}${r('arms',cx+19,28,10,56,5)}
@@ -1666,20 +1668,20 @@ function stats(){wkLine();try{rankUI()}catch(e){}
     ${r(front?'legs':'glutes',cx-14,front?101:107,13,front?32:26,6)}${r(front?'legs':'glutes',cx+1,front?101:107,13,front?32:26,6)}
     ${r('legs',cx-13,137,11,28,5)}${r('legs',cx+2,137,11,28,5)}`;
   const av=`<svg class="av" viewBox="0 0 200 182" role="img" aria-label="Muscle groups trained, ${NAME.toLowerCase()}">${body(50,1)}${body(150,0)}<text x="50" y="179" text-anchor="middle">front</text><text x="150" y="179" text-anchor="middle">back</text></svg>`;
-  const list=Object.keys(GR).map(k=>`<div class="gr${g[k]?'':' zero'}"><span>${GR[k]}</span><span class="sc">${score(k)}/10 <small>${g[k]?Math.round(g[k])+' min':''}</small></span><div class="gb"><i style="width:${Math.max(4,score(k)*10)}%;background:${SCOL(score(k))}"></i></div></div>`).join('');
+  const list=Object.keys(GR).map(k=>`<div class="gr${g[k]?'':' zero'}"><span>${GR[k]}</span><span class="sc">${score(k)}/10</span><div class="gb"><i style="width:${Math.max(4,score(k)*10)}%;background:${SCOL(score(k))}"></i></div></div>`).join('');
   const all=Object.keys(GR).map(score),avg=all.reduce((a,b)=>a+b,0)/all.length,weak=Object.keys(GR).filter(k=>score(k)<3);
   const msg=!cur.length?'No workouts yet in this period. The first one colours the body.':weak.length===all.length?'Good start! Every workout colours in more of the body.':weak.length?`Most room to grow: ${weak.map(k=>GR[k].split(/[ ,(]/)[0].toLowerCase()).join(', ')}.`:avg>=8?'Everything is lit up. Superb work!':'Nicely balanced. Keep it going!';
   const per=[];
-  if(P==='w'){const wk=monday(Date.now());for(let i=7;i>=0;i--){const d=new Date(wk);d.setDate(d.getDate()-7*i);const t=d.getTime(),e=new Date(t);e.setDate(e.getDate()+7);per.push({l:i?d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'This week',a:t,b:e.getTime()})}}
+  if(P!=='m'){const wk=monday(Date.now());for(let i=7;i>=0;i--){const d=new Date(wk);d.setDate(d.getDate()-7*i);const t=d.getTime(),e=new Date(t);e.setDate(e.getDate()+7);per.push({l:i?d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'This week',a:t,b:e.getTime()})}}
   else for(let i=11;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1),e=new Date(d.getFullYear(),d.getMonth()+1,1);per.push({l:d.toLocaleDateString('en-GB',{month:'short',year:i>now.getMonth()?'2-digit':undefined}),a:d.getTime(),b:e.getTime()})}
   per.forEach(p=>{const s=hist.sess.filter(x=>x.ts>=p.a&&x.ts<p.b);p.m=s.reduce((a,x)=>a+x.min,0);p.p=s.reduce((a,x)=>a+ptsOf(x),0)});
   const mx=Math.max(30,...per.map(p=>p.m));
   const bars=per.map((p,i)=>`<div class="wr${i===per.length-1?' now':''}"><span>${p.l}</span><div class="gb"><i style="width:${p.m/mx*100}%"></i></div><span>${Math.round(p.m)} min</span></div>`).join('');
   const wasOpen=!!document.querySelector('.hist[open]');
-  $('wk').innerHTML=`<div class="per">${[['w','Week'],['m','Month'],['y','Year']].map(([v,t])=>`<button data-p="${v}" aria-pressed="${v===P}">${t}</button>`).join('')}</div>
-   <h2>${NAME}: ${Math.round(min)} min · ${Math.round(cur.reduce((a,x)=>a+ptsOf(x),0))} points</h2><p class="small"><b>≈ ${Math.round(cur.reduce((a,x)=>a+(x.sq||0),0))} squats</b></p><p class="small mut">${cur.length} workout${cur.length===1?'':'s'}. ${msg}</p>
-   <div class="wkg">${av}<div class="gl">${list}</div></div><div class="scl"><span>0</span><i></i><span>10 / 10</span></div>
-   <div class="mpc"><h3>Minutes and points per ${P==='w'?'week':'month'}</h3>${mpChart(per,P==='w')}<p class="lg"><i class="lm"></i>minutes <i class="lp"></i>points</p></div>`;try{chUI()}catch(e){}
+  $('wk').innerHTML=`<div class="per">${[['w','Week'],['m','Month'],['o','Overall']].map(([v,t])=>`<button data-p="${v}" aria-pressed="${v===P}">${t}</button>`).join('')}</div>
+   <h2>${NAME}: ${(Math.round(avg*10)/10).toLocaleString('en-GB')}/10</h2><p class="small mut">${P==='o'?'Last 40 days. ':''}${cur.length} workout${cur.length===1?'':'s'}. ${msg}</p>
+   <div class="wkg">${av}<div class="gl">${list}</div></div><div class="scl"><span>0</span><i></i><span>10 / 10</span></div><p class="small mut" style="margin:6px 0 0">${P==='w'?'10/10 for an area: about 3 workouts this week.':P==='m'?'10/10 for an area: about 10 workouts this month.':'Your overall level: 10/10 means that area got enough training in the last 40 days (about 14 workouts).'} Set for ${man?'a man':'a woman'}${st.exp==='new'?', new to training':st.exp==='reg'?', training regularly':''}.</p>
+   <div class="mpc"><h3>Minutes and points per ${P!=='m'?'week':'month'}</h3>${mpChart(per,P!=='m')}<p class="small mut" style="margin:2px 0 0">${P==='m'?'This month':'This week'}: ${Math.round(per[per.length-1].m)} min · ${Math.round(per[per.length-1].p)} points</p><p class="lg"><i class="lm"></i>minutes <i class="lp"></i>points</p></div>`;try{chUI()}catch(e){}
   for(const b of $('wk').querySelectorAll('.per button'))b.onclick=()=>{st.per=b.dataset.p;save();stats()};
 }
 
