@@ -1029,7 +1029,7 @@ const byId=Object.fromEntries(X.map(e=>[e.id,e]));
 /* sore spots: moves that load knees, lower back, wrists or shoulders are left out when she says so */
 const CARE={knees:'jumpsquat jacks skaters highknees burpee pjacks bss kbbss curtsy curtsybw fwdlunge lunge kblunge splitsq sidelunge sidelungebw pulse squathold stepup buttkick',
   back:'situp legraise flutter superman goodmorning snatch swing amswing oneswing clean cleanpress highpull windmill tgu twist sldl dead suitcase sumodl bentrow renegade hollow bike inchworm burpee jumpsquat jacks',
-  wrists:'hplank push kpush incline updown taps pike dips bear climb pjacks renegade burpee inchworm catcow tgu snatch clean cleanpress',
+  wrists:'hplank push kpush incline updown taps pike dips bear climb pjacks renegade burpee inchworm catcow tgu snatch clean cleanpress goblet sumo pulse thruster racksquat curtsy sidelunge kblunge press pushpress floorpress halo curl kbbug pullover windmill highpull twist fig8 aroundbody',
   shoulders:'press pushpress cleanpress thruster snatch windmill tgu halo pike dips push updown pullover highpull renegade burpee jacks'};
 for(const k in CARE)CARE[k]=new Set(CARE[k].split(' '));
 const CN={knees:'knees',back:'lower back',wrists:'wrists',shoulders:'shoulders'};
@@ -1268,6 +1268,9 @@ function build(tm,lv){
     const sqAll=seq.reduce((a,x)=>a+sqOf(x),0),sqE=e=>seq.filter(x=>x.e===e).reduce((a,x)=>a+sqOf(x),0);const cand=[...new Set(seq.filter(x=>x.r&&!x.king&&!x.isNew&&(x.e.c!=='squat'||sqAll-sqE(x.e)>=goal)&&(!['push','pull'].includes(x.e.c)||new Set(seq.filter(y=>y.r&&['push','pull'].includes(y.e.c)).map(y=>y.e)).size>(st.sex==='m'?2:1))).map(x=>x.e))].filter(e=>{const r1=seq.filter(x=>x.r===1&&x.sec===seq.find(y=>y.e===e&&y.r).sec);if(r1.length<=3)return false;const sq=r1.filter(x=>x.e.c==='squat').length-(e.c==='squat'?1:0),ot=r1.length-1-sq;return ot>=sq});
     if(!cand.length)break;const len=e=>seq.filter(x=>x.e===e&&x.r).reduce((a,x)=>a+x.w+x.rb,0);const gap=e=>Math.abs(tot-len(e)-mins*60),e=cand.sort((a,b)=>gap(a)-gap(b))[0];if(gap(e)>=tot-mins*60)break;
     for(let i=seq.length-1;i>=0;i--)if(seq[i].e===e&&seq[i].r)seq.splice(i,1)}
+  /* last safety check: no move that loads a sore spot (Go easy on, or today's check-in) gets through any path */
+  {const rep=new Map(),inS=new Set(seq.map(x=>x.e.id));for(const x of seq)if(careBad(x.e)){let a=rep.get(x.e.id);if(!a){a=shuf(X.filter(e=>e.c===x.e.c&&e.l.includes(lv)&&!nope(e.id)&&!inS.has(e.id)&&(kbPref!==0||e.t==='bw')))[0]||shuf(X.filter(e=>(['warm','cool'].includes(x.e.c)?e.c===x.e.c:MAINC.includes(e.c))&&!nope(e.id)&&!inS.has(e.id)&&e.t==='bw'))[0];if(a){rep.set(x.e.id,a);inS.add(a.id)}}if(a){x.e=a;if(x.r)x.w=wOf(a,0)}}
+    for(let i=seq.length-1;i>=0;i--)if(careBad(seq[i].e))seq.splice(i,1)}
   return seq;
 }
 /* ratings memory on this phone */
