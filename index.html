@@ -235,6 +235,46 @@ details.adj .tweak{background:none;border:0;padding:0;margin:0}
 @media(prefers-reduced-motion:reduce){.bu.go *,.chwin{animation:none!important}}
 
 .dayq .pick3{display:grid;gap:10px;margin:12px 0 6px}.dayq .pick3 button{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 14px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:17px;font-weight:800;text-align:left;cursor:pointer}.dayq .pick3 button small{display:block;font-weight:500;font-size:13px;color:var(--mut)}.dayq .pick3 .em{font-size:28px}.dayq .pick3 button[aria-pressed=true]{border-color:var(--acc)}.dayq .hurtc{margin:4px 0 10px}
+
+/* ---------- start menu + THERAPY section (calm teal, separate from training) ---------- */
+#vStart{min-height:100svh;display:flex;flex-direction:column;gap:12px}
+.stHead{display:flex;justify-content:space-between;align-items:center;gap:8px}.stHead h1{font-size:30px;margin:0}.stHead svg{width:76px;height:76px;color:var(--ink)}
+.stQ{font-size:22px;font-weight:800;margin:18px 0 4px}
+.mode{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;text-align:left;width:100%;border-radius:22px;padding:20px 18px;font:inherit;color:var(--ink);cursor:pointer;min-height:130px;border:2px solid var(--line);background:var(--card)}
+.mode b{display:block;font-size:26px;font-weight:800;line-height:1.1;margin-bottom:4px}.mode small{color:var(--mut);font-size:15px;line-height:1.35;display:block}.mode i{font-style:normal;font-size:34px;font-weight:800}
+.mode .mem{font-size:44px}
+.mtrain{border-color:color-mix(in srgb,var(--acc) 55%,var(--line));background:linear-gradient(150deg,color-mix(in srgb,var(--acc) 18%,var(--card)),var(--card) 70%)}.mtrain i{color:var(--acc)}
+.mther{border-color:#2f8f88;background:linear-gradient(150deg,rgba(79,209,197,.2),var(--card) 70%)}.mther i{color:#4fd1c5}
+.mode:focus-visible{outline:3px solid #8ff0ad;outline-offset:2px}
+.stNote{margin-top:auto;padding-top:14px}
+body.ther{--acc:#4fd1c5;--on:#03201d;--rest:#123532}
+.thHero{background:linear-gradient(160deg,rgba(79,209,197,.16),var(--card) 70%);border:1px solid #2f8f88;border-radius:20px;padding:16px}
+.thHero h3{font-size:22px;margin:0 0 6px}.thHero ol{margin:6px 0 12px}
+.safe{border-left:4px solid #ffb020;background:rgba(255,176,32,.08);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:14px}.safe b{color:#ffcf70}
+.opban{border-left:4px solid #4da3ff;background:rgba(77,163,255,.1);border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:10px}
+.plan .pt{display:flex;gap:12px;align-items:center}.plan .pt .em{font-size:38px}.plan .pt b{font-size:22px;display:block;line-height:1.15}.plan .pt small{color:var(--mut)}
+.phs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0 4px}.phs button{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:6px 4px;font:inherit;font-size:13px;cursor:pointer;min-height:52px;line-height:1.2}.phs button b{display:block;font-size:15px}.phs button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+.phd{font-size:14px;color:var(--mut);margin:6px 0 0}
+.thRow .tg .ty{color:var(--acc);font-weight:700}
+.thAreas button{min-height:40px}
+.areas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.areas button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:12px;font:inherit;font-weight:800;font-size:16px;cursor:pointer;min-height:84px;text-align:left}.areas button .em{font-size:28px}
+.areas button[aria-pressed=true]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,var(--card))}
+.rfl{display:grid;gap:8px;margin:10px 0}.rfl label{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px;cursor:pointer}.rfl input{width:22px;height:22px;flex:none;accent-color:#ff6b5b;margin-top:1px}
+.stop{border:2px solid #ff6b5b;background:rgba(255,107,91,.1);border-radius:16px;padding:14px;margin-top:10px}.stop h3{margin:0 0 6px}
+.nrs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}.nrs button{min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:800;font-size:18px;cursor:pointer}
+.nrs button:nth-child(-n+4){border-color:#2f8f6a}.nrs button:nth-child(n+5):nth-child(-n+7){border-color:#a8861f}.nrs button:nth-child(n+8){border-color:#a8432f}.nrs button[aria-pressed=true]{background:#fff;color:#17181a;border-color:#fff}
+.ptr{display:flex;align-items:flex-end;gap:6px;height:96px;margin-top:8px}.ptr div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:2px;font-size:11px;color:var(--mut)}.ptr i{display:block;width:100%;max-width:26px;border-radius:5px 5px 0 0;background:var(--acc)}.ptr i.pre{background:var(--line)}.ptr .pp2{display:flex;gap:2px;align-items:flex-end;height:72px;width:100%;justify-content:center}
+.thLeg{display:flex;gap:12px;font-size:12px;color:var(--mut);margin-top:4px}.thLeg span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:var(--acc)}.thLeg span.a::before{background:var(--line)}
+#tses{position:fixed;inset:0;display:flex;flex-direction:column;color:#fff;background:#0f2d2a;transition:background .4s;padding:calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom));z-index:6;--kbs:#4fd1c5}
+#tses[hidden]{display:none}#tses.work{background:#1a7f76}#tses.rest{background:#173a4d}#tses.done{background:#0f2d2a;overflow-y:auto}
+#tses .stage svg{color:#fff}
+.tsDose{font-size:16px;font-weight:700;opacity:.92}
+#tses.done .ctl,#tses.done .hurt,#tses.done .stage,#tses.done .phase,#tses.done .nxt,#tses.done .tsDose{display:none}
+#tsEnd{width:100%;max-width:420px;text-align:center}#tsEnd .nrs button{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}#tsEnd .nrs button[aria-pressed=true]{background:#fff;color:#17181a}
+.thAdv{background:rgba(255,255,255,.08);border-radius:14px;padding:12px;margin-top:12px;text-align:left;font-size:15px}
+.thToast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#fff;color:#17181a;border-radius:14px;padding:10px 16px;font-weight:700;font-size:15px;z-index:20;max-width:90vw;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.4)}
 </style>
 </head>
 <body>
@@ -263,8 +303,57 @@ details.adj .tweak{background:none;border:0;padding:0;margin:0}
 </ul><button class="btn big" id="helpX">Let's go 💪</button></div></div>
 <div id="sexAsk" class="ask" hidden><div class="card ob"><div class="dots"><i></i><i></i><i></i></div><div data-s="0"><h2>Welcome to Žiga's Bootcamp 💪</h2><p class="small mut">Three quick questions, so the coach builds workouts that fit you.</p><p class="small" style="margin:10px 0 0"><b>How much do you exercise now?</b></p><div class="pick" id="obExp"><button data-v="new"><span class="em">🌱</span><span><b>I'm new to this</b><small>Start with short, easy workouts</small></span></button><button data-v="some"><span class="em">🚶</span><span><b>Now and then</b><small>A few times a month</small></span></button><button data-v="reg"><span class="em">🏃</span><span><b>Regularly</b><small>Most weeks</small></span></button></div></div><div data-s="1" hidden><h2>Anything that needs care?</h2><p class="small mut">The coach leaves out moves that load these. Tap all that apply. You can change it any time in Customize.</p><div class="qchips" data-care><button data-c="knees">Knees</button><button data-c="back">Lower back</button><button data-c="wrists">Wrists</button><button data-c="shoulders">Shoulders</button></div><div class="nav2"><button class="lnk" data-ob="0">‹ Back</button><button class="btn sm" id="obNext" data-ob="2">Nothing, next</button></div></div><div data-s="2" hidden><h2>Who is training?</h2><p class="small mut">This sets the exercise mix. You can change it any time in Customize.</p><p class="small" style="margin:12px 0 4px"><b>Kettlebells you have (kg)</b>, tap all:</p><div class="qchips kbc" data-kb><button data-k="0">No weights</button><button data-k="2">2</button><button data-k="4">4</button><button data-k="6">6</button><button data-k="8">8</button><button data-k="12">12</button><button data-k="16">16</button><button data-k="20">20</button><button data-k="24">24</button><button data-k="30">30+</button></div><div class="src two" style="margin-top:12px"><button data-v="w">Woman</button><button data-v="m">Man</button></div><div class="nav2"><button class="lnk" data-ob="1">‹ Back</button></div></div></div></div>
 <div id="resAsk" class="ask" hidden><div class="card"><h2>Continue your workout?</h2><p class="small" id="resTxt"></p><button class="btn big" id="resYes">Continue where I stopped</button><button class="lnk" id="resNo" style="display:block;margin:8px auto 0">No, end it and keep what I did</button></div></div>
+<!-- START MENU: train or therapy -->
+<script>window.__mode='start';window.__trainPend=null;window.__trainBoot=function(f){if(window.__mode==='train')f();else window.__trainPend=f};</script>
+<main class="view" id="vStart">
+  <div class="stHead"><h1>Žiga's Bootcamp</h1><div id="stFig"></div></div>
+  <p class="stQ">What are you here for today?</p>
+  <button class="mode mtrain" id="goTrain"><span class="mem">💪</span><span><b>Train</b><small>Kettlebell and bodyweight workouts, belts and challenges</small></span><i>›</i></button>
+  <button class="mode mther" id="goTher"><span class="mem">🩺</span><span><b>Therapy</b><small>Gentle exercises for pain, stiffness and recovery after an injury or surgery</small></span><i>›</i></button>
+  <p class="small mut stNote">Two separate sections: therapy exercises never mix into your workouts, and your belt and history stay apart.</p>
+</main>
+
+<!-- THERAPY HOME -->
+<section class="view" id="vTher" hidden>
+  <div class="vtop"><button class="back" id="thBack" aria-label="Back to the start menu">‹</button><h2>Therapy</h2><button class="btn ghost sm" id="thLibBtn">Library</button></div>
+  <div id="thBody"></div>
+</section>
+
+<!-- THERAPY CHECK-IN -->
+<section class="view" id="vTherQ" hidden>
+  <div class="vtop"><button class="back" id="thQBack" aria-label="Back">‹</button><h2 id="thQT">Check-in</h2></div>
+  <div class="ob"><div class="dots" id="thDots"><i></i><i></i><i></i><i></i></div></div>
+  <div id="thQ"></div>
+</section>
+
+<!-- THERAPY LIBRARY -->
+<section class="view" id="vTherLib" hidden>
+  <div class="vtop"><button class="back" id="thLBack" aria-label="Back">‹</button><h2>Therapy library</h2></div>
+  <div class="qchips thAreas" id="thLF"></div>
+  <input id="thLQ" class="search" placeholder="Search, e.g. knee, stretch, band" autocomplete="off">
+  <div id="thLib"></div>
+</section>
+
+<!-- THERAPY SESSION -->
+<div id="tses" hidden aria-live="polite">
+  <div class="top"><span id="tsSec"></span><span id="tsCount"></span><button class="x" id="tsX" aria-label="End session">×</button></div>
+  <div class="prog"><i id="tsProg"></i></div>
+  <div class="mid" id="tsMid">
+    <div class="phase" id="tsPhase">GET READY</div>
+    <div class="clock" id="tsClock">10</div>
+    <div class="exn" id="tsName"></div>
+    <div class="tsDose" id="tsDose"></div>
+    <div class="stage" id="tsStage"></div>
+    <div class="cue" id="tsCue"></div>
+    <button class="hurt" id="tsHurt">😣 Sharp pain · skip this one</button>
+    <div class="nxt" id="tsNext"></div>
+    <div id="tsEnd" hidden></div>
+  </div>
+  <div class="ctl" id="tsCtl"><button id="tsPrev" aria-label="Previous exercise">⏮</button><button class="pp" id="tsPP">Pause</button><button id="tsSkip" aria-label="Next">⏭</button></div>
+</div>
+<div id="thPain" class="ask" hidden><div class="card"><h2>Before you start</h2><p class="small">How much does it hurt <b>right now</b>? 0 = no pain, 10 = worst imaginable.</p><div class="nrs" id="thPainN"></div><p class="small mut" style="margin-top:10px">During the exercises, mild discomfort up to about 3 out of 10 is fine if it settles soon after. Sharp, stabbing or increasing pain means stop.</p><button class="lnk" id="thPainX" style="display:block;margin:4px auto 0">Not now</button></div></div>
 <!-- HOME: pick time and level, press Start -->
-<main class="view" id="vHome">
+<main class="view" id="vHome" hidden>
   <div class="hhead"><div><h1>Žiga's Bootcamp</h1><button class="wkline" id="homeWk" data-go="vHist"></button></div><div id="heroFig"></div></div>
   <button class="rankc" id="rank"></button>
   <section class="today" id="today" aria-label="Today's workout">
@@ -281,6 +370,7 @@ details.adj .tweak{background:none;border:0;padding:0;margin:0}
   <nav class="nav"><button data-go="vCustom">Customize</button><button data-go="vLib">Library</button><button data-go="vHist">History</button></nav>
   <button class="lnk helpb" id="helpBtn">ⓘ How to use</button>
   <button class="lnk helpb" id="shareBtn">📲 Share the app</button>
+  <button class="lnk helpb" id="toMenu">🩺 Therapy · back to the start menu</button>
 </main>
 
 <div id="chg" class="sheet" hidden><div class="pane" role="dialog" aria-label="Change today's workout"><div class="grab"></div>
@@ -1410,7 +1500,7 @@ function askSex(){if(st.sex)return;const ob=$('sexAsk');ob.hidden=false;
     for(const x of $('obExp').children)x.setAttribute('aria-pressed',String(x===b));setTimeout(()=>go(1),200)};
   for(const b of ob.querySelectorAll('[data-ob]'))b.onclick=()=>go(+b.dataset.ob);
   for(const b of ob.querySelectorAll('.src button'))b.onclick=()=>{st.sex=b.dataset.v;save();ob.hidden=true;seg('sexSeg','sex');applySex();regen()}}
-(async()=>{let done=false;const fin=()=>{if(done)return;done=true;askSex();setTimeout(()=>{try{resumeCheck()}catch(e){console.error(e)}try{askOnOpen()}catch(e){}},0)};const tmo=setTimeout(fin,st.sex?0:6000);
+(async()=>{let done=false;const fin=()=>{if(done)return;done=true;(window.__trainBoot||(f=>f()))(()=>{askSex();setTimeout(()=>{try{resumeCheck()}catch(e){console.error(e)}try{askOnOpen()}catch(e){}},0)})};const tmo=setTimeout(fin,st.sex?0:6000);
   try{if(!window.claude||!window.claude.use)throw 0;const [db,us]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!us)throw 0;
     const id=await us.id();if(!id)throw 0;const ref=db.doc('data/users/'+id+'/state');let snap=await ref.get();
     const d=snap?(typeof snap.data==='function'?snap.data():snap):null,lts=+(localStorage.getItem('kbcTs')||0);
@@ -1676,7 +1766,7 @@ function checkIn(start){if(start&&(dayAsked||curSaved)){begin();return}let hc=[]
   a.querySelector('[data-f=fresh]').onclick=()=>go('fresh');a.querySelector('[data-f=tired]').onclick=()=>go('tired');
   a.querySelector('[data-f=hurt]').onclick=e=>{e.currentTarget.setAttribute('aria-pressed','true');hp.hidden=false};
   $('dayGo').onclick=()=>go('hurt',hc);$('daySkip').onclick=()=>{a.hidden=true;dayAsked=true;if(start)begin()};$('dayX').onclick=()=>{a.hidden=true};a.hidden=false}
-function askOnOpen(){if(run||!$('sexAsk').hidden||!$('resAsk').hidden||!$('beltUp').hidden)return;if(!st.sex)return;dayAsked=false;
+function askOnOpen(){if(window.__mode&&window.__mode!=='train')return;if(run||!$('sexAsk').hidden||!$('resAsk').hidden||!$('beltUp').hidden)return;if(!st.sex)return;dayAsked=false;
   /* each open starts clean: the last answer (tired, sore spot) no longer applies until you answer again */
   const had=dayNow()&&['tired','hurt'].includes(dayNow().f);st.day=null;save();if(had)regen();checkIn(false)}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>5*6e4){hidAt=0;try{askOnOpen()}catch(e){}}});
@@ -1810,6 +1900,424 @@ stats();mountPlan('pn2');
 if('serviceWorker' in navigator&&location.protocol==='https:'){let had=!!navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js').then(r=>{r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')r.update().catch(()=>{})})}).catch(()=>{});
   navigator.serviceWorker.addEventListener('controllerchange',()=>{const ses=document.getElementById('ses');if(had&&!(ses&&ses.classList.contains('on')))location.reload();had=true})}
+</script>
+<script>
+/* ---------- THERAPY: data (separate from training; never mixed into workouts) ----------
+ a: areas; ph: phases it fits [from,to] (1 calm it down, 2 build it up, 3 make it strong)
+ ty: mob (mobility), iso (isometric), str (strength), bal (balance), str2 (stretch), ner (nerve glide), brt (breathing), fn (function)
+ r reps, s sets, h hold seconds, sd 1 = each side, eq equipment, p poses (same stick-figure format as the training library) */
+const TH_P=(()=>{
+ const S="50,13 50,24 50,52 50,38 50,53 _ _ 50,72 50,92 _ _";
+ const SF="50,13 50,24 50,52 44,38 44,53 56,38 56,53 47,72 47,92 53,72 53,92";
+ const C="bn26,68,30",SEAT="44,27 44,38 44,64 50,52 60,58 _ _ 64,66 64,91 _ _ "+C;
+ const SUP="14,84 24,88 50,88 36,90 46,90 _ _ 64,70 72,92 _ _",SUPF="12,86 22,88 50,88 36,90 48,90 _ _ 70,88 90,88 _ _",SUP1="14,84 24,88 50,88 36,90 46,90 _ _ 70,88 90,88 64,70 72,92";
+ const PRN="88,85 78,88 48,88 70,90 82,90 _ _ 28,88 8,88 _ _",FOUR="80,60 72,66 42,66 72,78 72,91 _ _ 42,90 22,91 _ _",SIDE="12,80 22,84 50,86 34,80 44,86 _ _ 70,86 90,88 _ _";
+ return{S,SF,C,SEAT,SUP,SUPF,SUP1,PRN,FOUR,SIDE,
+  heel:"50,9 50,20 50,48 50,34 50,49 _ _ 50,68 50,88 _ _",
+  sqA:"50,13 50,24 50,52 58,32 68,32 _ _ 50,72 50,92 _ _",sqB:"53,20 51,31 44,58 58,40 68,40 _ _ 58,74 50,92 _ _",
+  seatF:"44,27 44,38 44,64 52,44 60,40 _ _ 64,66 64,91 _ _ bn22,68,30",standC:"60,13 58,24 56,52 64,34 72,34 _ _ 58,72 62,92 _ _ bn22,68,30",
+  stepA:"40,13 40,24 40,52 40,38 40,53 _ _ 52,62 64,78 40,72 40,92 bn58,80,32",stepB:"64,-1 64,10 64,38 64,24 64,39 _ _ 66,58 66,78 60,58 54,74 bn58,80,32",
+  bal:"50,13 50,24 50,52 40,36 32,44 60,36 68,44 50,72 50,92 60,64 56,80",tand:"50,13 50,24 50,52 50,38 50,53 _ _ 47,72 44,92 53,72 56,92",
+  marA:"50,13 50,24 50,52 56,37 62,46 44,37 40,50 62,54 62,74 50,72 50,92",marB:"50,13 50,24 50,52 44,37 40,50 56,37 62,46 50,72 50,92 62,54 62,74",
+  abd:"50,13 50,24 50,52 44,38 44,53 56,38 56,53 60,70 68,89 47,72 47,92",hext:"52,13 51,24 50,52 56,38 62,46 _ _ 42,71 34,89 50,72 50,92",hcurl:"50,13 50,24 50,52 56,38 62,46 _ _ 50,72 32,64 50,72 50,92",
+  calf:"64,16 60,26 48,54 70,28 80,26 _ _ 60,72 62,92 38,72 28,92",calf2:"62,18 58,28 48,56 68,30 78,28 _ _ 58,74 60,92 44,74 34,92",
+  hfA:"48,22 48,33 46,62 50,46 50,60 _ _ 66,64 66,92 32,90 14,92",hfB:"52,24 52,35 52,64 56,48 56,62 _ _ 70,66 68,92 36,90 18,92",
+  hamA:"44,27 44,38 44,64 50,52 60,58 _ _ 64,70 82,80 62,66 62,91 "+C,hamB:"62,32 56,40 44,64 64,54 74,64 _ _ 64,70 82,80 62,66 62,91 "+C,
+  laq:"44,27 44,38 44,64 50,52 58,62 _ _ 64,66 84,62 64,66 64,91 "+C,
+  pendA:"74,34 66,40 42,52 66,54 66,68 74,48 80,56 46,72 46,92 _ _ bn72,58,24",pendB:"74,34 66,40 42,52 70,53 76,66 74,48 80,56 46,72 46,92 _ _ bn72,58,24",
+  armF:"50,13 50,24 50,52 60,26 70,28 _ _ 50,72 50,92 _ _",armUp:"50,13 50,24 50,52 54,12 56,0 _ _ 50,72 50,92 _ _",armSide:"50,13 50,24 50,52 38,30 28,36 _ _ 50,72 50,92 _ _",
+  erA:"50,13 50,24 50,52 50,38 60,38 _ _ 50,72 50,92 _ _",erB:"50,13 50,24 50,52 50,38 56,30 _ _ 50,72 50,92 _ _",
+  rowA:"50,13 50,24 50,52 58,36 68,34 _ _ 50,72 50,92 _ _",rowB:"50,13 50,22 50,52 42,36 52,32 _ _ 50,72 50,92 _ _",
+  pecA:"50,13 50,24 50,52 40,26 40,14 _ _ 50,72 50,92 _ _",pecB:"55,14 54,25 50,52 44,26 44,14 _ _ 52,72 52,92 _ _",
+  tuckA:"46,27 44,38 44,64 50,52 60,58 _ _ 64,66 64,91 _ _ "+C,tuckB:"41,28 43,38 44,64 50,52 60,58 _ _ 64,66 64,91 _ _ "+C,
+  tiltB:"38,30 44,38 44,64 50,52 60,58 _ _ 64,66 64,91 _ _ "+C,lookB:"48,28 44,38 44,64 50,52 60,58 _ _ 64,66 64,91 _ _ "+C,
+  shrug:"44,26 44,34 44,64 50,48 60,56 _ _ 64,66 64,91 _ _ "+C,
+  wrA:"44,27 44,38 44,64 54,50 66,50 _ _ 64,66 64,91 _ _ "+C,wrB:"44,27 44,38 44,64 54,50 66,44 _ _ 64,66 64,91 _ _ "+C,wrC:"44,27 44,38 44,64 54,50 66,56 _ _ 64,66 64,91 _ _ "+C,
+  ankA:"44,27 44,38 44,64 50,52 60,58 _ _ 64,66 80,74 64,66 64,91 "+C,ankB:"44,27 44,38 44,64 50,52 60,58 _ _ 64,66 82,80 64,66 64,91 "+C,
+  thxA:"44,27 44,38 44,64 46,26 38,22 _ _ 64,66 64,91 _ _ "+C,thxB:"36,28 40,38 44,64 40,26 32,24 _ _ 64,66 64,91 _ _ "+C,
+  rotB:"44,27 46,38 44,64 56,44 50,40 _ _ 64,66 64,91 _ _ "+C,
+  slumpA:"52,34 48,42 44,64 54,54 60,60 _ _ 64,66 64,91 _ _ "+C,slumpB:"48,26 46,38 44,64 54,54 60,60 _ _ 64,66 84,62 64,66 64,91 "+C,
+  bridge:"14,84 24,88 52,74 36,90 46,90 _ _ 68,68 74,92 _ _",tilt:"14,84 24,88 50,87 36,90 46,90 _ _ 64,70 72,92 _ _ q37,92",breath:"14,84 24,88 50,88 36,82 40,80 _ _ 64,70 72,92 _ _ q37,80",
+  k2c:"14,84 24,88 50,88 34,80 42,70 _ _ 42,70 58,64 64,70 72,92",k2c2:"14,84 24,88 50,88 34,80 42,70 _ _ 40,72 56,64 42,70 58,66",
+  rotL:"14,84 24,88 50,88 36,90 46,90 _ _ 68,80 76,92 66,84 74,92",
+  curlA:"14,84 24,88 50,88 30,92 44,90 _ _ 64,70 72,92 70,88 90,88",curlB:"17,77 26,83 50,88 30,92 44,90 _ _ 64,70 72,92 70,88 90,88",
+  dbA:"12,86 22,88 50,88 22,76 22,64 _ _ 52,68 68,66 _ _",dbB:"12,86 22,88 50,88 9,88 1,86 22,76 22,64 70,86 90,86 52,68 68,66",
+  bird:"80,60 72,66 42,66 84,62 96,60 72,78 72,91 24,64 6,62 42,90 22,91",cat:"76,70 72,64 42,66 72,78 72,91 _ _ 42,90 22,91 _ _ q57,52",cow:"84,56 72,68 42,66 72,78 72,91 _ _ 42,90 22,91 _ _ q57,76",
+  child:"76,86 66,82 38,80 80,88 92,90 _ _ 56,90 32,92 _ _",
+  press:"80,60 72,70 48,86 73,81 74,91 _ _ 28,88 8,88 _ _",sphinx:"82,70 72,78 46,88 72,90 86,91 _ _ 26,88 6,88 _ _",
+  prY:"88,84 78,88 48,88 88,84 98,80 _ _ 28,88 8,88 _ _",prY2:"88,82 78,86 48,88 88,78 98,72 _ _ 28,88 8,88 _ _",
+  prK:"88,85 78,88 48,88 70,90 82,90 _ _ 28,88 30,68 28,88 8,88",prH:"88,85 78,88 48,88 70,90 82,90 _ _ 28,84 8,80 28,88 8,88",
+  spA:"16,80 24,84 50,90 24,90 36,91 _ _ 68,90 84,91 _ _",spB:"16,70 24,78 50,82 24,90 36,91 _ _ 68,89 84,90 _ _",
+  sabd:"12,80 22,84 50,86 34,80 44,86 _ _ 70,78 88,70 70,87 90,89",
+  clA:"12,80 22,84 48,86 34,80 44,86 _ _ 64,84 56,90 64,88 56,91",clB:"12,80 22,84 48,86 34,80 44,86 _ _ 62,72 56,90 64,88 56,91",
+  bookA:"12,80 22,84 48,86 34,86 46,86 _ _ 62,74 70,90 _ _",bookB:"12,80 22,84 48,86 16,76 8,70 _ _ 62,74 70,90 _ _",
+  hslide:"12,86 22,88 50,88 36,90 48,90 _ _ 64,72 76,90 70,88 90,88",slr:"14,84 24,88 50,88 36,90 46,90 _ _ 68,80 86,72 64,70 72,92",
+  qset:"14,84 24,88 50,88 36,90 46,90 _ _ 70,89 90,89 64,70 72,92",
+  saqA:"12,86 22,88 50,88 36,90 48,90 _ _ 68,82 84,90 70,88 90,88",saqB:"12,86 22,88 50,88 36,90 48,90 _ _ 68,82 88,80 70,88 90,88",
+  wpA:"70,20 66,30 46,56 74,32 84,30 _ _ 40,74 34,92 _ _",wpB:"76,24 72,32 48,58 74,40 84,30 _ _ 40,74 34,92 _ _",
+  wsit:"40,16 40,27 40,56 40,40 42,54 _ _ 58,60 58,90 _ _",
+  side:"50,13 50,24 50,52 44,38 44,53 56,38 56,53 44,72 40,92 56,72 60,92"
+ }})();
+const TH_X=[
+ /* ===== LOWER BACK ===== */
+ {id:'brth',n:'Belly breathing',a:['back','neck','gen','hip'],ph:[1,3],ty:'brt',r:8,s:1,eq:'none',p:[TH_P.SUP,TH_P.breath],d:['Lie on your back, knees bent, one hand on your belly.','Breathe in slowly through the nose, let the belly rise.','Breathe out slowly through the mouth, let the body go heavy.'],tip:'Slow and calm. 4 seconds in, 6 seconds out.',why:'Calm breathing lowers muscle guarding and makes pain feel less threatening.'},
+ {id:'ptilt',n:'Pelvic tilts',a:['back'],ph:[1,2],ty:'mob',r:10,s:2,eq:'none',p:[TH_P.SUP,TH_P.tilt],d:['Lie on your back, knees bent, feet flat.','Gently flatten your lower back into the floor by tilting the pelvis.','Relax back to the start. Small, smooth movement.'],tip:'Move only as far as is comfortable.',why:'Gentle movement of the lower spine eases stiffness without load.'},
+ {id:'k2c',n:'Knee to chest',a:['back','hip'],ph:[1,2],ty:'str2',h:20,r:3,sd:1,eq:'none',p:[TH_P.SUP,TH_P.k2c],d:['Lie on your back, knees bent.','Hold one knee with both hands and gently pull it towards your chest.','Hold, breathe, then lower slowly. Change sides.'],tip:'Relaxed shoulders and neck. Pull gently.',why:'Gently stretches the lower back and the back of the hip.',x:['hip:op']},
+ {id:'dk2c',n:'Double knee to chest',a:['back'],ph:[1,2],ty:'str2',h:20,r:3,eq:'none',p:[TH_P.SUP,TH_P.k2c2],d:['Lie on your back, knees bent.','Bring one knee, then the other, towards your chest.','Hold both knees and rock gently. Lower one leg at a time.'],tip:'Good first thing in the morning for a stiff back.',why:'Flexion often eases back stiffness and some types of back pain.',x:['back:sci']},
+ {id:'ltr',n:'Lower trunk rotation',a:['back','hip'],ph:[1,2],ty:'mob',r:10,s:2,eq:'none',p:[TH_P.SUP,TH_P.rotL],d:['Lie on your back, knees bent and together.','Let both knees fall slowly to one side, shoulders stay down.','Bring them back to the middle and go to the other side.'],tip:'Small range first. Grow it as it eases.',why:'Rotation mobility for the lower back, very low load.'},
+ {id:'catcow',n:'Cat–cow',a:['back','ubk','neck'],ph:[1,3],ty:'mob',r:10,s:2,eq:'none',p:[TH_P.cat,TH_P.cow],d:['On hands and knees, hands under shoulders, knees under hips.','Round your back up like a cat, chin to chest.','Then let the belly sink and look slightly up. Move slowly.'],tip:'Move with your breath: out to round, in to arch.',why:'Mobilises the whole spine segment by segment.'},
+ {id:'child',n:'Child\'s pose',a:['back','ubk','shoulder'],ph:[1,3],ty:'str2',h:30,r:3,eq:'none',p:[TH_P.FOUR,TH_P.child],d:['Start on hands and knees.','Sit your hips back towards your heels, arms reaching forward.','Rest your forehead down and breathe into your back.'],tip:'Knees wide if your hips or knees feel tight.',why:'Relaxing stretch for the back and shoulders.',x:['knee:op','hip:op']},
+ {id:'mckenzie',n:'Prone press-up',a:['back'],ph:[1,3],ty:'mob',r:10,s:2,eq:'none',p:[TH_P.PRN,TH_P.press],d:['Lie on your stomach, hands under your shoulders.','Push your upper body up, hips and belly stay relaxed on the floor.','Lower slowly. Go a little higher each time if it feels better.'],tip:'Good sign: leg pain moves up towards the back. Bad sign: it spreads down the leg, then stop.',why:'Repeated extension (McKenzie method) helps many people with disc-type back pain.'},
+ {id:'sphinx',n:'Sphinx',a:['back'],ph:[1,2],ty:'str2',h:30,r:3,eq:'none',p:[TH_P.PRN,TH_P.sphinx],d:['Lie on your stomach.','Prop yourself up on your forearms, elbows under the shoulders.','Relax the belly and lower back. Breathe.'],tip:'Gentler first step before the full press-up.',why:'A held, gentle extension for the lower back.'},
+ {id:'brace',n:'Tummy bracing',a:['back','hip'],ph:[1,2],ty:'iso',h:10,r:10,eq:'none',p:[TH_P.SUP,TH_P.tilt],d:['Lie on your back, knees bent.','Gently tighten your lower tummy as if zipping up tight trousers.','Keep breathing normally. Hold, then relax.'],tip:'About a third of full effort, not a full squeeze.',why:'Motor-control exercise: evidence shows it helps chronic low back pain.'},
+ {id:'bridge',n:'Glute bridge',a:['back','hip','knee'],ph:[1,3],ty:'str',r:10,s:2,eq:'none',p:[TH_P.SUP,TH_P.bridge],d:['Lie on your back, knees bent, feet hip-width.','Squeeze your buttocks and lift your hips until body is in line.','Hold 2 seconds, lower slowly.'],tip:'Push through the heels. No arching in the lower back.',why:'Strong glutes take load off the lower back and knees.'},
+ {id:'birddog',n:'Bird dog',a:['back','hip','ubk'],ph:[2,3],ty:'str',r:8,s:2,sd:1,eq:'none',p:[TH_P.FOUR,TH_P.bird],d:['On hands and knees, back flat.','Reach one arm forward and the opposite leg back.','Hold 3 seconds, keep the hips level. Return and swap.'],tip:'Start with only the leg, or only the arm, if this wobbles.',why:'One of the core-stability moves studied by back researchers (McGill \'big three\').'},
+ {id:'curlup',n:'Gentle curl-up',a:['back'],ph:[2,3],ty:'str',h:8,r:6,s:2,eq:'none',p:[TH_P.curlA,TH_P.curlB],d:['Lie on your back, one knee bent, one leg straight. Hands under the low back.','Lift head and shoulders a little, neck long.','Hold and breathe. Lower slowly.'],tip:'Tiny lift. The low back stays still.',why:'Trains the front core without bending the spine (McGill curl-up).'},
+ {id:'sidepk',n:'Side plank from knees',a:['back','hip','shoulder'],ph:[2,3],ty:'iso',h:15,r:4,sd:1,eq:'none',p:[TH_P.spA,TH_P.spB],d:['Lie on your side, elbow under the shoulder, knees bent.','Lift your hips so the body is straight from head to knees.','Hold and breathe. Lower slowly. Change sides.'],tip:'Too hard? Do it leaning on a wall standing up.',why:'Side core strength protects the back (McGill \'big three\').'},
+ {id:'deadbug',n:'Dead bug',a:['back'],ph:[2,3],ty:'str',r:8,s:2,sd:1,eq:'none',p:[TH_P.dbA,TH_P.dbB],d:['Lie on your back, arms up, knees at 90 degrees above the hips.','Slowly lower one arm back and the opposite leg towards the floor.','Back stays flat on the floor. Return and swap.'],tip:'Only go as far as your low back stays down.',why:'Core control while the limbs move.'},
+ {id:'sciglide',n:'Sciatic nerve glide',a:['back'],ph:[1,2],ty:'ner',r:10,s:2,sd:1,eq:'chair',p:[TH_P.slumpA,TH_P.slumpB],d:['Sit tall on a chair.','Straighten one knee while you look up.','Bend the knee as you look down. Smooth, no stretch pain.'],tip:'This is a glide, not a stretch. A light tingle is OK, pain is not.',why:'Nerve gliding can ease leg pain from an irritated sciatic nerve.'},
+ {id:'piri',n:'Seated buttock stretch',a:['back','hip'],ph:[1,3],ty:'str2',h:30,r:3,sd:1,eq:'chair',p:[TH_P.SEAT,TH_P.hamB],d:['Sit on a chair, ankle on the opposite knee.','Sit tall, then lean forward from the hips.','Feel a stretch deep in the buttock. Hold and change sides.'],tip:'Push the top knee gently down for more stretch.',why:'Eases a tight piriformis and buttock, common with back and hip pain.',x:['hip:op']},
+ {id:'hamst',n:'Hamstring stretch on a chair',a:['back','knee','hip','gen'],ph:[1,3],ty:'str2',h:30,r:3,sd:1,eq:'chair',p:[TH_P.hamA,TH_P.hamB],d:['Sit at the front edge of a chair, one leg straight, heel on the floor.','Sit tall and lean forward from the hips.','Feel the back of the thigh. Hold and change.'],tip:'Back stays straight, don\'t reach for the toes.',why:'Tight hamstrings pull on the pelvis and lower back.'},
+ {id:'hflex',n:'Half-kneeling hip flexor stretch',a:['back','hip'],ph:[1,3],ty:'str2',h:30,r:3,sd:1,eq:'none',p:[TH_P.hfA,TH_P.hfB],d:['Kneel on one knee (cushion under it), other foot in front.','Squeeze the back buttock and push the hips gently forward.','Feel the stretch at the front of the back hip. Hold and change.'],tip:'Hold a chair for balance.',why:'Long sitting tightens the hip flexors, which pull on the lower back.',x:['knee:op']},
+ {id:'walk',n:'Walking',a:['back','knee','hip','gen','ankle'],ph:[1,3],ty:'fn',h:300,r:1,eq:'none',p:[TH_P.marA,TH_P.marB],d:['Walk at an easy, comfortable pace.','Stand tall, let the arms swing.','Start with 5 minutes. Add a minute or two each day.'],tip:'Several short walks a day beat one long painful one.',why:'Walking is one of the best treatments for back pain and knee and hip arthritis.'},
+ {id:'hinge',n:'Hip hinge practice',a:['back','hip'],ph:[2,3],ty:'fn',r:10,s:2,eq:'none',p:[TH_P.S,"76,36 68,42 42,54 58,52 46,56 _ _ 48,72 50,92 _ _"],d:['Stand tall, hands on the hips, knees soft.','Push the hips back, the chest goes forward with a flat back.','Squeeze the glutes and stand up.'],tip:'This is how to bend and lift safely every day.',why:'Teaches safe bending, so lifting stops feeding back pain.'},
+ {id:'sts',n:'Sit to stand',a:['back','knee','hip','gen'],ph:[1,3],ty:'fn',r:10,s:2,eq:'chair',p:[TH_P.seatF,TH_P.standC],d:['Sit at the front of a firm chair, feet hip-width.','Lean forward, push through the feet and stand up.','Sit down slowly and with control.'],tip:'Use your hands on the thighs or armrests if needed. A higher chair makes it easier.',why:'The most useful everyday strength move. A key test of leg strength in older adults.'},
+ /* ===== NECK ===== */
+ {id:'chin',n:'Chin tucks',a:['neck','ubk'],ph:[1,3],ty:'iso',h:5,r:10,eq:'chair',p:[TH_P.tuckA,TH_P.tuckB],d:['Sit tall, look straight ahead.','Gently glide your chin straight back (make a double chin).','Hold, then relax. Don\'t tip the head down.'],tip:'Can be done lying down with the head on a pillow too.',why:'Strengthens the deep neck flexors, a proven exercise for neck pain.'},
+ {id:'nrot',n:'Neck turns',a:['neck'],ph:[1,2],ty:'mob',r:10,s:1,sd:1,eq:'chair',p:[TH_P.tuckA,TH_P.lookB],d:['Sit tall, shoulders relaxed.','Slowly turn your head to look over one shoulder.','Return to the middle and turn to the other side.'],tip:'Go only into the pain-free range. It grows with practice.',why:'Gentle range-of-motion keeps the neck moving and eases stiffness.'},
+ {id:'ntilt',n:'Neck side bend',a:['neck'],ph:[1,2],ty:'mob',r:10,s:1,sd:1,eq:'chair',p:[TH_P.tuckA,TH_P.tiltB],d:['Sit tall and look ahead.','Tip your ear slowly towards your shoulder.','Back to the middle, then the other side.'],tip:'Shoulders stay down, don\'t lift them to the ear.',why:'Restores side-bending range.'},
+ {id:'utrap',n:'Upper trapezius stretch',a:['neck','shoulder'],ph:[1,3],ty:'str2',h:30,r:3,sd:1,eq:'chair',p:[TH_P.tuckA,TH_P.tiltB],d:['Sit tall, hold the chair seat with one hand.','Tip your head away from that side, ear to the shoulder.','For more, gently add the other hand on your head. Hold and swap.'],tip:'Mild stretch only. Never pull hard on the neck.',why:'Relaxes the muscle that often gets tight with desk work and stress.'},
+ {id:'levs',n:'Levator scapulae stretch',a:['neck'],ph:[1,3],ty:'str2',h:30,r:3,sd:1,eq:'chair',p:[TH_P.tuckA,"48,34 44,38 44,64 50,52 60,58 _ _ 64,66 64,91 _ _ bn26,68,30"],d:['Sit tall, hold the chair with one hand.','Turn your head 45 degrees away and look down towards your armpit.','Hold gently and swap sides.'],tip:'You feel it at the back and side of the neck.',why:'Eases the muscle that causes the classic stiff neck.'},
+ {id:'roll',n:'Shoulder rolls',a:['neck','shoulder','ubk','gen'],ph:[1,3],ty:'mob',r:10,s:2,eq:'none',p:[TH_P.tuckA,TH_P.shrug],d:['Sit or stand tall, arms relaxed.','Lift the shoulders up, roll them back and down.','Make slow, big circles.'],tip:'Mostly backwards circles.',why:'Loosens neck and shoulder muscles.'},
+ {id:'niso',n:'Neck isometrics',a:['neck'],ph:[1,2],ty:'iso',h:6,r:5,eq:'none',p:[TH_P.tuckA,TH_P.tuckA],d:['Sit tall. Place your palm on your forehead.','Push head into the hand, hand pushes back, nothing moves.','Hold, relax. Repeat at the back and each side of the head.'],tip:'Gentle force, about a quarter of your strength.',why:'Strengthens neck muscles with no movement, safe even when sore.'},
+ {id:'nflexl',n:'Neck flexor lift',a:['neck'],ph:[2,3],ty:'str',h:5,r:8,s:2,eq:'none',p:[TH_P.SUP,"17,80 25,86 50,88 36,90 46,90 _ _ 64,70 72,92 _ _"],d:['Lie on your back, knees bent.','Tuck your chin, then lift your head just off the floor.','Hold, lower slowly.'],tip:'Chin stays tucked the whole time.',why:'Builds endurance in the deep neck flexors (stage after chin tucks).'},
+ {id:'mednerve',n:'Arm nerve glide',a:['neck','wrist'],ph:[1,2],ty:'ner',r:10,s:1,sd:1,eq:'none',p:[TH_P.armSide,"48,14 50,24 50,52 38,30 28,30 _ _ 50,72 50,92 _ _"],d:['Stand, arm out to the side, palm up, elbow bent.','Straighten the elbow and bend the wrist back while you tip the head away.','Return together. Smooth, no pain.'],tip:'A light tingle is OK. Stop if it stays.',why:'Gliding the median nerve can ease arm tingling from neck or wrist (carpal tunnel).'},
+ /* ===== UPPER BACK & POSTURE ===== */
+ {id:'thx',n:'Chair back extension',a:['ubk','neck'],ph:[1,3],ty:'mob',r:10,s:2,eq:'chair',p:[TH_P.thxA,TH_P.thxB],d:['Sit on a chair with a backrest, hands behind the head.','Lean back over the top of the backrest, look slightly up.','Return. Move the bend point a bit higher if you can.'],tip:'Elbows forward if the shoulders complain.',why:'Restores extension of the upper back, which reduces strain on the neck.'},
+ {id:'openbk',n:'Open book',a:['ubk','shoulder'],ph:[1,3],ty:'mob',r:8,s:2,sd:1,eq:'none',p:[TH_P.bookA,TH_P.bookB],d:['Lie on your side, knees bent, arms straight in front.','Open the top arm up and over, following it with your eyes.','Let the chest turn, then close the book again. Swap sides.'],tip:'Pillow under the head. Knees stay together.',why:'Mobilises the upper back in rotation.'},
+ {id:'seatrot',n:'Seated twist',a:['ubk','back','gen'],ph:[1,3],ty:'mob',r:8,s:2,sd:1,eq:'chair',p:[TH_P.SEAT,TH_P.rotB],d:['Sit tall, arms crossed on the chest.','Turn your upper body slowly to one side.','Back to the middle, then to the other side.'],tip:'Hips stay facing forward.',why:'Keeps the spine turning freely, important for daily life.'},
+ {id:'squeeze',n:'Shoulder blade squeeze',a:['ubk','neck','shoulder'],ph:[1,3],ty:'iso',h:5,r:10,eq:'none',p:[TH_P.rowA,TH_P.rowB],d:['Sit or stand tall, arms by your sides.','Squeeze your shoulder blades back and down.','Hold, then relax.'],tip:'Don\'t shrug. Think "shoulders in back pockets".',why:'Activates the muscles that hold good posture.'},
+ {id:'wangel',n:'Wall angels',a:['ubk','shoulder','neck'],ph:[2,3],ty:'mob',r:10,s:2,eq:'wall',p:[TH_P.pecA,TH_P.armUp],d:['Stand with your back and head against a wall.','Arms in a W shape against the wall.','Slide them up as far as you can keep contact, then down.'],tip:'Small range is fine. Back of the head stays on the wall.',why:'Improves posture and shoulder blade control.'},
+ {id:'pec',n:'Doorway chest stretch',a:['ubk','shoulder','neck'],ph:[1,3],ty:'str2',h:30,r:3,eq:'none',p:[TH_P.pecA,TH_P.pecB],d:['Stand in a doorway, forearms on the frame, elbows at shoulder height.','Step one foot through and lean gently forward.','Feel the stretch across the chest. Hold.'],tip:'Lower the elbows if you feel any pinching in the shoulder.',why:'Tight chest muscles pull the shoulders forward.'},
+ {id:'prY',n:'Prone Y raise',a:['ubk','shoulder'],ph:[2,3],ty:'str',r:10,s:2,eq:'none',p:[TH_P.prY,TH_P.prY2],d:['Lie on your stomach, arms forward in a Y, thumbs up.','Lift your arms off the floor by squeezing the shoulder blades.','Hold 2 seconds and lower slowly.'],tip:'Forehead on a small towel. Neck stays long.',why:'Strengthens the lower trapezius, key for posture and shoulder health.'},
+ {id:'bandpa',n:'Band pull-apart',a:['ubk','shoulder'],ph:[2,3],ty:'str',r:12,s:2,eq:'band',p:[TH_P.armF,TH_P.armSide],d:['Hold a light band in front at shoulder height.','Pull the band apart by squeezing the shoulder blades.','Return slowly.'],tip:'Arms almost straight, shoulders down.',why:'Strengthens the upper back muscles that balance hours of sitting.'},
+ /* ===== SHOULDER ===== */
+ {id:'pend',n:'Pendulum',a:['shoulder'],ph:[1,2],ty:'mob',r:10,s:2,sd:1,eq:'chair',p:[TH_P.pendA,TH_P.pendB],d:['Lean on a table with your good arm, let the sore arm hang down.','Rock your body so the arm swings gently in small circles.','Change direction halfway.'],tip:'The arm is relaxed, the body makes it move.',why:'Classic first exercise after shoulder injury or surgery (Codman). Moves the joint with almost no muscle effort.'},
+ {id:'tslide',n:'Table slides',a:['shoulder'],ph:[1,2],ty:'mob',r:10,s:2,eq:'chair',p:["44,27 44,38 44,64 56,46 66,48 _ _ 64,66 64,91 _ _ bn26,68,30","52,32 50,40 44,64 64,42 78,42 _ _ 64,66 64,91 _ _ bn26,68,30"],d:['Sit next to a table, hand on a towel on the table.','Slide the hand forward, letting your body lean with it.','Slide back. Gradually reach further.'],tip:'A slick towel or cloth helps the slide.',why:'Assisted forward elevation, safe early after injury or surgery.'},
+ {id:'wwalk',n:'Wall finger walk',a:['shoulder'],ph:[1,2],ty:'mob',r:8,s:2,eq:'wall',p:[TH_P.armF,TH_P.armUp],d:['Face a wall, fingertips on the wall at chest height.','Walk the fingers up as high as is comfortable.','Hold a moment, then walk back down.'],tip:'Mark your highest point and try to beat it next week.',why:'Gentle active-assisted range for stiff or frozen shoulders.'},
+ {id:'stick',n:'Stick or towel lift',a:['shoulder'],ph:[1,2],ty:'mob',r:10,s:2,eq:'towel',p:[TH_P.SUP,"14,84 24,88 50,88 16,74 10,66 _ _ 64,70 72,92 _ _"],d:['Lie on your back, hold a stick or rolled towel with both hands.','Use the good arm to help lift both arms overhead.','Lower slowly.'],tip:'Lying down is the easiest position for a stiff shoulder.',why:'Active-assisted elevation keeps the joint from stiffening.'},
+ {id:'xbody',n:'Cross-body stretch',a:['shoulder'],ph:[1,3],ty:'str2',h:30,r:3,sd:1,eq:'none',p:[TH_P.armF,"50,13 50,24 50,52 56,26 46,26 _ _ 50,72 50,92 _ _"],d:['Bring one arm across your chest.','With the other hand, gently pull it closer at the elbow.','Hold, feel the back of the shoulder. Swap.'],tip:'Keep the shoulder down, away from the ear.',why:'Stretches the back of the shoulder capsule, often tight in impingement.'},
+ {id:'towelir',n:'Towel behind the back',a:['shoulder'],ph:[2,3],ty:'str2',h:20,r:3,sd:1,eq:'towel',p:[TH_P.S,"50,13 50,24 50,52 46,40 42,30 _ _ 50,72 50,92 _ _"],d:['Hold a towel over one shoulder with the top hand.','The sore arm holds the other end behind your back.','Pull the towel up gently with the top hand. Hold.'],tip:'Gentle. This one can be tender with frozen shoulder.',why:'Restores internal rotation, the hand-behind-back movement.'},
+ {id:'isoer',n:'Isometric outward press',a:['shoulder'],ph:[1,2],ty:'iso',h:30,r:4,sd:1,eq:'wall',p:[TH_P.erA,TH_P.erA],d:['Stand next to a door frame, elbow bent 90 degrees at your side.','Press the back of the wrist outwards into the frame. Nothing moves.','Hold at a medium effort, then rest.'],tip:'Pain should stay at 3/10 or lower and calm down after.',why:'Isometrics can ease tendon pain and keep the rotator cuff working.'},
+ {id:'isoab',n:'Isometric side press',a:['shoulder'],ph:[1,2],ty:'iso',h:30,r:4,sd:1,eq:'wall',p:[TH_P.SF,TH_P.SF],d:['Stand side-on to a wall, arm by your side, elbow bent.','Press the elbow out into the wall. Nothing moves.','Hold at medium effort, then rest.'],tip:'Towel between elbow and wall for comfort.',why:'Pain-easing isometric for the rotator cuff.'},
+ {id:'erband',n:'Band outward rotation',a:['shoulder'],ph:[2,3],ty:'str',r:12,s:3,sd:1,eq:'band',p:[TH_P.erA,TH_P.erB],d:['Hold a band, elbow at your side bent 90 degrees, rolled towel under the arm.','Rotate the forearm outwards, elbow stays at your side.','Return slowly over 3 seconds.'],tip:'Slow on the way back is where the work is.',why:'Rotator cuff strengthening is first-line care for shoulder pain.'},
+ {id:'erside',n:'Side-lying outward rotation',a:['shoulder'],ph:[2,3],ty:'str',r:12,s:3,sd:1,eq:'none',p:[TH_P.SIDE,"12,80 22,84 50,86 34,82 34,72 _ _ 70,86 90,88 _ _"],d:['Lie on your good side, top elbow bent at 90 degrees, rolled towel under it.','Rotate the forearm up towards the ceiling.','Lower slowly.'],tip:'Add a water bottle when 15 reps get easy.',why:'Strengthens the external rotators, one of the best-studied shoulder exercises.'},
+ {id:'irband',n:'Band inward rotation',a:['shoulder'],ph:[2,3],ty:'str',r:12,s:3,sd:1,eq:'band',p:[TH_P.erB,TH_P.erA],d:['Band fixed to the side, elbow at your side bent 90 degrees.','Pull the forearm in towards your belly.','Return slowly.'],tip:'Keep the elbow tucked in.',why:'Balanced rotator cuff strength.'},
+ {id:'scap',n:'Scaption raise',a:['shoulder'],ph:[2,3],ty:'str',r:10,s:3,sd:1,eq:'bottle',p:[TH_P.S,TH_P.armF],d:['Stand, thumbs up, arms angled slightly forward (in a V).','Raise the arms to shoulder height.','Lower slowly over 3 seconds.'],tip:'Start without weight, add a water bottle later. Stop at shoulder height.',why:'Strengthens the shoulder in its strongest plane.'},
+ {id:'wslide',n:'Wall slide',a:['shoulder','ubk'],ph:[2,3],ty:'mob',r:10,s:2,eq:'wall',p:[TH_P.armF,TH_P.armUp],d:['Face a wall, forearms on the wall, little fingers touching it.','Slide the forearms up the wall, shoulder blades wrap around.','Slide back down slowly.'],tip:'Lean in slightly. Don\'t shrug.',why:'Trains the serratus anterior, which keeps the shoulder blade moving well.'},
+ {id:'wpush',n:'Wall push-up',a:['shoulder','gen','ubk'],ph:[2,3],ty:'str',r:10,s:2,eq:'wall',p:[TH_P.wpA,TH_P.wpB],d:['Hands on a wall at shoulder height, step back a little.','Bend the elbows and bring your chest towards the wall.','Push back. At the end push a little further to spread the shoulder blades.'],tip:'Step further back to make it harder.',why:'Safe upper body strength for shoulders, and for older adults.'},
+ {id:'rowband',n:'Band row',a:['shoulder','ubk'],ph:[2,3],ty:'str',r:12,s:3,eq:'band',p:[TH_P.rowA,TH_P.rowB],d:['Band fixed in front at chest height, hold both ends.','Pull the elbows back, squeeze the shoulder blades.','Return slowly.'],tip:'Chest up, shoulders down.',why:'Shoulder blade strength supports a healthy shoulder.'},
+ /* ===== KNEE ===== */
+ {id:'apump',n:'Ankle pumps',a:['knee','ankle','hip','gen'],ph:[1,1],ty:'mob',r:20,s:2,eq:'none',p:[TH_P.ankA,TH_P.ankB],d:['Sit or lie with the legs straight.','Pull the toes up towards you, then point them away.','Keep a steady rhythm.'],tip:'After surgery, do these every hour you are awake.',why:'Pumps blood through the calf and helps prevent clots after surgery.'},
+ {id:'qset',n:'Quad sets',a:['knee'],ph:[1,2],ty:'iso',h:5,r:10,s:2,sd:1,eq:'towel',p:[TH_P.SUP1,TH_P.qset],d:['Sit or lie with the leg straight, small rolled towel under the knee.','Tighten the thigh and press the back of the knee into the towel.','Hold, then relax.'],tip:'Watch the kneecap move up. That means it is working.',why:'Wakes up the quadriceps, usually the first exercise after knee injury or surgery.'},
+ {id:'hslide',n:'Heel slides',a:['knee','hip'],ph:[1,2],ty:'mob',r:10,s:2,sd:1,eq:'none',p:[TH_P.SUPF,TH_P.hslide],d:['Lie on your back, legs straight.','Slide one heel towards your bottom, bending the knee.','Slide it back out slowly.'],tip:'A plastic bag under the heel makes it slide easier.',why:'Restores knee bend after injury or surgery.'},
+ {id:'slr',n:'Straight leg raise',a:['knee','hip'],ph:[1,3],ty:'str',r:10,s:2,sd:1,eq:'none',p:[TH_P.SUP1,TH_P.slr],d:['Lie on your back, other knee bent.','Tighten the thigh of the straight leg, then lift it to the height of the other knee.','Lower slowly.'],tip:'If the knee bends while you lift, do more quad sets first.',why:'Strengthens the thigh without bending the knee.'},
+ {id:'saq',n:'Short arc quads',a:['knee'],ph:[1,2],ty:'str',r:10,s:2,sd:1,eq:'towel',p:[TH_P.saqA,TH_P.saqB],d:['Lie down with a rolled towel or pillow under the knee.','Straighten the knee to lift the heel.','Hold 3 seconds, lower slowly.'],tip:'Fully straighten at the top.',why:'Works the last part of knee straightening, often weak after injury.'},
+ {id:'laq',n:'Seated knee extension',a:['knee','gen'],ph:[1,3],ty:'str',r:10,s:2,sd:1,eq:'chair',p:[TH_P.SEAT,TH_P.laq],d:['Sit tall on a chair.','Straighten one knee and hold 3 seconds.','Lower slowly.'],tip:'Add an ankle weight or bag later in phase 3.',why:'Quadriceps strength is the strongest link to less knee pain in arthritis.'},
+ {id:'kslide',n:'Seated knee bend',a:['knee'],ph:[1,2],ty:'mob',r:10,s:2,sd:1,eq:'chair',p:[TH_P.SEAT,"44,27 44,38 44,64 50,52 60,58 _ _ 64,66 56,90 64,66 64,91 bn26,68,30"],d:['Sit on a chair, foot on the floor.','Slide the foot back under the chair to bend the knee more.','Hold a few seconds, then slide forward.'],tip:'Use the other foot to push it back gently for more bend.',why:'Regains knee bending after surgery or a stiff knee.'},
+ {id:'tke',n:'Band knee straightening',a:['knee'],ph:[2,3],ty:'str',r:12,s:3,sd:1,eq:'band',p:["50,13 50,24 50,52 50,38 50,53 _ _ 54,72 50,92 50,72 50,92",TH_P.S],d:['Band around the back of the knee, fixed to something in front.','Start with the knee slightly bent.','Straighten the knee against the band. Hold 2 seconds.'],tip:'Heel stays on the floor.',why:'Terminal knee extension, a standard rehab step after ACL and meniscus injury.'},
+ {id:'minisq',n:'Mini squat',a:['knee','hip','gen'],ph:[2,3],ty:'str',r:10,s:3,eq:'chair',p:[TH_P.sqA,TH_P.sqB],d:['Stand holding a chair back, feet hip-width.','Bend the knees a little (about a quarter squat).','Stand up straight, squeeze the thighs.'],tip:'Knees point over the toes. Go deeper only if pain stays low.',why:'Builds leg strength through a pain-free range.'},
+ {id:'wsit',n:'Wall sit',a:['knee'],ph:[2,3],ty:'iso',h:30,r:4,eq:'wall',p:[TH_P.S,TH_P.wsit],d:['Back against a wall, feet a step forward.','Slide down until the knees bend a little (not too deep).','Hold, then slide up.'],tip:'Shallow is enough. Pain should stay low.',why:'Isometric knee exercise that often eases kneecap pain.'},
+ {id:'stepup',n:'Step-up',a:['knee','hip','gen'],ph:[2,3],ty:'str',r:10,s:2,sd:1,eq:'step',p:[TH_P.stepA,TH_P.stepB],d:['Stand in front of a low step, hold a rail.','Step up with one foot and straighten up fully.','Step down slowly with the other foot.'],tip:'Start with a low step (10–15 cm).',why:'Functional strength for stairs and walking.'},
+ {id:'stepdn',n:'Slow step-down',a:['knee'],ph:[3,3],ty:'str',r:8,s:3,sd:1,eq:'step',p:[TH_P.stepB,TH_P.stepA],d:['Stand on a low step on one leg, hold a rail.','Slowly lower the other heel towards the floor.','Touch lightly and push back up.'],tip:'Knee stays over the middle toes, doesn\'t fall inwards.',why:'Controlled knee strength, key for kneecap pain.'},
+ {id:'hcurl',n:'Standing knee curl',a:['knee'],ph:[1,3],ty:'str',r:10,s:2,sd:1,eq:'chair',p:[TH_P.S,TH_P.hcurl],d:['Stand holding a chair back.','Bend one knee, bringing the heel towards your bottom.','Lower slowly.'],tip:'Thighs stay side by side.',why:'Hamstring strength and knee bend.'},
+ {id:'pkb',n:'Lying knee bend',a:['knee'],ph:[1,2],ty:'mob',r:10,s:2,sd:1,eq:'none',p:[TH_P.PRN,TH_P.prK],d:['Lie on your stomach.','Bend one knee, bringing the heel towards your bottom.','Lower slowly.'],tip:'Use a towel around the ankle to help pull gently.',why:'Regains knee bend.'},
+ {id:'quadst',n:'Standing thigh stretch',a:['knee','hip'],ph:[2,3],ty:'str2',h:30,r:3,sd:1,eq:'chair',p:[TH_P.S,TH_P.hcurl],d:['Stand holding a chair, bend one knee.','Hold the ankle and bring the heel towards your bottom.','Knees together, hips forward. Hold.'],tip:'Use a towel around the ankle if you can\'t reach.',why:'Eases a tight quadriceps that presses the kneecap.'},
+ {id:'kneeext',n:'Knee straightening stretch',a:['knee'],ph:[1,2],ty:'str2',h:60,r:3,sd:1,eq:'chair',p:[TH_P.laq,TH_P.laq],d:['Sit, rest your heel on another chair, knee unsupported.','Let the knee sag straight. Relax the thigh.','Hold, breathe.'],tip:'Common after surgery: the knee must get fully straight.',why:'A fully straight knee is needed for normal walking after injury or surgery.'},
+ /* ===== HIP ===== */
+ {id:'clam',n:'Clamshell',a:['hip','knee','back'],ph:[1,3],ty:'str',r:12,s:2,sd:1,eq:'none',p:[TH_P.clA,TH_P.clB],d:['Lie on your side, hips and knees bent, feet together.','Keep the feet touching and lift the top knee.','Lower slowly. Don\'t let the hips roll back.'],tip:'Add a band around the knees in phase 3.',why:'Hip abductor strength helps knee pain (kneecap) and hip pain.',x:['hip:gtps']},
+ {id:'sabd',n:'Side-lying leg lift',a:['hip','knee'],ph:[2,3],ty:'str',r:10,s:2,sd:1,eq:'none',p:[TH_P.SIDE,TH_P.sabd],d:['Lie on your side, bottom knee bent, top leg straight.','Lift the top leg up, slightly behind you, toes forward.','Lower slowly.'],tip:'Lead with the heel. Don\'t roll back.',why:'Strengthens the gluteus medius, the main hip stabiliser.'},
+ {id:'hipabd',n:'Standing leg to the side',a:['hip','gen','knee'],ph:[1,3],ty:'str',r:10,s:2,sd:1,eq:'chair',p:[TH_P.SF,TH_P.abd],d:['Stand tall, holding a chair.','Lift one leg out to the side, toes forward.','Lower slowly. Body stays upright.'],tip:'Small lift is enough. No leaning.',why:'Hip strength for walking and balance. Safe after hip replacement.'},
+ {id:'hipext',n:'Standing leg back',a:['hip','back','gen'],ph:[1,3],ty:'str',r:10,s:2,sd:1,eq:'chair',p:[TH_P.S,TH_P.hext],d:['Stand facing a chair, hold the back.','Move one straight leg back, squeeze the buttock.','Return slowly. Don\'t arch the back.'],tip:'Small movement, big squeeze.',why:'Glute strength for walking and standing up.'},
+ {id:'isoabd',n:'Isometric hip press',a:['hip'],ph:[1,2],ty:'iso',h:30,r:4,eq:'band',p:[TH_P.SUP,TH_P.SUP],d:['Lie on your back, knees bent, band or belt around the knees.','Push the knees out against the band. Nothing moves.','Hold at medium effort, then rest.'],tip:'Good for side-of-hip pain that is too sore for leg lifts.',why:'Isometric loading eases gluteal tendon pain (side of the hip).'},
+ {id:'hipbr2',n:'Bridge with band',a:['hip','knee','back'],ph:[2,3],ty:'str',r:12,s:3,eq:'band',p:[TH_P.SUP,TH_P.bridge],d:['Band just above the knees, lie on your back, knees bent.','Push knees out and lift the hips.','Hold 2 seconds, lower slowly.'],tip:'Feel it in the buttocks, not the back.',why:'Combines glute bridge with hip abduction.'},
+ {id:'sbridge',n:'Single-leg bridge',a:['hip','knee','back'],ph:[3,3],ty:'str',r:8,s:3,sd:1,eq:'none',p:[TH_P.SUP,"14,84 24,88 52,74 36,90 46,90 _ _ 68,64 88,60 68,68 74,92"],d:['Lie on your back, one knee bent, other leg straight up in line with the thigh.','Lift the hips with the bent leg.','Lower slowly, keep the hips level.'],tip:'Hold the level line: imagine cups of tea on your hips.',why:'Progression for glute strength.'},
+ {id:'fig4',n:'Figure-4 stretch lying',a:['hip','back'],ph:[1,3],ty:'str2',h:30,r:3,sd:1,eq:'none',p:[TH_P.SUP,TH_P.k2c],d:['Lie on your back, cross one ankle over the opposite knee.','Pull the lower thigh towards you.','Feel it deep in the buttock. Hold and swap.'],tip:'Head stays on the floor.',why:'Stretches the hip rotators.',x:['hip:op','hip:gtps']},
+ {id:'butterfly',n:'Butterfly stretch',a:['hip'],ph:[1,3],ty:'str2',h:30,r:3,eq:'none',p:["44,40 46,51 50,82 56,68 64,78 _ _ 66,76 56,90 _ _","50,44 52,54 50,82 58,70 64,80 _ _ 68,80 56,90 _ _"],d:['Sit, soles of the feet together, knees out.','Sit tall and let the knees fall gently.','Lean forward slightly for more. Hold.'],tip:'Sit on a cushion if your back rounds.',why:'Stretches the inner thigh and groin.',x:['hip:op']},
+ {id:'hipcirc',n:'Standing hip circles',a:['hip','gen'],ph:[1,2],ty:'mob',r:8,s:2,sd:1,eq:'chair',p:[TH_P.S,TH_P.marA],d:['Stand holding a chair.','Lift one knee and draw slow circles with it.','Change direction, then swap legs.'],tip:'Small circles first.',why:'Gentle hip mobility.',x:['hip:op']},
+ {id:'side',n:'Side steps',a:['hip','gen','knee'],ph:[2,3],ty:'fn',r:10,s:2,sd:1,eq:'none',p:[TH_P.SF,TH_P.side],d:['Stand tall, knees soft.','Step sideways 10 steps, then come back.','Hold a kitchen counter if needed.'],tip:'Add a band around the ankles in phase 3.',why:'Trains hip strength and balance in a daily movement.'},
+ /* ===== ANKLE & FOOT ===== */
+ {id:'abc',n:'Ankle alphabet',a:['ankle'],ph:[1,2],ty:'mob',r:1,s:2,sd:1,eq:'chair',p:[TH_P.ankA,TH_P.ankB],d:['Sit with the leg straight, heel resting on the floor.','Write the alphabet in the air with your big toe.','Move only the ankle.'],tip:'Big, slow letters.',why:'Restores ankle movement in all directions after a sprain.'},
+ {id:'circ',n:'Ankle circles',a:['ankle','gen'],ph:[1,2],ty:'mob',r:10,s:2,sd:1,eq:'chair',p:[TH_P.ankA,TH_P.ankB],d:['Sit, lift one foot slightly.','Draw slow circles with the foot.','Change direction.'],tip:'Can be done many times a day.',why:'Keeps the ankle mobile.'},
+ {id:'towel',n:'Towel scrunches',a:['ankle'],ph:[1,2],ty:'str',r:10,s:2,sd:1,eq:'towel',p:[TH_P.SEAT,TH_P.SEAT],d:['Sit, foot flat on a towel on the floor.','Scrunch the towel towards you with your toes.','Spread it out again and repeat.'],tip:'Heel stays on the floor.',why:'Strengthens the small foot muscles that support the arch.'},
+ {id:'calfst',n:'Calf stretch at the wall',a:['ankle','knee','gen'],ph:[1,3],ty:'str2',h:30,r:3,sd:1,eq:'wall',p:[TH_P.calf,TH_P.calf2],d:['Hands on a wall, one foot back, heel down, knee straight.','Lean forward until you feel the calf.','Hold. Then bend the back knee a little for the lower calf.'],tip:'Back foot points straight forward.',why:'Calf flexibility matters for Achilles and heel pain.'},
+ {id:'hraise',n:'Heel raises',a:['ankle','gen','knee'],ph:[2,3],ty:'str',r:12,s:3,eq:'chair',p:[TH_P.S,TH_P.heel],d:['Stand holding a chair, feet hip-width.','Rise up onto your toes.','Lower slowly over 3 seconds.'],tip:'Progress to one leg in phase 3.',why:'Calf strength for walking, balance and ankle stability.'},
+ {id:'sheel',n:'Single-leg heel raise',a:['ankle'],ph:[3,3],ty:'str',r:10,s:3,sd:1,eq:'chair',p:[TH_P.bal,"50,9 50,20 50,48 40,32 32,40 60,32 68,40 50,68 50,88 60,60 56,76"],d:['Stand on one leg, light touch on a wall.','Rise up onto the toes.','Lower slowly over 3 seconds.'],tip:'Full height every rep.',why:'Builds calf and Achilles strength.'},
+ {id:'eccen',n:'Eccentric heel drops',a:['ankle'],ph:[2,3],ty:'str',r:15,s:3,sd:1,eq:'step',p:[TH_P.heel,"50,15 50,26 50,54 50,40 50,55 _ _ 50,74 50,94 _ _"],d:['Stand with the balls of the feet on a step, hold a rail.','Rise up on both feet, then put the weight onto the sore leg.','Lower that heel slowly below the step (3 seconds). Repeat.'],tip:'Some discomfort is OK (up to 5/10) if it settles by the next morning.',why:'The Alfredson protocol, well-studied for Achilles tendon pain.'},
+ {id:'toeraise',n:'Toe raises',a:['ankle','gen'],ph:[1,3],ty:'str',r:12,s:2,eq:'chair',p:[TH_P.S,"49,13 49,24 50,52 50,38 50,53 _ _ 50,72 50,92 _ _"],d:['Stand holding a chair.','Lift your toes and the front of the feet off the floor.','Lower slowly.'],tip:'Stand tall, don\'t stick the bottom out.',why:'Strengthens the shin muscles; helps prevent tripping.'},
+ {id:'bandev',n:'Band ankle outward push',a:['ankle'],ph:[2,3],ty:'str',r:12,s:3,sd:1,eq:'band',p:[TH_P.ankA,TH_P.ankB],d:['Sit with the leg straight, band around the foot, fixed to the side.','Turn the foot outward against the band.','Return slowly. Do the inward direction too.'],tip:'Only the foot moves, not the whole leg.',why:'Peroneal strength prevents repeated ankle sprains.'},
+ {id:'bal1',n:'Single-leg balance',a:['ankle','knee','hip','gen'],ph:[2,3],ty:'bal',h:30,r:3,sd:1,eq:'chair',p:[TH_P.S,TH_P.bal],d:['Stand next to a chair or counter.','Lift one foot and balance on the other.','Touch the chair if needed.'],tip:'Harder: eyes closed or a cushion under the foot, only with support nearby.',why:'Balance training reduces repeat ankle sprains and falls.'},
+ {id:'pfroll',n:'Foot rolling',a:['ankle'],ph:[1,3],ty:'mob',h:60,r:2,sd:1,eq:'ball',p:[TH_P.SEAT,TH_P.SEAT],d:['Sit with a ball or cold water bottle under the foot.','Roll it from the heel to the toes.','Press as firmly as is comfortable.'],tip:'A frozen bottle helps in the morning.',why:'Eases plantar heel pain (plantar fasciitis).'},
+ {id:'pfst',n:'Plantar fascia stretch',a:['ankle'],ph:[1,3],ty:'str2',h:30,r:3,sd:1,eq:'chair',p:[TH_P.SEAT,TH_P.ankA],d:['Sit, cross the sore foot over the other knee.','Pull the toes back towards the shin.','Feel the stretch along the arch. Hold.'],tip:'Do it before the first steps of the morning.',why:'Specific stretch shown to help plantar heel pain.'},
+ /* ===== WRIST, HAND & ELBOW ===== */
+ {id:'wflex',n:'Wrist bends',a:['wrist'],ph:[1,2],ty:'mob',r:10,s:2,sd:1,eq:'none',p:[TH_P.wrB,TH_P.wrC],d:['Rest the forearm on a table, hand over the edge.','Bend the wrist up, then down.','Slowly, in the comfortable range.'],tip:'Warm water first helps a stiff wrist.',why:'Restores wrist movement after a fracture or cast.'},
+ {id:'wprosup',n:'Palm up, palm down',a:['wrist'],ph:[1,2],ty:'mob',r:10,s:2,sd:1,eq:'none',p:[TH_P.wrA,TH_P.wrA],d:['Elbow at your side, bent 90 degrees.','Turn the palm up, then down.','Hold a hammer or a bottle later to make it harder.'],tip:'Elbow stays tucked at your side.',why:'Forearm rotation is needed for nearly every daily task.'},
+ {id:'tglide',n:'Tendon glides',a:['wrist'],ph:[1,3],ty:'mob',r:10,s:1,sd:1,eq:'none',p:[TH_P.wrA,TH_P.wrA],d:['Start with the fingers straight.','Move through: hook fist, full fist, flat fist (tabletop).','Return to straight. Smooth and slow.'],tip:'Good morning routine for stiff hands.',why:'Keeps finger tendons sliding freely, helps carpal tunnel and stiffness.'},
+ {id:'wfst',n:'Wrist flexor stretch',a:['wrist'],ph:[1,3],ty:'str2',h:30,r:3,sd:1,eq:'none',p:[TH_P.armF,TH_P.armF],d:['Arm straight in front, palm up.','With the other hand, gently bend the fingers and wrist down and back.','Hold.'],tip:'Gentle stretch on the inner forearm.',why:'Eases golfer\'s elbow and forearm tightness.'},
+ {id:'west',n:'Wrist extensor stretch',a:['wrist'],ph:[1,3],ty:'str2',h:30,r:3,sd:1,eq:'none',p:[TH_P.armF,TH_P.armF],d:['Arm straight in front, palm down.','Gently bend the wrist down with the other hand.','Hold.'],tip:'Make a soft fist for more stretch.',why:'Eases tennis elbow (outer elbow) pain.'},
+ {id:'grip',n:'Grip squeeze',a:['wrist','gen'],ph:[1,3],ty:'str',h:5,r:10,s:2,sd:1,eq:'ball',p:[TH_P.wrA,TH_P.wrA],d:['Hold a soft ball or rolled towel.','Squeeze it firmly, hold 5 seconds.','Relax fully.'],tip:'Medium squeeze only if the elbow is sore.',why:'Grip strength for daily tasks; also a marker of overall health.'},
+ {id:'eccwr',n:'Slow wrist lowering',a:['wrist'],ph:[2,3],ty:'str',r:15,s:3,sd:1,eq:'bottle',p:[TH_P.wrB,TH_P.wrC],d:['Forearm on a table, palm down, holding a water bottle.','Use the other hand to lift the wrist up.','Lower the bottle slowly by yourself over 4 seconds.'],tip:'Mild pain (up to 3–4/10) is OK if it settles within a day.',why:'Eccentric wrist extension is one of the best-studied treatments for tennis elbow.'},
+ {id:'isowr',n:'Isometric wrist press',a:['wrist'],ph:[1,2],ty:'iso',h:30,r:4,sd:1,eq:'none',p:[TH_P.wrA,TH_P.wrA],d:['Forearm on a table, palm down.','Push the back of the hand up into your other hand. Nothing moves.','Hold at medium effort.'],tip:'Pain-easing first step for tennis elbow.',why:'Isometrics often reduce tendon pain right away.'},
+ {id:'thumb',n:'Thumb touches',a:['wrist','gen'],ph:[1,3],ty:'mob',r:10,s:1,sd:1,eq:'none',p:[TH_P.wrA,TH_P.wrA],d:['Touch the tip of the thumb to each fingertip in turn.','Make an O each time.','Then open the hand wide.'],tip:'Great for arthritic hands.',why:'Keeps the thumb and fingers mobile and coordinated.'},
+ {id:'spread',n:'Finger spread with a band',a:['wrist'],ph:[2,3],ty:'str',r:12,s:2,sd:1,eq:'band',p:[TH_P.wrA,TH_P.wrA],d:['Put a rubber band around your fingers.','Spread the fingers apart against the band.','Return slowly.'],tip:'Use two bands when this gets easy.',why:'Balances grip strength with the hand openers.'},
+ /* ===== GENERAL: stiffness, balance, older adults ===== */
+ {id:'smarch',n:'Seated march',a:['gen','hip','knee'],ph:[1,2],ty:'mob',r:20,s:2,eq:'chair',p:[TH_P.SEAT,"44,27 44,38 44,64 50,52 60,58 _ _ 62,56 66,82 64,66 64,91 bn26,68,30"],d:['Sit tall on a chair.','Lift one knee, then the other, like marching.','Swing the arms too.'],tip:'A good warm-up on stiff days.',why:'Gets the blood moving and the hips working without standing.'},
+ {id:'march',n:'Marching in place',a:['gen','hip'],ph:[2,3],ty:'fn',h:60,r:2,eq:'chair',p:[TH_P.marA,TH_P.marB],d:['Stand next to a counter.','March on the spot, knees up.','Swing the arms.'],tip:'Hold the counter for safety.',why:'Leg strength and coordination for walking.'},
+ {id:'tandem',n:'Heel-to-toe stand',a:['gen','ankle'],ph:[2,3],ty:'bal',h:20,r:3,sd:1,eq:'chair',p:[TH_P.S,TH_P.tand],d:['Stand at a counter.','Put one foot directly in front of the other, heel touching toes.','Hold the counter lightly, let go when you can.'],tip:'Always have support within reach.',why:'Part of the Otago programme, proven to reduce falls in older adults.'},
+ {id:'tandwalk',n:'Heel-to-toe walk',a:['gen'],ph:[3,3],ty:'bal',r:10,s:2,eq:'chair',p:[TH_P.tand,TH_P.tand],d:['Walk along a counter.','Place each heel directly in front of the other toes.','10 steps, turn, walk back.'],tip:'Eyes forward, not at your feet.',why:'Dynamic balance training from the Otago falls programme.'},
+ {id:'backwalk',n:'Backward walking',a:['gen','knee'],ph:[2,3],ty:'bal',r:10,s:2,eq:'chair',p:[TH_P.marB,TH_P.marA],d:['Stand next to a counter.','Walk backwards 10 steps, then forwards.','Hold the counter if needed.'],tip:'Make sure the path is clear.',why:'Balance and leg control. Also eases knee pain for some.'},
+ {id:'armr',n:'Arm raises',a:['gen','shoulder'],ph:[1,3],ty:'mob',r:10,s:2,eq:'none',p:[TH_P.S,TH_P.armUp],d:['Sit or stand tall.','Raise both arms forward and up as high as is comfortable.','Lower slowly.'],tip:'Breathe in on the way up.',why:'Keeps the shoulders moving freely.'},
+ {id:'reachup',n:'Side reach',a:['gen','back','ubk'],ph:[1,3],ty:'str2',h:15,r:3,sd:1,eq:'none',p:[TH_P.SF,"50,13 50,24 50,52 46,10 44,-2 56,38 56,53 47,72 47,92 53,72 53,92"],d:['Stand tall, feet hip-width.','Reach one arm up and over to the side.','Hold, breathe, return. Swap.'],tip:'Don\'t lean forward.',why:'Stretches the side of the trunk.'},
+ {id:'chairstand',n:'Chair stands for strength',a:['gen'],ph:[2,3],ty:'str',r:10,s:3,eq:'chair',p:[TH_P.seatF,TH_P.standC],d:['Sit on a firm chair, arms crossed on the chest.','Stand up fully, then sit down slowly over 3 seconds.','Repeat.'],tip:'Count how many you do in 30 seconds and track it.',why:'The 30-second chair stand is a standard test of leg strength in older adults.'}
+];
+/* areas, causes, red flags. keys: the core of the plan for that cause (in order); filled up from the area pool when short. */
+const TH_A={
+ back:{n:'Lower back',em:'🦴',
+  c:{gen:{n:'Pain without a clear cause',d:'Non-specific back pain, sitting a lot, stiffness',k:['brth','ptilt','ltr','catcow','brace','bridge','birddog','curlup','sidepk','hinge','walk','sts','hflex','hamst']},
+     sci:{n:'Pain going down the leg',d:'Sciatica, disc, tingling in the leg',k:['brth','sphinx','mckenzie','sciglide','ptilt','brace','walk','bridge','birddog','sidepk']},
+     inj:{n:'After lifting or a sudden move',d:'Strain, "my back went"',k:['brth','ptilt','ltr','k2c','catcow','walk','brace','bridge','birddog','hinge','curlup']},
+     age:{n:'Stiff with age or arthritis',d:'Morning stiffness, wear and tear',k:['dk2c','ltr','catcow','child','seatrot','bridge','sts','walk','hamst','birddog','reachup']},
+     op:{n:'After back surgery',d:'Disc or spine operation',k:['brth','apump','brace','ptilt','walk','bridge','sts','birddog'],op:1}},
+  rf:['Numbness around the groin or buttocks (saddle area)','New trouble controlling the bladder or bowels','Weakness in a leg that is getting worse']},
+ neck:{n:'Neck',em:'🧣',
+  c:{desk:{n:'Desk or phone posture',d:'Tight neck after work, headaches',k:['chin','roll','nrot','squeeze','utrap','levs','thx','pec','wangel','prY']},
+     stiff:{n:'Stiff neck, age or arthritis',d:'Hard to turn the head',k:['chin','nrot','ntilt','roll','niso','thx','squeeze','utrap']},
+     inj:{n:'After whiplash or an injury',d:'Car accident, fall',k:['brth','chin','nrot','ntilt','niso','roll','squeeze','nflexl']},
+     arm:{n:'Pain or tingling into the arm',d:'Pinched nerve',k:['chin','mednerve','squeeze','roll','thx','niso']}},
+  rf:['Dizziness, double vision or trouble speaking or swallowing','Numbness or weakness in both arms or clumsy walking','Neck pain after a serious accident or fall']},
+ ubk:{n:'Upper back & posture',em:'🪑',
+  c:{post:{n:'Rounded shoulders, desk work',d:'Upper back aches after sitting',k:['thx','openbk','squeeze','pec','wangel','prY','bandpa','catcow','chin']},
+     stiff:{n:'Stiff upper back',d:'Hard to stand tall or twist',k:['catcow','thx','openbk','seatrot','child','squeeze','reachup']}},
+  rf:['Pain in the chest, or pain with shortness of breath','Pain after a fall (possible fracture), especially with osteoporosis']},
+ shoulder:{n:'Shoulder',em:'💪',
+  c:{rc:{n:'Pain lifting the arm',d:'Rotator cuff, impingement, tendon pain',k:['pend','isoer','isoab','squeeze','xbody','erside','erband','irband','scap','wslide','rowband','wpush']},
+     frozen:{n:'Stiff or frozen shoulder',d:'Can\'t lift or turn the arm far',k:['pend','tslide','stick','wwalk','xbody','towelir','erside','armr']},
+     inj:{n:'After a dislocation or fall',d:'Shoulder went out, bruised',k:['pend','isoer','isoab','squeeze','tslide','erside','rowband','scap','wpush']},
+     op:{n:'After shoulder surgery',d:'Cuff repair, stabilisation, replacement',k:['pend','tslide','stick','squeeze','roll','isoer','isoab','erside'],op:1}},
+  rf:['Arm pain with chest pain, sweating or shortness of breath','Can\'t lift the arm at all after an injury','Shoulder looks deformed after a fall']},
+ knee:{n:'Knee',em:'🦵',
+  c:{oa:{n:'Wear and tear, arthritis',d:'Aching knee, worse after walking or stairs',k:['laq','sts','qset','slr','hslide','bridge','hipabd','minisq','stepup','calfst','hraise','walk','bal1']},
+     pfp:{n:'Pain at the front, around the kneecap',d:'Stairs, squats, sitting long',k:['wsit','clam','sabd','hipabd','bridge','laq','minisq','stepup','stepdn','quadst','hamst']},
+     inj:{n:'After an injury',d:'Ligament, meniscus, twisted knee',k:['qset','hslide','slr','saq','hcurl','bridge','tke','minisq','bal1','stepup','hraise','side']},
+     op:{n:'After knee surgery',d:'ACL, meniscus or knee replacement',k:['apump','qset','hslide','kneeext','slr','saq','kslide','laq','hcurl','tke','minisq','bal1','stepup'],op:1}},
+  rf:['Can\'t put any weight on the leg','Hot, red, very swollen knee or fever','Swollen, painful calf (possible clot)','The knee locks and won\'t straighten']},
+ hip:{n:'Hip',em:'🧘',
+  c:{oa:{n:'Stiff hip, arthritis',d:'Groin pain, stiff in the morning',k:['hslide','bridge','hipabd','hipext','sts','clam','hflex','butterfly','walk','minisq','bal1','side']},
+     gtps:{n:'Pain on the outside of the hip',d:'Bursitis, gluteal tendon, sore lying on it',k:['isoabd','bridge','hipabd','sts','hipbr2','side','stepup','bal1']},
+     op:{n:'After a hip replacement',d:'New hip, follow hip precautions',k:['apump','qset','hslide','hipabd','hipext','bridge','sts','walk','stepup','bal1'],op:1},
+     strain:{n:'Groin or hip flexor strain',d:'Sport, sudden pull',k:['isoabd','bridge','hslide','clam','hipabd','hflex','butterfly','side','sbridge']}},
+  rf:['Can\'t put any weight on the leg after a fall','Hot, red, swollen joint or fever','Severe pain at night that doesn\'t change with position']},
+ ankle:{n:'Ankle & foot',em:'🦶',
+  c:{spr:{n:'Sprained ankle',d:'Rolled the ankle',k:['abc','circ','apump','calfst','towel','hraise','bandev','bal1','sheel','side']},
+     ach:{n:'Achilles pain',d:'Back of the heel, morning stiffness',k:['calfst','hraise','eccen','sheel','bal1','walk']},
+     pf:{n:'Heel pain under the foot',d:'Plantar fasciitis, first steps hurt',k:['pfst','pfroll','calfst','towel','hraise','sheel']},
+     op:{n:'After a fracture or surgery',d:'Cast or boot just came off',k:['apump','abc','circ','towel','calfst','toeraise','hraise','bal1'],op:1}},
+  rf:['Can\'t take 4 steps after the injury','Swollen, painful calf (possible clot)','Sudden snap at the back of the heel (possible Achilles rupture)']},
+ wrist:{n:'Wrist, hand & elbow',em:'✋',
+  c:{ctx:{n:'Numb or tingling fingers',d:'Carpal tunnel, worse at night',k:['tglide','mednerve','wflex','wfst','thumb','grip']},
+     elbow:{n:'Elbow pain (tennis or golfer\'s)',d:'Pain gripping, lifting a cup',k:['isowr','west','wfst','eccwr','grip','wprosup','spread']},
+     frac:{n:'After a fracture or cast',d:'Wrist was in plaster',k:['wflex','wprosup','tglide','thumb','grip','wfst','west','eccwr'],op:1},
+     oa:{n:'Stiff, arthritic hands',d:'Morning stiffness, weak grip',k:['tglide','thumb','wflex','wprosup','grip','spread']}},
+  rf:['Constant numbness or the hand getting weaker','Hot, red, swollen joint or fever','Wrist pain after a fall with swelling or deformity (possible fracture)']},
+ gen:{n:'Whole-body stiffness & balance',em:'🌿',
+  c:{stiff:{n:'Stiff all over with age',d:'Mornings are hard, everything feels tight',k:['smarch','roll','armr','seatrot','catcow','sts','reachup','calfst','hamst','walk']},
+     bal:{n:'Unsteady, afraid of falling',d:'Balance feels worse than before',k:['sts','hraise','toeraise','hipabd','tandem','bal1','backwalk','tandwalk','march','side']},
+     unfit:{n:'Out of shape, want to start safely',d:'Not active for a long time',k:['smarch','sts','wpush','hipabd','hraise','bridge','walk','chairstand','minisq','armr']},
+     ill:{n:'Weak after an illness or hospital stay',d:'Getting back on my feet',k:['brth','apump','smarch','laq','sts','hraise','walk','armr']}},
+  rf:['New chest pain or shortness of breath on light effort','Fainting or dizziness when standing up','Sudden weakness on one side of the body']}
+};
+const TH_RF=['Fever or feeling unwell with the pain','Weight loss you can\'t explain','Pain after a bad fall or accident','History of cancer, and this pain is new'];
+const TH_EQ={none:'No equipment',chair:'Chair',towel:'Towel',band:'Resistance band',wall:'Wall',step:'Low step',bottle:'Water bottle',ball:'Soft ball'};
+const TH_TY={brt:'Breathing',mob:'Mobility',iso:'Hold (isometric)',str:'Strength',bal:'Balance',str2:'Stretch',ner:'Nerve glide',fn:'Everyday move'};
+/* ---------- THERAPY: start menu, check-in, plan, library, guided session. Own storage key, never touches training data. ---------- */
+(function(){
+const q=id=>document.getElementById(id);
+const H=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const XB={};TH_X.forEach(e=>XB[e.id]=e);
+let T={plan:null,log:[]};try{Object.assign(T,JSON.parse(localStorage.getItem('kbcTher')||'{}'))}catch(e){}
+const tsave=()=>{try{localStorage.setItem('kbcTher',JSON.stringify(T))}catch(e){}};
+const PH={1:['Calm it down','Gentle movement and holds in a pain-free range. Every day.'],2:['Build it up','Strength and control. 3 to 5 times a week.'],3:['Make it strong','More load, balance and everyday moves. 3 times a week.']};
+const ORD={brt:0,mob:1,ner:2,iso:3,str:4,bal:5,fn:6,str2:7};
+const figOf=(e,i)=>typeof fig==='function'?fig(e.p[i]||e.p[0],i?e.p[i-1]:null):'';
+/* dose for a phase: phase 1 lighter, phase 3 a bit more */
+function dose(e,ph){let r=e.r||1,s=e.s||1,h=e.h||0;
+  if(e.ty==='str'||e.ty==='bal'){if(ph===1){s=Math.max(1,s-1);if(!h)r=Math.max(6,r-2)}if(ph===3&&!h)r+=2}
+  if(e.ty==='iso'&&ph===1&&h>=30)h=20;
+  const one=!!e.sd&&ph&&T.plan&&['knee','hip','ankle','shoulder','wrist'].includes(T.plan.area);
+  return{r,s,h,sd:!!e.sd&&!one,one}}
+const sideTxt=d=>d.sd?' each side':d.one?' · sore side':'';
+function doseTxt(e,ph){const d=dose(e,ph);
+  if(d.h>=120)return`${Math.round(d.h/60)} min`;
+  if(d.h)return`Hold ${d.h} s × ${d.r}${d.s>1?` · ${d.s} sets`:''}${sideTxt(d)}`;
+  if(e.id==='abc')return`Whole alphabet × ${d.s}${sideTxt(d)}`;
+  return`${d.r} reps${d.s>1?` × ${d.s} sets`:''}${sideTxt(d)}`}
+function secs(e,ph){const d=dose(e,ph),sides=d.sd?2:1;return d.h?(d.h+5)*d.r*d.s*sides+15:(d.r*3+20)*d.s*sides+5}
+function stageOf(p){if(p.op){return p.wk<=1?1:2}return p.sev===3?1:p.sev===2?1:2}
+function build(p){const A=TH_A[p.area],C=A.c[p.cause],ph=p.ph,bad=e=>(e.x||[]).includes(p.area+':'+p.cause)||ph<e.ph[0]||ph>e.ph[1];
+  let ids=C.k.filter(i=>XB[i]&&!bad(XB[i]));
+  const max=ph===1?6:7;
+  if(p.age==='70'&&['knee','hip','ankle','gen','back'].includes(p.area)&&ph>1&&!ids.some(i=>XB[i].ty==='bal')){const b=['bal1','tandem'].find(i=>!bad(XB[i]));if(b)ids.splice(Math.min(ids.length,max-1),0,b)}
+  ids=ids.slice(0,max);
+  if(ids.length<5)for(const e of TH_X){if(ids.length>=6)break;if(e.a.includes(p.area)&&!bad(e)&&!ids.includes(e.id)&&!p.op)ids.push(e.id)}
+  ids.sort((a,b)=>ORD[XB[a].ty]-ORD[XB[b].ty]);return ids}
+/* ---------- start menu ---------- */
+
+function toStart(){window.__mode='start';document.body.classList.remove('ther');show('vStart')}
+function toTrain(){window.__mode='train';document.body.classList.remove('ther');show('vHome');const f=window.__trainPend;if(f){window.__trainPend=null;f()}}
+function toTher(){window.__mode='ther';document.body.classList.add('ther');thHome();show('vTher')}
+window.__toStart=toStart;
+try{q('stFig').innerHTML=q('heroFig').innerHTML}catch(e){}
+q('goTrain').onclick=toTrain;try{q('toMenu').onclick=toStart}catch(e){}q('goTher').onclick=toTher;q('thBack').onclick=toStart;
+q('thLibBtn').onclick=()=>{thLib();show('vTherLib')};q('thLBack').onclick=()=>show('vTher');
+/* ---------- therapy home ---------- */
+let thOpen=null;
+function exRow(e,ph,key){return`<button class="row thRow" data-th="${e.id}" aria-expanded="${thOpen===key+e.id}">${figOf(e,e.p.length>1?1:0)}<span><span class="nm">${H(e.n)}</span><br><span class="tg"><span class="ty">${TH_TY[e.ty]}</span> · ${H(ph?doseTxt(e,ph):TH_EQ[e.eq])}</span></span><span class="du">${thOpen===key+e.id?'−':'+'}</span></button>`+
+  (thOpen===key+e.id?`<div class="det"><div class="poses">${e.p.map((p,i)=>`<figure>${figOf(e,i)}<figcaption>${i?'Then':'Start'}</figcaption></figure>`).join('')}</div>
+  <h4>How to do it</h4><ol>${e.d.map(x=>`<li>${H(x)}</li>`).join('')}</ol><p class="tip">💡 ${H(e.tip)}</p><h4>Why it helps</h4><p>${H(e.why)}</p>
+  <p class="meta">${TH_TY[e.ty]} · ${H(doseTxt(e,ph||e.ph[0]))} · ${TH_EQ[e.eq]} · phase ${e.ph[0]}${e.ph[1]>e.ph[0]?'–'+e.ph[1]:''}</p></div>`:'')}
+function bindRows(root,key,re){for(const b of root.querySelectorAll('[data-th]'))b.onclick=()=>{const k=key+b.dataset.th;thOpen=thOpen===k?null:k;re()}}
+const SAFE=`<div class="safe"><b>⚠️ Safety first.</b> This is general exercise guidance, not medical advice and not a diagnosis. Mild discomfort (up to about 3 of 10) is OK if it settles within a day. <b>Stop</b> on sharp, stabbing or increasing pain, numbness that spreads, or dizziness. After surgery or a fracture, your surgeon's and physiotherapist's instructions come first. If pain doesn't improve in 2 to 4 weeks, see a doctor or physio.</div>`;
+function thHome(){const el=q('thBody'),p=T.plan;
+  if(!p){el.innerHTML=`<div class="thHero"><h3>🩺 Exercises that help with pain</h3><p class="small">For a sore back, knee, neck, shoulder, hip, ankle or wrist, for stiffness with age, or getting back on your feet after an injury or surgery.</p>
+   <ol class="small"><li>Tell the coach <b>where</b> it hurts, <b>why</b> and <b>how strong</b>.</li><li>Get a short daily plan of proven rehab exercises, mostly <b>without weights</b>.</li><li>Follow along with timer and voice, and track your pain.</li></ol>
+   <button class="btn big" id="thStartQ">Start the check-in</button></div>
+   <h2>Or browse by area</h2><div class="areas">${Object.keys(TH_A).map(k=>`<button data-la="${k}"><span class="em">${TH_A[k].em}</span>${TH_A[k].n}</button>`).join('')}</div>${SAFE}`;
+   q('thStartQ').onclick=()=>thQ(0);
+   for(const b of el.querySelectorAll('[data-la]'))b.onclick=()=>{thLF=b.dataset.la;thLib();show('vTherLib')};return}
+  const A=TH_A[p.area],C=A.c[p.cause],xs=p.ids.map(i=>XB[i]).filter(Boolean),mins=Math.max(5,Math.round(xs.reduce((a,e)=>a+secs(e,p.ph),0)/60));
+  const L=T.log.filter(l=>l.area===p.area).slice(-8);
+  el.innerHTML=`<section class="plan"><div class="pt"><span class="em">${A.em}</span><span><b>${H(A.n)}</b><small>${H(C.n)}${p.op&&p.wk!=null?` · ${['under 2 weeks','2 to 6 weeks','6 to 12 weeks','over 12 weeks'][p.wk]} after`:''}</small></span></div>
+   ${p.op?`<div class="opban">🏥 <b>After surgery or a fracture:</b> use this plan only with your surgeon's or physio's OK, and follow their limits (how far to bend, how much weight to put on it). Their plan wins.</div>`:''}
+   <div class="phs" id="thPh">${[1,2,3].map(n=>`<button data-p="${n}" aria-pressed="${p.ph===n}"><b>Phase ${n}</b>${PH[n][0]}</button>`).join('')}</div>
+   <p class="phd">${PH[p.ph][1]} About ${mins} min.</p></section>
+   <button class="btn big" id="thGo">Start therapy session</button>
+   <h2 style="margin-top:18px">Your exercises</h2><div id="thPlanL">${xs.map(e=>exRow(e,p.ph,'p')).join('')}</div>
+   ${L.length?`<section class="card"><h3>Pain before and after</h3><div class="ptr">${L.map(l=>`<div><span class="pp2"><i class="pre" style="height:${Math.max(3,l.pre*7)}px"></i><i style="height:${Math.max(3,(l.post==null?l.pre:l.post)*7)}px"></i></span>${H(l.d)}</div>`).join('')}</div><div class="thLeg"><span class="a">Before</span><span>After</span></div><p class="small mut" style="margin:8px 0 0">${L.length} session${L.length>1?'s':''} so far.</p></section>`:''}
+   <button class="lnk" id="thNewQ" style="display:block;margin:10px auto 0">↻ New check-in (other area or answers)</button>${SAFE}`;
+  for(const b of q('thPh').children)b.onclick=()=>{p.ph=+b.dataset.p;p.ids=build(p);tsave();thHome()};
+  bindRows(q('thPlanL'),'p',thHome);q('thGo').onclick=painAsk;q('thNewQ').onclick=()=>thQ(0)}
+/* ---------- check-in ---------- */
+let qa={};
+function thQ(step){if(step===0)qa={};const el=q('thQ'),dots=q('thDots').children;for(let i=0;i<dots.length;i++)dots[i].classList.toggle('on',i===Math.min(step,3));show('vTherQ');
+  q('thQBack').onclick=()=>step>0?thQ(step===4?3:step-1):(T.plan?show('vTher'):toTher());
+  if(step===0){q('thQT').textContent='Where does it hurt?';
+    el.innerHTML=`<p class="small mut">Pick the area you want to work on. One area per plan.</p><div class="areas">${Object.keys(TH_A).map(k=>`<button data-a="${k}" aria-pressed="${qa.area===k}"><span class="em">${TH_A[k].em}</span>${TH_A[k].n}</button>`).join('')}</div>`;
+    for(const b of el.querySelectorAll('[data-a]'))b.onclick=()=>{qa.area=b.dataset.a;qa.cause=null;thQ(1)};return}
+  const A=TH_A[qa.area];
+  if(step===1){q('thQT').textContent='What is behind it?';
+    el.innerHTML=`<p class="small mut">${A.em} ${H(A.n)}. Pick what fits best.</p><div class="pick">${Object.keys(A.c).map(k=>`<button data-c="${k}" aria-pressed="${qa.cause===k}"><span><b>${H(A.c[k].n)}</b><small>${H(A.c[k].d)}</small></span></button>`).join('')}</div>`;
+    for(const b of el.querySelectorAll('[data-c]'))b.onclick=()=>{qa.cause=b.dataset.c;thQ(2)};return}
+  const C=A.c[qa.cause];
+  if(step===2){q('thQT').textContent='How strong is it?';
+    const sev=[[3,'😣','Strong','7 to 10 out of 10, or it started in the last few days'],[2,'😕','Moderate','4 to 6 out of 10, some things are hard'],[1,'🙂','Mild','0 to 3 out of 10, I move OK, I want it gone for good']];
+    el.innerHTML=(C.op?`<p class="lab">How long ago was the surgery or injury?</p><div class="seg four" id="thWk">${['< 2 wk','2–6 wk','6–12 wk','12+ wk'].map((t,i)=>`<button class="opt" data-v="${i}" aria-pressed="${qa.wk===i}"><b style="font-size:15px">${t}</b></button>`).join('')}</div>`:'')+
+     `<p class="lab">How much does it hurt on a normal day?</p><div class="pick" id="thSev">${sev.map(s=>`<button data-v="${s[0]}" aria-pressed="${qa.sev===s[0]}"><span class="em">${s[1]}</span><span><b>${s[2]}</b><small>${s[3]}</small></span></button>`).join('')}</div>
+     <p class="lab">Your age</p><div class="seg" id="thAge">${[['u50','Under 50'],['50','50–70'],['70','Over 70']].map(a=>`<button class="opt" data-v="${a[0]}" aria-pressed="${qa.age===a[0]}"><b style="font-size:16px">${a[1]}</b></button>`).join('')}</div>
+     <button class="btn big" id="thQN" ${qa.sev&&qa.age&&(!C.op||qa.wk!=null)?'':'disabled'} style="margin-top:16px">Next</button>`;
+    const upd=()=>{q('thQN').disabled=!(qa.sev&&qa.age&&(!C.op||qa.wk!=null))};
+    if(C.op)for(const b of q('thWk').children)b.onclick=()=>{qa.wk=+b.dataset.v;for(const x of q('thWk').children)x.setAttribute('aria-pressed',x===b);upd()};
+    for(const b of q('thSev').children)b.onclick=()=>{qa.sev=+b.dataset.v;for(const x of q('thSev').children)x.setAttribute('aria-pressed',x===b);upd()};
+    for(const b of q('thAge').children)b.onclick=()=>{qa.age=b.dataset.v;for(const x of q('thAge').children)x.setAttribute('aria-pressed',x===b);upd()};
+    q('thQN').onclick=()=>thQ(3);return}
+  if(step===3){q('thQT').textContent='A quick safety check';const rf=A.rf.concat(TH_RF);
+    el.innerHTML=`<p class="small">Do any of these apply to you <b>right now</b>?</p><div class="rfl">${rf.map((r,i)=>`<label><input type="checkbox" data-rf="${i}"> ${H(r)}</label>`).join('')}</div>
+     <button class="btn big" id="thRfN">None of these, show my plan</button>`;
+    const chk=()=>{const any=[...el.querySelectorAll('[data-rf]')].some(c=>c.checked);q('thRfN').textContent=any?'Next':'None of these, show my plan'};
+    for(const c of el.querySelectorAll('[data-rf]'))c.onchange=chk;
+    q('thRfN').onclick=()=>{if([...el.querySelectorAll('[data-rf]')].some(c=>c.checked))thQ(4);else makePlan()};return}
+  if(step===4){q('thQT').textContent='Please see a doctor first';
+    el.innerHTML=`<div class="stop"><h3>🩺 Get this checked before exercising</h3><p class="small">What you ticked can be a sign of something that needs a doctor, not exercise. Please contact your doctor, or urgent care if it is sudden or severe.</p><p class="small">If a doctor has already checked it and said exercise is fine, you can continue.</p></div>
+     <button class="btn big ghost" id="thRfOk">A doctor checked it, continue</button><button class="btn big" id="thRfBack">Back to the menu</button>`;
+    q('thRfOk').onclick=makePlan;q('thRfBack').onclick=toStart}}
+function makePlan(){const p={area:qa.area,cause:qa.cause,sev:qa.sev,age:qa.age,op:!!TH_A[qa.area].c[qa.cause].op,wk:qa.wk};p.ph=stageOf(p);p.ids=build(p);T.plan=p;tsave();thOpen=null;thHome();show('vTher')}
+/* ---------- library ---------- */
+let thLF='all';
+function thLib(){const f=q('thLF'),qq=(q('thLQ').value||'').toLowerCase().trim();
+  f.innerHTML=[['all','All']].concat(Object.keys(TH_A).map(k=>[k,TH_A[k].em+' '+TH_A[k].n])).map(a=>`<button data-v="${a[0]}" aria-pressed="${thLF===a[0]}">${H(a[1])}</button>`).join('');
+  for(const b of f.children)b.onclick=()=>{thLF=b.dataset.v;thLib()};
+  const keys=thLF==='all'?Object.keys(TH_A):[thLF];let h='',n=0;
+  for(const k of keys){const xs=TH_X.filter(e=>e.a[0]===k||(thLF!=='all'&&e.a.includes(k))).filter(e=>!qq||(e.n+' '+e.a.map(a=>TH_A[a].n).join(' ')+' '+TH_TY[e.ty]+' '+TH_EQ[e.eq]+' '+e.why).toLowerCase().includes(qq));
+    if(!xs.length)continue;n+=xs.length;h+=`<p class="lgrp">${TH_A[k].em} ${H(TH_A[k].n)} · ${xs.length}</p>`+xs.map(e=>exRow(e,0,'l')).join('')}
+  q('thLib').innerHTML=(h||'<p class="mut">Nothing found.</p>')+`<p class="small mut">${TH_X.length} therapy exercises in total. Mostly no weights; some use a chair, towel, wall, step or a light band.</p>`;
+  bindRows(q('thLib'),'l',thLib)}
+q('thLQ').oninput=thLib;
+/* ---------- guided session ---------- */
+let S=null,tk=null,fl=null;
+const sp=(t,c)=>{try{if(typeof say==='function')say(t,c)}catch(e){}};
+const bp=l=>{try{if(typeof beep==='function')beep(l)}catch(e){}};
+function painAsk(){const a=q('thPain');q('thPainN').innerHTML=[...Array(11).keys()].map(i=>`<button data-n="${i}">${i}</button>`).join('');a.hidden=false;
+  for(const b of q('thPainN').children)b.onclick=()=>{a.hidden=true;start(+b.dataset.n)};q('thPainX').onclick=()=>{a.hidden=true}}
+function steps(){const p=T.plan,out=[];p.ids.map(i=>XB[i]).filter(Boolean).forEach((e,ei)=>{const d=dose(e,p.ph),sides=d.sd?['Left side','Right side']:[''];
+  out.push({k:'ready',d:ei?12:10,e,ei});
+  for(let s=1;s<=d.s;s++)sides.forEach((sd,si)=>{const lab=[d.s>1?`Set ${s} of ${d.s}`:'',sd].filter(Boolean).join(' · ');
+    if(d.h){for(let r=1;r<=d.r;r++){out.push({k:'hold',d:d.h,e,ei,lab:lab+(d.r>1?`${lab?' · ':''}${r} of ${d.r}`:''),r,n:d.r});if(r<d.r)out.push({k:'relax',d:5,e,ei})}}
+    else out.push({k:'reps',d:d.r*3,n:d.r,e,ei,lab});
+    const last=s===d.s&&si===sides.length-1;if(!last)out.push({k:'rest',d:sd&&si===0?8:20,e,ei})})});return out}
+function start(pre){try{if(typeof unlock==='function')unlock()}catch(e){}
+  S={st:steps(),i:-1,pre,skip:[],done:new Set(),paused:false};q('tses').hidden=false;q('tses').className='';q('tsEnd').hidden=true;document.body.style.overflow='hidden';
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>S.lock=l).catch(()=>{})}catch(e){}
+  go(0);clearInterval(tk);tk=setInterval(loop,200)}
+function stage(e){clearInterval(fl);const st=q('tsStage');st.className='stage';st.innerHTML=e.p.map((p,i)=>figOf(e,i).replace('<svg',`<svg class="${i?'hid':''}"`)).join('');
+  if(e.p.length>1){let k=0;fl=setInterval(()=>{const sv=st.querySelectorAll('svg');k=(k+1)%sv.length;sv.forEach((s,j)=>s.classList.toggle('hid',j!==k))},1600)}}
+function go(i){if(!S)return;if(i>=S.st.length){fin();return}const x=S.st[i],prev=S.st[S.i];S.i=i;S.end=Date.now()+x.d*1000;S.left=null;S.lastRep=0;S.lastSay=-1;
+  const n=new Set(S.st.map(z=>z.ei)).size;q('tsSec').textContent=`Exercise ${x.ei+1} of ${n}`;q('tsCount').textContent='';
+  if(!prev||prev.e!==x.e)stage(x.e);
+  q('tsName').textContent=x.e.n;q('tsDose').textContent=x.k==='ready'?doseTxt(x.e,T.plan.ph):(x.lab||'');
+  const t=q('tses');t.className=x.k==='hold'||x.k==='reps'?'work':x.k==='ready'?'':'rest';
+  q('tsPhase').textContent={ready:'GET READY',hold:'HOLD',relax:'RELAX',reps:'MOVE SLOWLY',rest:'REST'}[x.k];
+  q('tsCue').textContent=x.k==='ready'||x.k==='rest'?x.e.d[0]:x.k==='relax'?'Let go and breathe.':x.e.d[1]+' '+(x.e.d[2]||'');
+  const nx=S.st[i+1];q('tsNext').textContent=x.k==='ready'?'💡 '+x.e.tip:(nx&&nx.e!==x.e?'Next: '+nx.e.n:'');
+  if(x.k==='hold'||x.k==='reps')S.done.add(x.e.id);
+  if(x.k==='ready')sp(`${x.ei?'Next':'First'}: ${x.e.n}. ${doseTxt(x.e,T.plan.ph).replace(/×/g,'times').replace(/ s\b/g,' seconds')}.`,true);
+  else if(x.k==='hold'){bp(true);sp(x.d>=120?'Off you go. Easy pace.':'Hold. Breathe.')}else if(x.k==='reps'){bp(true);sp(x.lab&&/side/.test(x.lab)?x.lab+'. Slowly.':'Slowly. With control.')}
+  else if(x.k==='relax'){sp('Relax.')}else if(x.k==='rest'){bp(false);sp(x.d<10?'Other side.':'Rest. Shake it out.')}
+  loop()}
+function loop(){if(!S||S.paused||S.i<0)return;const x=S.st[S.i],left=Math.max(0,S.end-Date.now()),sec=Math.ceil(left/1000);
+  if(x.k==='reps'){const el=x.d*1000-left,rep=Math.min(x.n,Math.floor(el/3000)+1);q('tsClock').textContent=rep;q('tsCount').textContent=`rep ${rep} of ${x.n}`;if(rep!==S.lastRep&&el<x.d*1000-200){S.lastRep=rep;if(rep>1||el>400)sp(String(rep))}}
+  else{q('tsClock').textContent=sec>=120?`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`:sec;if(x.k!=='ready'&&sec<=3&&sec>0&&S.lastSay!==sec){S.lastSay=sec;if(x.k==='hold')sp(['','One','Two','Three'][sec])}}
+  q('tsProg').style.width=(100*(S.i+(x.d*1000-left)/(x.d*1000))/S.st.length)+'%';
+  if(left<=0){if(x.k==='hold')sp('And relax.');go(S.i+1)}}
+function nextEx(){if(!S)return;const cur=S.st[S.i];let j=S.i+1;while(j<S.st.length&&S.st[j].e===cur.e)j++;S.paused=false;q('tsPP').textContent='Pause';go(j)}
+q('tsSkip').onclick=nextEx;
+q('tsPrev').onclick=()=>{if(!S)return;const cur=S.st[S.i];let j=S.st.findIndex(z=>z.e===cur.e);if(S.st[S.i].k==='ready'&&j>0){const pe=S.st[j-1].e;j=S.st.findIndex(z=>z.e===pe)}S.paused=false;q('tsPP').textContent='Pause';go(Math.max(0,j))};
+q('tsPP').onclick=()=>{if(!S)return;if(S.paused){S.paused=false;S.end=Date.now()+S.left;q('tsPP').textContent='Pause';sp('Go.',true)}else{S.paused=true;S.left=S.end-Date.now();q('tsPP').textContent='Resume';sp('Paused.',true)}};
+q('tsHurt').onclick=()=>{if(!S)return;const e=S.st[S.i].e;if(!S.skip.includes(e.id))S.skip.push(e.id);toast('Skipped. Sharp pain is a stop sign: try a smaller range next time, or ask your physio.');sp('Skip it. Sharp pain means stop.',true);nextEx()};
+q('tsX').onclick=()=>{if(!S)return;if(q('tses').classList.contains('done')){closeS();return}fin()};
+function toast(t){const d=document.createElement('div');d.className='thToast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3800)}
+function fin(){clearInterval(tk);clearInterval(fl);const t=q('tses');t.className='done';q('tsPhase').textContent='DONE';q('tsSec').textContent='Finished';q('tsCount').textContent='';q('tsClock').textContent='✓';
+  q('tsName').textContent='Session complete 🌿';q('tsCue').textContent='Well done. Small, regular doses work best.';sp('Session complete. Well done.',true);
+  S.post=null;S.feel='';const e=q('tsEnd');e.hidden=false;
+  e.innerHTML=`<p class="rq">Pain right now? <span>(0–10, before: ${S.pre})</span></p><div class="nrs" id="tsPost">${[...Array(11).keys()].map(i=>`<button data-n="${i}">${i}</button>`).join('')}</div>
+   <p class="rq">How was it?</p><div class="faces" id="tsFeel"><button data-v="easy"><span class="em">😌</span>Easy</button><button data-v="ok"><span class="em">🙂</span>About right</button><button data-v="much"><span class="em">😣</span>Too much</button></div>
+   <div id="tsAdv"></div><div class="ctl2"><button id="tsSave">Save and finish</button></div>`;
+  for(const b of q('tsPost').children)b.onclick=()=>{S.post=+b.dataset.n;for(const x of q('tsPost').children)x.setAttribute('aria-pressed',x===b);adv()};
+  for(const b of q('tsFeel').children)b.onclick=()=>{S.feel=b.dataset.v;for(const x of q('tsFeel').children)x.setAttribute('aria-pressed',x===b);adv()};
+  q('tsSave').onclick=()=>{saveLog();closeS()}}
+function adv(){const p=T.plan,el=q('tsAdv');if(S.post==null&&!S.feel){el.innerHTML='';return}let m='';
+  const worse=S.post!=null&&S.post-S.pre>=2;
+  if(worse||S.feel==='much')m=`<b>Too much today.</b> Next time do fewer reps and a smaller range${p.ph>1?`, or go back to phase ${p.ph-1}`:''}. If pain is still higher tomorrow morning, rest a day. Pain that keeps getting worse: see a doctor or physio.`;
+  else if(S.feel==='easy'&&p.ph<3){const good=T.log.filter(l=>l.area===p.area&&l.ph===p.ph&&l.feel==='easy').length+1;
+    m=good>=3?`<b>Ready for more.</b> ${good} easy sessions in this phase. Try phase ${p.ph+1} next time.`:`<b>Nice.</b> After ${3-good} more easy session${3-good>1?'s':''} the coach will suggest the next phase.`}
+  else m=`<b>Good dose.</b> Pain stays fine and the exercises feel right. Keep this plan for now. Check the pain again tomorrow morning: it should be no worse.`;
+  if(S.skip.length)m+=`<br><br>Skipped for sharp pain: ${S.skip.map(i=>XB[i].n).join(', ')}.`;
+  el.innerHTML=`<div class="thAdv">${m}</div>`}
+function saveLog(){if(!S)return;const p=T.plan;T.log.push({d:new Date().toLocaleDateString(undefined,{day:'numeric',month:'numeric'}),ts:Date.now(),area:p.area,cause:p.cause,ph:p.ph,pre:S.pre,post:S.post,feel:S.feel,done:[...S.done],skip:S.skip});
+  if(T.log.length>200)T.log=T.log.slice(-200);tsave()}
+function closeS(){clearInterval(tk);clearInterval(fl);try{S&&S.lock&&S.lock.release()}catch(e){}try{if(typeof voStop==='function')voStop()}catch(e){}S=null;q('tses').hidden=true;q('tsEnd').hidden=true;document.body.style.overflow='';thHome();show('vTher')}
+/* Android back button inside therapy */
+window.__therBack=()=>{if(!q('tses').hidden){if(q('tses').classList.contains('done'))closeS();else fin();return true}
+  if(!q('thPain').hidden){q('thPain').hidden=true;return true}return false};
+})();
 </script>
 </body>
 </html>
