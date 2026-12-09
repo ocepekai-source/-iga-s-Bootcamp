@@ -1637,7 +1637,9 @@ function checkIn(start){if(start&&(dayAsked||curSaved)){begin();return}let hc=[]
   a.querySelector('[data-f=fresh]').onclick=()=>go('fresh');a.querySelector('[data-f=tired]').onclick=()=>go('tired');
   a.querySelector('[data-f=hurt]').onclick=e=>{e.currentTarget.setAttribute('aria-pressed','true');hp.hidden=false};
   $('dayGo').onclick=()=>go('hurt',hc);$('daySkip').onclick=()=>{a.hidden=true;dayAsked=true;if(start)begin()};$('dayX').onclick=()=>{a.hidden=true};a.hidden=false}
-function askOnOpen(){if(run||!$('sexAsk').hidden||!$('resAsk').hidden||!$('beltUp').hidden)return;if(!st.sex)return;dayAsked=false;checkIn(false)}
+function askOnOpen(){if(run||!$('sexAsk').hidden||!$('resAsk').hidden||!$('beltUp').hidden)return;if(!st.sex)return;dayAsked=false;
+  /* each open starts clean: the last answer (tired, sore spot) no longer applies until you answer again */
+  const had=dayNow()&&['tired','hurt'].includes(dayNow().f);st.day=null;save();if(had)regen();checkIn(false)}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hidAt=Date.now();else if(hidAt&&Date.now()-hidAt>5*6e4){hidAt=0;try{askOnOpen()}catch(e){}}});
 function finish(){saveSess();run=false;clearInterval(tick);clearInterval(flip);const ses=$('ses');ses.className='on done';$('sPhase').textContent='DONE';$('sSec').textContent='Finished';$('sCount').textContent='';$('sClock').textContent='✓';$('sName').textContent=champStart>=0?'Champion! 🏆':'Workout complete! 🎉';if(sess.sq>=1)$('sCount').textContent=`≈ ${Math.round(sess.sq)} squats`;$('sCue').textContent='Great job. Drink some water.';$('sKg').hidden=true;$('hurt').hidden=true;runClear();$('sNext').textContent='';showRate();$('sSwap').hidden=true;$('sProg').style.width='100%';beep(true);say('Workout complete. '+(sess.promo?'New belt! You earned the '+sess.promo.n.toLowerCase()+'. Be proud of it. Osu!':champStart>=0?'Champion today. Be proud of it.':'That was strong work. Be proud of it.')+((sess.chDone||[]).length?' Challenge complete.':''),true);if(sess.promo)setTimeout(beltUp,700)}
 let rt={r:0,feel:'',no:new Set()};
