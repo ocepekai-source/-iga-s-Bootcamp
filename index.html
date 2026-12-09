@@ -1034,6 +1034,8 @@ const CARE={knees:'jumpsquat jacks skaters highknees burpee pjacks bss kbbss cur
 for(const k in CARE)CARE[k]=new Set(CARE[k].split(' '));
 const CN={knees:'knees',back:'lower back',wrists:'wrists',shoulders:'shoulders'};
 const dayKey=()=>new Date().toDateString(),dayNow=()=>st.day&&st.day.d===dayKey()?st.day:null,tiredNow=()=>(dayNow()||{}).f==='tired',careNow=()=>(st.care||[]).concat((dayNow()||{}).f==='hurt'?dayNow().care||[]:[]);
+/* Turkish get-up: an occasional hard-day guest (about 1 in 4 hard workouts), never in 2 of the last 3 workouts in a row */
+const tguOk=()=>Math.random()<.25&&!(hist.sess||[]).slice(-2).some(x=>(x.ids||[]).includes('tgu'));
 const careBad=e=>!!e&&careNow().some(k=>CARE[k]&&CARE[k].has(e.id));
 const nope=id=>hist.no.includes(id)||careBad(byId[id]);
 
@@ -1107,7 +1109,7 @@ function custom(lv){
   let slots=st.sex==='m'?SLOTS_M:SLOTS;if((o.areas.length||o.minor.length)&&!o.full){slots=[];const lists=o.areas.map(a=>AREAS[a]),minor=o.minor.map(a=>AREAS[a]);if(!lists.length)lists.push(...minor);
     /* main areas every cycle, "a little" areas every other cycle */
     for(let i=0;slots.length<12;i++){for(const l of lists)slots.push(l[i%l.length]);if(o.areas.length&&i%2===1)for(const l of minor)slots.push(l[(i>>1)%l.length])}}
-  return {T:{warm,blocks:[[n,rounds]],cool},slots,o,tgu:lv==='h'&&o.min>=15&&(o.full||!o.areas.length)&&o.kb!==0};
+  return {T:{warm,blocks:[[n,rounds]],cool},slots,o,tgu:lv==='h'&&o.min>=15&&(o.full||!o.areas.length)&&o.kb!==0&&tguOk()};
 }
 const SQCAP=3,MG={squat:'legs',lunge:'legs',hinge:'glutes',core:'core',push:'arms',pull:'arms',cardio:'cardio',tgu:'tgu'};
 /* how hard a move is on its own: harder levels only, kettlebell, explosive, Turkish get-up */
@@ -1206,7 +1208,7 @@ function prepFor(cat,blocks,n,lv){const w={};for(const b of blocks)for(const e o
     const best=sc.reduce((a,x)=>x[1]>a[1]?x:a)[0];out.push(best);pool=pool.filter(e=>e!==best);for(const g of WT[best.id]||[])if(w[g])w[g]/=3}
   return out}
 function build(tm,lv){
-  let T=TP[tm],slots=st.sex==='m'?SLOTS_M:SLOTS,tgu=lv==='h'&&tm!=='q';kbPref=tm==='q'&&lv==='h'?1:null;
+  let T=TP[tm],slots=st.sex==='m'?SLOTS_M:SLOTS,tgu=lv==='h'&&tm!=='q'&&tguOk();kbPref=tm==='q'&&lv==='h'?1:null;
   if(tm==='c'){const c=custom(lv);T=c.T;slots=c.slots;tgu=c.tgu;kbPref=c.o.kb}
   /* tired today: one level easier and one round less (never below 2 rounds) */
   if(tiredNow()){lv=lv==='h'?'m':'e';tgu=false;T=Object.assign({},T,{blocks:T.blocks.map(([n,r])=>[n,Math.max(2,r-1)])})}
