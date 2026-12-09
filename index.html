@@ -271,10 +271,31 @@ body.ther{--acc:#4fd1c5;--on:#03201d;--rest:#123532}
 #tses[hidden]{display:none}#tses.work{background:#1a7f76}#tses.rest{background:#173a4d}#tses.done{background:#0f2d2a;overflow-y:auto}
 #tses .stage svg{color:#fff}
 .tsDose{font-size:16px;font-weight:700;opacity:.92}
-#tses.done .ctl,#tses.done .hurt,#tses.done .stage,#tses.done .phase,#tses.done .nxt,#tses.done .tsDose{display:none}
+#tses.done .ctl,#tses.done .hurt,#tses.done .stage,#tses.done .phase,#tses.done .nxt,#tses.done .tsDose,#tses.done .tsv{display:none}
 #tsEnd{width:100%;max-width:420px;text-align:center}#tsEnd .nrs button{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}#tsEnd .nrs button[aria-pressed=true]{background:#fff;color:#17181a}
 .thAdv{background:rgba(255,255,255,.08);border-radius:14px;padding:12px;margin-top:12px;text-align:left;font-size:15px}
 .thToast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:#fff;color:#17181a;border-radius:14px;padding:10px 16px;font-weight:700;font-size:15px;z-index:20;max-width:90vw;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+.thAnim{width:100%;max-width:340px;margin:0 auto;aspect-ratio:100/116;max-height:46vh}.thAnim svg{width:100%;height:100%;color:var(--ink);background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:14px}
+.thStage{width:min(88vw,360px);aspect-ratio:auto}.thStage .thAnim{max-height:34vh;max-width:100%}.thStage .thAnim svg{color:#fff;background:rgba(255,255,255,.06)}
+.thAnB{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}.thAnB .vid{margin:0}
+#tses .tsv{color:#fff;border-color:rgba(255,255,255,.6);padding:6px 12px;margin:0;font-size:14px;border-width:1.5px}
+.thRow .up{color:var(--acc)}.thRow .dn{color:#ffb020}
+.wb{font-weight:700;margin:0 0 10px}.thSw{margin:0 0 10px}
+.thAct{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px}.thAct .lnk{min-height:36px;padding:2px 0;text-decoration:none;font-weight:700}
+.thUp{width:100%;margin-top:10px;background:linear-gradient(120deg,#ffd54a,#4fd1c5);color:#05201c}
+.thTxt{background:var(--bg);border-radius:10px;padding:8px 10px;margin:8px 0 0}
+.notes ul,.thAdv ul{margin:4px 0 0;padding-left:20px}.notes li,.thAdv li{margin-bottom:6px;font-size:15px}
+.morn{border-color:#ffd54a}.morn .faces button{color:var(--ink);border-color:var(--line)}.morn .faces button .em{font-size:26px}
+.edu summary{cursor:pointer;font-weight:800;min-height:28px}.edu[open] summary{margin-bottom:8px}
+.thProg h4{font-size:15px;margin:14px 0 4px}.lvl{display:flex;gap:12px;align-items:center}.lvem{font-size:40px}.lvl b{display:block;font-size:20px}.lvl small{color:var(--mut)}
+.thProg .rbar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:10px 0}.thProg .rbar i{display:block;height:100%;background:var(--acc)}
+.wgoal2{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}.wgoal2 .dots2 i{border-color:var(--line)}
+.msg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}.msg span{text-align:center;font-size:24px;background:var(--bg);border-radius:12px;padding:6px 2px;opacity:.3;filter:grayscale(1)}.msg span.on{opacity:1;filter:none;border:1px solid color-mix(in srgb,var(--acc) 50%,var(--line))}.msg small{display:block;font-size:11px;line-height:1.2;color:var(--mut)}
+.exfb{display:grid;gap:6px;text-align:left}.exr{display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(255,255,255,.07);border-radius:12px;padding:6px 10px;font-size:15px}
+.exb{display:flex;gap:6px;flex:none}.exb button{min-height:40px;border-radius:999px;border:1.5px solid rgba(255,255,255,.4);background:transparent;color:#fff;font:inherit;font-size:13px;font-weight:700;padding:2px 10px;cursor:pointer}.exb button[aria-pressed=true]{background:#fff;color:#17181a}
+#thTxt{width:100%;box-sizing:border-box;font:inherit;font-size:16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:10px;margin-bottom:6px}
+#tsEnd .fbelt{margin-top:12px}
+.notes{margin-top:14px}
 </style>
 </head>
 <body>
@@ -336,7 +357,7 @@ body.ther{--acc:#4fd1c5;--on:#03201d;--rest:#123532}
 
 <!-- THERAPY SESSION -->
 <div id="tses" hidden aria-live="polite">
-  <div class="top"><span id="tsSec"></span><span id="tsCount"></span><button class="x" id="tsX" aria-label="End session">×</button></div>
+  <div class="top"><span id="tsSec"></span><span id="tsCount"></span><a class="vid tsv" id="tsVid" target="_blank" rel="noopener">▶ Video</a><button class="x" id="tsX" aria-label="End session">×</button></div>
   <div class="prog"><i id="tsProg"></i></div>
   <div class="mid" id="tsMid">
     <div class="phase" id="tsPhase">GET READY</div>
@@ -352,6 +373,12 @@ body.ther{--acc:#4fd1c5;--on:#03201d;--rest:#123532}
   <div class="ctl" id="tsCtl"><button id="tsPrev" aria-label="Previous exercise">⏮</button><button class="pp" id="tsPP">Pause</button><button id="tsSkip" aria-label="Next">⏭</button></div>
 </div>
 <div id="thPain" class="ask" hidden><div class="card"><h2>Before you start</h2><p class="small">How much does it hurt <b>right now</b>? 0 = no pain, 10 = worst imaginable.</p><div class="nrs" id="thPainN"></div><p class="small mut" style="margin-top:10px">During the exercises, mild discomfort up to about 3 out of 10 is fine if it settles soon after. Sharp, stabbing or increasing pain means stop.</p><button class="lnk" id="thPainX" style="display:block;margin:4px auto 0">Not now</button></div></div>
+<div id="thInfo" class="sheet" hidden><div class="pane" role="dialog" aria-label="Add information"><div class="grab"></div>
+  <div class="vtop"><h2>Tell the coach more</h2><button class="btn sm ghost" id="thInfoX">Cancel</button></div>
+  <p class="lab">Anything that limits you?</p><div class="qchips" id="thLim"></div>
+  <p class="lab">Anything else? <small>The coach reads it, e.g. "I can't get down on the floor"</small></p>
+  <textarea id="thTxt" rows="3" placeholder="e.g. Physio said no bending past 90 degrees. I have no band."></textarea>
+  <button class="btn big" id="thInfoOk">Save</button></div></div>
 <!-- HOME: pick time and level, press Start -->
 <main class="view" id="vHome" hidden>
   <div class="hhead"><div><h1>Žiga's Bootcamp</h1><button class="wkline" id="homeWk" data-go="vHist"></button></div><div id="heroFig"></div></div>
@@ -2139,79 +2166,218 @@ const TH_A={
 const TH_RF=['Fever or feeling unwell with the pain','Weight loss you can\'t explain','Pain after a bad fall or accident','History of cancer, and this pain is new'];
 const TH_EQ={none:'No equipment',chair:'Chair',towel:'Towel',band:'Resistance band',wall:'Wall',step:'Low step',bottle:'Water bottle',ball:'Soft ball'};
 const TH_TY={brt:'Breathing',mob:'Mobility',iso:'Hold (isometric)',str:'Strength',bal:'Balance',str2:'Stretch',ner:'Nerve glide',fn:'Everyday move'};
-/* ---------- THERAPY: start menu, check-in, plan, library, guided session. Own storage key, never touches training data. ---------- */
+/* THERAPY: what the coach knows (short, evidence-based pain education per cause), video searches, limits */
+const TH_EDU={
+ back:{gen:'Most back pain is not a sign of damage: the spine is strong. Staying active and slowly building up movement is the best-supported treatment, while bed rest slows recovery. Pain often comes and goes; a flare-up is not a step back.',
+  sci:'Leg pain from an irritated nerve usually settles over weeks to a few months. If leg pain moves up towards the back during an exercise, that is a good sign. If tingling spreads further down the leg, stop that exercise.',
+  inj:'A sudden strain hurts a lot but usually settles within days to a few weeks. Gentle movement speeds recovery, and heat can help. Fear of moving makes it last longer.',
+  age:'"Wear and tear" on scans is normal with age and often doesn\'t match the pain. Regular movement keeps the spine supple, and strong hips and trunk take load off it.',
+  op:'Follow your surgeon\'s limits on bending, lifting and twisting. Walking is usually encouraged early. Build up slowly, little and often.'},
+ neck:{desk:'Posture is rarely "wrong". Staying still too long is the problem. Change position often: the best posture is your next one. Strong deep neck and shoulder blade muscles help.',
+  stiff:'Stiff necks loosen with daily gentle movement. Move into the stiffness slowly, never force it.',
+  inj:'Most whiplash recovers well. Gentle early movement works better than resting it or wearing a collar.',
+  arm:'Arm pain from a pinched nerve usually improves with time. See a doctor if the numbness spreads or the arm gets weaker.'},
+ ubk:{post:'Hours of sitting stiffen the upper back and tighten the chest. Moving the upper back and strengthening the shoulder blade muscles makes standing tall easier.',
+  stiff:'The upper back is built to rotate and extend. Daily movement keeps it that way.'},
+ shoulder:{rc:'Tendon pain responds best to load that slowly increases. Discomfort up to 3–4 out of 10 that settles by the next day is OK. Full rest weakens the tendon.',
+  frozen:'Frozen shoulder goes through stages (freezing, frozen, thawing) over 1 to 3 years. Gentle stretching within comfort helps. Forcing it makes it worse.',
+  inj:'After a dislocation, a strong rotator cuff and shoulder blade muscles lower the risk of it happening again.',
+  op:'Repairs need time to heal. Respect the sling time and the range limits from your surgeon. Early exercises are gentle on purpose.'},
+ knee:{oa:'Exercise is the first-choice treatment for knee arthritis: for many people it eases pain about as much as painkillers do. Joints like movement. Strong thigh muscles protect the knee.',
+  pfp:'Kneecap pain comes from too much load, not from damage. For a while, cut back on deep squats and lots of stairs. Strengthen the hips and thighs, then build back up.',
+  inj:'After a ligament or meniscus injury, the first goals are a fully straight knee and a working thigh muscle. Then strength, then balance.',
+  op:'Early goals: a fully straight knee and bending to about 90 degrees. Swelling is normal, and ice and raising the leg help. Your surgeon\'s protocol comes first.'},
+ hip:{oa:'Exercise and staying active reduce hip arthritis pain and stiffness. Strong glutes make walking easier.',
+  gtps:'Side-of-hip tendon pain is irritated by squeezing the tendon. Avoid crossing your legs, standing with the hip pushed out to one side, and lying on the sore side. Slowly building strength settles it.',
+  op:'Follow the hip precautions you were given. These are often: don\'t bend the hip past 90 degrees, don\'t cross your legs, and don\'t twist the leg inwards. They usually apply for about 6 to 12 weeks.',
+  strain:'Groin and hip flexor strains heal with load that builds up step by step. Go back to sport only when you have full strength without pain.'},
+ ankle:{spr:'Moving early and training balance speed up recovery and clearly reduce repeat sprains. Most sprains feel much better in 2 to 6 weeks.',
+  ach:'Achilles tendons like steady load that builds up slowly. Strength work matters more than stretching. Expect 3 to 6 months. Some morning stiffness is normal.',
+  pf:'Heel pain under the foot often settles within months. A stretch before the first steps, supportive shoes and calf strength all help.',
+  op:'After a fracture or surgery, your physio decides how much weight the foot can take. Stiffness after a cast or boot is normal.'},
+ wrist:{ctx:'For mild carpal tunnel, a wrist splint at night and nerve glides help. Constant numbness or a weak thumb needs a doctor.',
+  elbow:'Tennis and golfer\'s elbow are tendon overload. They usually settle over months with load that builds up slowly. Rest alone rarely fixes it.',
+  frac:'Stiffness after a cast is normal. Gentle movement every day gets it back over a few weeks. Warm water first helps.',
+  oa:'Warm water and gentle daily movement ease stiff hands. Keep using them: hands lose strength quickly without use.'},
+ gen:{stiff:'Stiffness eases with regular movement. Little and often beats one long session.',
+  bal:'Strength and balance training, like the Otago programme, cuts falls by about a third in older adults. Always keep support within reach.',
+  unfit:'Start low and go slow. A little more each week adds up fast. Feeling a bit sore the next day is normal at first.',
+  ill:'Muscle strength drops quickly after illness or a hospital stay, but it comes back with regular practice. Short, daily sessions work best.'}
+};
+const TH_YT={brth:'diaphragmatic breathing lying down physiotherapy',ptilt:'pelvic tilt exercise lying physiotherapy',k2c:'single knee to chest stretch physiotherapy',dk2c:'double knee to chest stretch',ltr:'lower trunk rotation exercise physiotherapy',catcow:'cat camel exercise physiotherapy',child:'child pose stretch lower back',mckenzie:'mckenzie prone press up extension',sphinx:'sphinx position lower back mckenzie',brace:'abdominal bracing transversus abdominis activation',bridge:'glute bridge physiotherapy',birddog:'bird dog exercise mcgill',curlup:'mcgill curl up',sidepk:'side plank from knees physiotherapy',deadbug:'dead bug exercise beginner',sciglide:'sciatic nerve glide seated',piri:'seated piriformis stretch chair',hamst:'seated hamstring stretch chair',hflex:'half kneeling hip flexor stretch',hinge:'hip hinge practice dowel',sts:'sit to stand exercise physiotherapy',chin:'chin tuck exercise physiotherapy',nrot:'neck rotation exercise',ntilt:'neck side bend exercise',utrap:'upper trapezius stretch',levs:'levator scapulae stretch',roll:'shoulder rolls exercise',niso:'neck isometric exercises physiotherapy',nflexl:'deep neck flexor head lift exercise',mednerve:'median nerve glide',thx:'thoracic extension over chair',openbk:'open book thoracic rotation',seatrot:'seated trunk rotation exercise',squeeze:'scapular squeeze exercise',wangel:'wall angels exercise',pec:'doorway pec stretch',prY:'prone Y raise lower trapezius',bandpa:'band pull apart',pend:'pendulum exercise shoulder codman',tslide:'shoulder table slide exercise',wwalk:'wall finger walk shoulder',stick:'supine wand shoulder flexion',xbody:'cross body shoulder stretch',towelir:'towel internal rotation stretch shoulder',isoer:'isometric shoulder external rotation',isoab:'isometric shoulder abduction wall',erband:'resistance band external rotation shoulder',erside:'side lying external rotation shoulder',irband:'resistance band internal rotation shoulder',scap:'scaption exercise',wslide:'serratus wall slide',wpush:'wall push up',rowband:'resistance band row',apump:'ankle pumps exercise',qset:'quad sets exercise',hslide:'heel slides exercise',slr:'straight leg raise exercise physiotherapy',saq:'short arc quad exercise',laq:'seated knee extension long arc quad',kslide:'seated knee flexion slide',tke:'terminal knee extension band',minisq:'mini squat physiotherapy',wsit:'wall sit knee rehab',stepup:'step up exercise physiotherapy',stepdn:'eccentric step down knee',hcurl:'standing hamstring curl',pkb:'prone knee flexion exercise',quadst:'standing quadriceps stretch',kneeext:'knee extension stretch heel prop',clam:'clamshell exercise',sabd:'side lying hip abduction',hipabd:'standing hip abduction',hipext:'standing hip extension',isoabd:'isometric hip abduction belt',hipbr2:'banded glute bridge',sbridge:'single leg glute bridge',fig4:'supine figure 4 stretch',butterfly:'butterfly stretch',hipcirc:'standing hip circles',side:'side stepping exercise',abc:'ankle alphabet exercise',circ:'ankle circles',towel:'towel scrunches',calfst:'calf stretch wall gastrocnemius soleus',hraise:'heel raises exercise',sheel:'single leg heel raise',eccen:'alfredson eccentric heel drop',toeraise:'toe raises exercise',bandev:'resistance band ankle eversion',bal1:'single leg balance exercise',pfroll:'plantar fascia ball roll',pfst:'plantar fascia stretch',wflex:'wrist flexion extension exercise',wprosup:'forearm pronation supination exercise',tglide:'tendon gliding exercises hand',wfst:'wrist flexor stretch',west:'wrist extensor stretch',grip:'grip strengthening exercise ball',eccwr:'eccentric wrist extension tennis elbow',isowr:'isometric wrist extension tennis elbow',thumb:'thumb opposition exercise',spread:'finger abduction rubber band',smarch:'seated marching exercise',march:'marching in place exercise seniors',tandem:'tandem stance balance',tandwalk:'tandem walk heel to toe',backwalk:'backward walking exercise seniors',armr:'arm raises exercise seniors',reachup:'standing side reach stretch',chairstand:'30 second chair stand'};
+const TH_LIM={floor:'Can\'t get down on the floor',kneel:'Kneeling hurts',noband:'No resistance band',nostep:'No step or stairs',osteo:'Osteoporosis',wobbly:'Poor balance'};
+const TH_KNEEL=['catcow','child','birddog','hflex'],TH_OSTEO=['dk2c','k2c','curlup','ltr','seatrot','openbk','child','butterfly','fig4','piri'];
+const TH_LV=[[0,'🌱','First steps'],[40,'🌿','Getting going'],[110,'🪴','Steady'],[220,'🌳','Strong roots'],[380,'⛰️','Resilient'],[600,'⭐','Back to life']];
+const TH_MS=[['first','🌱','First session'],['s5','5️⃣','5 sessions'],['s10','🔟','10 sessions'],['s25','🏅','25 sessions'],['week','📅','Weekly goal met'],['ph2','🧱','Reached phase 2'],['ph3','💪','Reached phase 3'],['half','📉','Pain halved'],['morn','☀️','5 morning check-ins']];
+/* ---------- THERAPY: start menu, check-in, plans that remember you, a coach that adapts to feedback, progress, animated guide, guided session.
+   Own storage key (kbcTher), never touches training data. ---------- */
 (function(){
 const q=id=>document.getElementById(id);
 const H=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const XB={};TH_X.forEach(e=>XB[e.id]=e);
-let T={plan:null,log:[]};try{Object.assign(T,JSON.parse(localStorage.getItem('kbcTher')||'{}'))}catch(e){}
+const DAY=864e5,WK=7*DAY;
+let T={plans:{},active:null,log:[],pts:0,ms:[]};try{Object.assign(T,JSON.parse(localStorage.getItem('kbcTher')||'{}'))}catch(e){}
+if(T.plan){const p=T.plan;T.plans[p.area]=p;T.active=p.area;delete T.plan}
+for(const k in T.plans){const p=T.plans[k];p.ex=p.ex||{};p.notes=p.notes||[];p.lim=p.lim||[];p.created=p.created||Date.now();p.phT=p.phT||p.created;if(p.op&&p.wk!=null&&!p.opT)p.opT=p.created-[1,4,9,14][p.wk]*WK}
 const tsave=()=>{try{localStorage.setItem('kbcTher',JSON.stringify(T))}catch(e){}};
+const P=()=>T.active&&T.plans[T.active]||null;
 const PH={1:['Calm it down','Gentle movement and holds in a pain-free range. Every day.'],2:['Build it up','Strength and control. 3 to 5 times a week.'],3:['Make it strong','More load, balance and everyday moves. 3 times a week.']};
 const ORD={brt:0,mob:1,ner:2,iso:3,str:4,bal:5,fn:6,str2:7};
-const figOf=(e,i)=>typeof fig==='function'?fig(e.p[i]||e.p[0],i?e.p[i-1]:null):'';
-/* dose for a phase: phase 1 lighter, phase 3 a bit more */
-function dose(e,ph){let r=e.r||1,s=e.s||1,h=e.h||0;
+const LIMB=['knee','hip','ankle','shoulder','wrist'];
+const wkNow=p=>p.opT?Math.max(0,Math.floor((Date.now()-p.opT)/WK)):null;
+const opCap=p=>{if(!p.op)return 3;const w=wkNow(p);return w<6?1:w<12?2:3};
+const ytOf=e=>'https://www.youtube.com/results?search_query='+encodeURIComponent(TH_YT[e.id]||e.n+' exercise physiotherapy');
+/* ---------- poses: parse, blend, animate ---------- */
+function pp(str){const t=str.trim().split(/\s+/),pt=[];for(let i=0;i<11;i++)pt.push(t[i]==='_'?null:t[i].split(',').map(Number));
+  if(!pt[5])pt[5]=pt[3];if(!pt[6])pt[6]=pt[4];if(!pt[9])pt[9]=pt[7];if(!pt[10])pt[10]=pt[8];const x={pt};for(const z of t.slice(11)){if(z.startsWith('q'))x.q=z.slice(1).split(',').map(Number);else x.ex=(x.ex||[]).concat(z)}return x}
+const r1=v=>Math.round(v*10)/10;
+function blend(a,b,u){const A=pp(a),B=pp(b),pt=A.pt.map((p,i)=>[r1(p[0]+(B.pt[i][0]-p[0])*u),r1(p[1]+(B.pt[i][1]-p[1])*u)]);
+  const mid=X=>X.q||[(X.pt[1][0]+X.pt[2][0])/2,(X.pt[1][1]+X.pt[2][1])/2];let s=pt.map(p=>p.join(',')).join(' ');
+  if(A.q||B.q){const qa=mid(A),qb=mid(B);s+=` q${r1(qa[0]+(qb[0]-qa[0])*u)},${r1(qa[1]+(qb[1]-qa[1])*u)}`}
+  if(A.ex)s+=' '+A.ex.join(' ');return{s,pt}}
+const ez=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+/* where the exercise works: a soft pulsing ring on that body part */
+function tgt(area,pt){const L=(a,b,f)=>[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];
+  return{back:L(pt[1],pt[2],.78),neck:L(pt[0],pt[1],.62),ubk:L(pt[1],pt[2],.25),shoulder:pt[1],knee:pt[7],hip:pt[2],ankle:pt[8],wrist:pt[4]}[area]||null}
+const ANIM=new Set();let rafOn=false;
+/* crop the drawing to the body for this exercise, so it fills the frame */
+function vbOf(e){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const s of e.p){const X=pp(s);X.pt.forEach((p,i)=>{const r=i===0?9:5;x0=Math.min(x0,p[0]-r);x1=Math.max(x1,p[0]+r);y0=Math.min(y0,p[1]-r);y1=Math.max(y1,p[1]+r)});
+  for(const z of X.ex||[])if(z.startsWith('bn')){const b=z.slice(2).split(',').map(Number);x0=Math.min(x0,b[0]);x1=Math.max(x1,b[0]+b[2]);y0=Math.min(y0,b[1])}}
+  y1=98;let w=x1-x0+12,h=y1-y0+8;if(w<h*.75){x0-=(h*.75-w)/2;w=h*.75}if(h<w*.55){y0-=(w*.55-h);h=w*.55}return[r1(x0-6),r1(y0-6),r1(w),r1(h)]}
+function animate(el,e,area,mode){const a={el,e,area,mode:mode||'loop',t0:performance.now(),last:-1,vb:vbOf(e)};el.style.aspectRatio=a.vb[2]+'/'+a.vb[3];el._th=a;ANIM.add(a);if(!rafOn){rafOn=true;requestAnimationFrame(frame)}draw(a,0);return a}
+function frame(now){for(const a of ANIM){if(!a.el.isConnected||a.el._th!==a){ANIM.delete(a);continue}if(now-a.last<40)continue;a.last=now;draw(a,now)}
+  if(ANIM.size)requestAnimationFrame(frame);else rafOn=false}
+function posU(a,now){const t=now-a.t0,n=a.e.p.length-1;if(n<1)return 0;
+  if(a.mode==='hold')return n*ez(Math.min(1,t/1400));if(a.mode==='relax')return n*(1-ez(Math.min(1,t/1200)));if(a.mode==='still')return a.su||0;
+  const per=a.per||3200,x=(t%per)/per;let u;if(x<.4)u=ez(x/.4);else if(x<.5)u=1;else if(x<.9)u=1-ez((x-.5)/.4);else u=0;return u*n}
+function draw(a,now){const e=a.e,U=posU(a,now||performance.now());if(a.mode!=='still')a.su=U;const i=Math.min(e.p.length-2,Math.floor(U)),f=e.p.length>1?U-Math.max(0,i):0;
+  const B=e.p.length>1?blend(e.p[Math.max(0,i)],e.p[Math.max(0,i)+1],f):{s:e.p[0],pt:pp(e.p[0]).pt};let svg=fig(B.s);
+  const c=tgt(a.area||e.a[0],B.pt);if(c){const o=(.45+.35*Math.sin((now||0)/260)).toFixed(2);svg=svg.replace(/<\/svg>$/,`<circle cx="${r1(c[0])}" cy="${r1(c[1])}" r="9" fill="var(--acc)" opacity="${(o*.35).toFixed(2)}" stroke="none"/><circle cx="${r1(c[0])}" cy="${r1(c[1])}" r="9" fill="none" stroke="var(--acc)" stroke-width="1.6" opacity="${o}"/></svg>`)}
+  a.el.innerHTML=svg.replace(/viewBox="[^"]*"/,`viewBox="${a.vb.join(' ')}"`)}
+/* ---------- doses, adapted per exercise by the coach (lv: -2 lighter .. +4 more) ---------- */
+function dose(e,ph,p){let r=e.r||1,s=e.s||1,h=e.h||0;const lv=p&&p.ex[e.id]?p.ex[e.id].lv||0:0;
   if(e.ty==='str'||e.ty==='bal'){if(ph===1){s=Math.max(1,s-1);if(!h)r=Math.max(6,r-2)}if(ph===3&&!h)r+=2}
   if(e.ty==='iso'&&ph===1&&h>=30)h=20;
-  const one=!!e.sd&&ph&&T.plan&&['knee','hip','ankle','shoulder','wrist'].includes(T.plan.area);
-  return{r,s,h,sd:!!e.sd&&!one,one}}
+  if(lv&&h&&h<120)h=Math.max(5,Math.min(h+lv*5,e.ty==='str2'?60:e.ty==='iso'?45:e.ty==='bal'?60:h+20));
+  else if(lv&&!h&&e.id!=='abc')r=Math.max(4,r+lv*2);
+  if(lv>=3&&s<3&&e.ty!=='str2'&&e.ty!=='brt')s+=1;if(lv<=-2&&s>1)s-=1;
+  const one=!!e.sd&&p&&LIMB.includes(p.area);return{r,s,h,sd:!!e.sd&&!one,one,lv}}
 const sideTxt=d=>d.sd?' each side':d.one?' · sore side':'';
-function doseTxt(e,ph){const d=dose(e,ph);
+function doseTxt(e,ph,p){const d=dose(e,ph,p);
   if(d.h>=120)return`${Math.round(d.h/60)} min`;
   if(d.h)return`Hold ${d.h} s × ${d.r}${d.s>1?` · ${d.s} sets`:''}${sideTxt(d)}`;
   if(e.id==='abc')return`Whole alphabet × ${d.s}${sideTxt(d)}`;
   return`${d.r} reps${d.s>1?` × ${d.s} sets`:''}${sideTxt(d)}`}
-function secs(e,ph){const d=dose(e,ph),sides=d.sd?2:1;return d.h?(d.h+5)*d.r*d.s*sides+15:(d.r*3+20)*d.s*sides+5}
-function stageOf(p){if(p.op){return p.wk<=1?1:2}return p.sev===3?1:p.sev===2?1:2}
-function build(p){const A=TH_A[p.area],C=A.c[p.cause],ph=p.ph,bad=e=>(e.x||[]).includes(p.area+':'+p.cause)||ph<e.ph[0]||ph>e.ph[1];
-  let ids=C.k.filter(i=>XB[i]&&!bad(XB[i]));
-  const max=ph===1?6:7;
-  if(p.age==='70'&&['knee','hip','ankle','gen','back'].includes(p.area)&&ph>1&&!ids.some(i=>XB[i].ty==='bal')){const b=['bal1','tandem'].find(i=>!bad(XB[i]));if(b)ids.splice(Math.min(ids.length,max-1),0,b)}
+function secs(e,ph,p){const d=dose(e,ph,p),sides=d.sd?2:1;return d.h?(d.h+5)*d.r*d.s*sides+15:(d.r*3+20)*d.s*sides+5}
+const onFloor=e=>e.p.some(s=>pp(s).pt[2][1]>=78);
+function allowed(e,p,ph){if((e.x||[]).includes(p.area+':'+p.cause))return false;if(ph<e.ph[0]||ph>e.ph[1])return false;const L=p.lim||[];
+  if(L.includes('floor')&&onFloor(e))return false;if(L.includes('kneel')&&TH_KNEEL.includes(e.id))return false;
+  if(L.includes('noband')&&e.eq==='band')return false;if(L.includes('nostep')&&e.eq==='step')return false;if(L.includes('osteo')&&TH_OSTEO.includes(e.id))return false;
+  return true}
+function stageOf(p){if(p.op)return p.wk<=1?1:2;return p.sev===3?1:p.sev===2?1:2}
+function build(p){const C=TH_A[p.area].c[p.cause],ph=p.ph,max=ph===1?6:7;
+  let ids=C.k.map(i=>(p.swap||{})[i]||i).filter((i,k,a)=>XB[i]&&a.indexOf(i)===k&&allowed(XB[i],p,ph));
+  const wob=p.age==='70'||(p.lim||[]).includes('wobbly');
+  if(wob&&['knee','hip','ankle','gen','back'].includes(p.area)&&ph>1&&!ids.some(i=>XB[i].ty==='bal')){const b=['bal1','tandem'].find(i=>allowed(XB[i],p,ph));if(b)ids.splice(Math.min(ids.length,max-1),0,b)}
   ids=ids.slice(0,max);
-  if(ids.length<5)for(const e of TH_X){if(ids.length>=6)break;if(e.a.includes(p.area)&&!bad(e)&&!ids.includes(e.id)&&!p.op)ids.push(e.id)}
+  if(ids.length<5)for(const e of TH_X){if(ids.length>=6)break;if(e.a.includes(p.area)&&allowed(e,p,ph)&&!ids.includes(e.id)&&(!p.op||e.ph[0]===1))ids.push(e.id)}
   ids.sort((a,b)=>ORD[XB[a].ty]-ORD[XB[b].ty]);return ids}
+/* a gentler stand-in for a move that keeps hurting: same area, same kind first, easiest phase first */
+function alt(p,id){const e=XB[id],bad=x=>x.id===id||p.ids.includes(x.id)||(p.ex[x.id]&&p.ex[x.id].hurt>=2)||!allowed(x,p,p.ph)||!x.a.includes(p.area);
+  const c=TH_X.filter(x=>!bad(x));c.sort((a,b)=>(a.ty===e.ty?0:1)-(b.ty===e.ty?0:1)||a.ph[0]-b.ph[0]);return c[0]||null}
+/* ---------- progress: points, levels, weekly goal, milestones ---------- */
+const lvOf=pts=>{let i=0;TH_LV.forEach((l,k)=>{if(pts>=l[0])i=k});return i};
+const wkStart=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()};
+const wkGoal=()=>{const p=P();return p&&p.ph===1?5:3};
+const wkDone=()=>{const s=wkStart();return new Set(T.log.filter(l=>l.ts>=s).map(l=>new Date(l.ts).toDateString())).size};
+function award(n){const b=lvOf(T.pts);T.pts+=n;const a=lvOf(T.pts);return a>b?a:-1}
+function msCheck(){const got=[],has=k=>T.ms.includes(k),add=k=>{if(!has(k)){T.ms.push(k);got.push(k)}},n=T.log.length;
+  if(n>=1)add('first');if(n>=5)add('s5');if(n>=10)add('s10');if(n>=25)add('s25');if(n&&wkDone()>=wkGoal())add('week');
+  for(const k in T.plans){const p=T.plans[k];if(p.ph>=2)add('ph2');if(p.ph>=3)add('ph3');const L=T.log.filter(l=>l.area===k&&l.pre!=null);if(L.length>=3&&L[0].pre>=4&&L[L.length-1].pre<=L[0].pre/2)add('half')}
+  if(T.log.filter(l=>l.mc).length>=5)add('morn');return got}
+const note=(p,t)=>{p.notes.push({t,ts:Date.now()});if(p.notes.length>14)p.notes=p.notes.slice(-14)};
 /* ---------- start menu ---------- */
-
 function toStart(){window.__mode='start';document.body.classList.remove('ther');show('vStart')}
 function toTrain(){window.__mode='train';document.body.classList.remove('ther');show('vHome');const f=window.__trainPend;if(f){window.__trainPend=null;f()}}
 function toTher(){window.__mode='ther';document.body.classList.add('ther');thHome();show('vTher')}
 window.__toStart=toStart;
 try{q('stFig').innerHTML=q('heroFig').innerHTML}catch(e){}
 q('goTrain').onclick=toTrain;try{q('toMenu').onclick=toStart}catch(e){}q('goTher').onclick=toTher;q('thBack').onclick=toStart;
-q('thLibBtn').onclick=()=>{thLib();show('vTherLib')};q('thLBack').onclick=()=>show('vTher');
-/* ---------- therapy home ---------- */
+q('thLibBtn').onclick=()=>{thLib();show('vTherLib')};q('thLBack').onclick=()=>{thHome();show('vTher')};
+/* ---------- exercise rows with animated guide ---------- */
 let thOpen=null;
-function exRow(e,ph,key){return`<button class="row thRow" data-th="${e.id}" aria-expanded="${thOpen===key+e.id}">${figOf(e,e.p.length>1?1:0)}<span><span class="nm">${H(e.n)}</span><br><span class="tg"><span class="ty">${TH_TY[e.ty]}</span> · ${H(ph?doseTxt(e,ph):TH_EQ[e.eq])}</span></span><span class="du">${thOpen===key+e.id?'−':'+'}</span></button>`+
-  (thOpen===key+e.id?`<div class="det"><div class="poses">${e.p.map((p,i)=>`<figure>${figOf(e,i)}<figcaption>${i?'Then':'Start'}</figcaption></figure>`).join('')}</div>
+function exRow(e,ph,key,p){const lv=p&&p.ex[e.id]?p.ex[e.id].lv||0:0,open=thOpen===key+e.id;
+  return`<button class="row thRow" data-th="${e.id}" aria-expanded="${open}">${fig(e.p[e.p.length>1?1:0])}<span><span class="nm">${H(e.n)}</span><br><span class="tg"><span class="ty">${TH_TY[e.ty]}</span> · ${H(ph?doseTxt(e,ph,p):TH_EQ[e.eq])}${lv>0?' <b class="up">▲</b>':lv<0?' <b class="dn">▼ lighter</b>':''}</span></span><span class="du">${open?'−':'+'}</span></button>`+
+  (open?`<div class="det"><div class="thAnim" data-an="${e.id}" role="img" aria-label="Animation of ${H(e.n)}"></div>
+  <div class="thAnB"><span class="small mut">The ring shows where it works.</span><a class="vid" href="${ytOf(e)}" target="_blank" rel="noopener">▶ Watch on YouTube</a></div>
   <h4>How to do it</h4><ol>${e.d.map(x=>`<li>${H(x)}</li>`).join('')}</ol><p class="tip">💡 ${H(e.tip)}</p><h4>Why it helps</h4><p>${H(e.why)}</p>
-  <p class="meta">${TH_TY[e.ty]} · ${H(doseTxt(e,ph||e.ph[0]))} · ${TH_EQ[e.eq]} · phase ${e.ph[0]}${e.ph[1]>e.ph[0]?'–'+e.ph[1]:''}</p></div>`:'')}
-function bindRows(root,key,re){for(const b of root.querySelectorAll('[data-th]'))b.onclick=()=>{const k=key+b.dataset.th;thOpen=thOpen===k?null:k;re()}}
+  <p class="meta">${TH_TY[e.ty]} · ${H(doseTxt(e,ph||e.ph[0],p))} · ${TH_EQ[e.eq]} · phase ${e.ph[0]}${e.ph[1]>e.ph[0]?'–'+e.ph[1]:''}</p></div>`:'')}
+function bindRows(root,key,re){for(const b of root.querySelectorAll('[data-th]'))b.onclick=()=>{const k=key+b.dataset.th;thOpen=thOpen===k?null:k;re()};
+  for(const d of root.querySelectorAll('[data-an]'))animate(d,XB[d.dataset.an],key==='p'&&P()?P().area:null)}
 const SAFE=`<div class="safe"><b>⚠️ Safety first.</b> This is general exercise guidance, not medical advice and not a diagnosis. Mild discomfort (up to about 3 of 10) is OK if it settles within a day. <b>Stop</b> on sharp, stabbing or increasing pain, numbness that spreads, or dizziness. After surgery or a fracture, your surgeon's and physiotherapist's instructions come first. If pain doesn't improve in 2 to 4 weeks, see a doctor or physio.</div>`;
-function thHome(){const el=q('thBody'),p=T.plan;
-  if(!p){el.innerHTML=`<div class="thHero"><h3>🩺 Exercises that help with pain</h3><p class="small">For a sore back, knee, neck, shoulder, hip, ankle or wrist, for stiffness with age, or getting back on your feet after an injury or surgery.</p>
-   <ol class="small"><li>Tell the coach <b>where</b> it hurts, <b>why</b> and <b>how strong</b>.</li><li>Get a short daily plan of proven rehab exercises, mostly <b>without weights</b>.</li><li>Follow along with timer and voice, and track your pain.</li></ol>
+/* ---------- therapy home: remembers your problems ---------- */
+function intro(el){el.innerHTML=`<div class="thHero"><h3>🩺 Your therapy coach</h3><p class="small">For a sore back, knee, neck, shoulder, hip, ankle or wrist, for stiffness with age, or for getting back on your feet after an injury or surgery.</p>
+   <ol class="small"><li>Tell the coach <b>where</b> it hurts, <b>why</b> and <b>how strong</b>.</li><li>Get a daily plan of proven rehab exercises, mostly <b>without weights</b>, each with an animation and a video.</li><li>After each session say what hurt and what was easy. <b>The coach adjusts the plan</b> and remembers it next time.</li></ol>
    <button class="btn big" id="thStartQ">Start the check-in</button></div>
    <h2>Or browse by area</h2><div class="areas">${Object.keys(TH_A).map(k=>`<button data-la="${k}"><span class="em">${TH_A[k].em}</span>${TH_A[k].n}</button>`).join('')}</div>${SAFE}`;
-   q('thStartQ').onclick=()=>thQ(0);
-   for(const b of el.querySelectorAll('[data-la]'))b.onclick=()=>{thLF=b.dataset.la;thLib();show('vTherLib')};return}
-  const A=TH_A[p.area],C=A.c[p.cause],xs=p.ids.map(i=>XB[i]).filter(Boolean),mins=Math.max(5,Math.round(xs.reduce((a,e)=>a+secs(e,p.ph),0)/60));
-  const L=T.log.filter(l=>l.area===p.area).slice(-8);
-  el.innerHTML=`<section class="plan"><div class="pt"><span class="em">${A.em}</span><span><b>${H(A.n)}</b><small>${H(C.n)}${p.op&&p.wk!=null?` · ${['under 2 weeks','2 to 6 weeks','6 to 12 weeks','over 12 weeks'][p.wk]} after`:''}</small></span></div>
-   ${p.op?`<div class="opban">🏥 <b>After surgery or a fracture:</b> use this plan only with your surgeon's or physio's OK, and follow their limits (how far to bend, how much weight to put on it). Their plan wins.</div>`:''}
-   <div class="phs" id="thPh">${[1,2,3].map(n=>`<button data-p="${n}" aria-pressed="${p.ph===n}"><b>Phase ${n}</b>${PH[n][0]}</button>`).join('')}</div>
-   <p class="phd">${PH[p.ph][1]} About ${mins} min.</p></section>
+  q('thStartQ').onclick=()=>thQ(0,true);for(const b of el.querySelectorAll('[data-la]'))b.onclick=()=>{thLF=b.dataset.la;thLib();show('vTherLib')}}
+function lastSess(p){return T.log.filter(l=>l.area===p.area).slice(-1)[0]||null}
+function thHome(){const el=q('thBody'),p=P();if(!p){intro(el);return}
+  const A=TH_A[p.area],C=A.c[p.cause],xs=p.ids.map(i=>XB[i]).filter(Boolean),mins=Math.max(5,Math.round(xs.reduce((a,e)=>a+secs(e,p.ph,p),0)/60));
+  const ls=lastSess(p),morn=ls&&!ls.mc&&Date.now()-ls.ts>8*36e5&&Date.now()-ls.ts<72*36e5,cap=opCap(p),w=wkNow(p);
+  const L=T.log.filter(l=>l.area===p.area).slice(-8),lv=lvOf(T.pts),nx=TH_LV[lv+1],wd=wkDone(),wg=wkGoal();
+  const d0=new Date();d0.setHours(0,0,0,0);const ago=ls?Math.max(0,Math.ceil((d0.getTime()-ls.ts)/DAY)):null;
+  el.innerHTML=`${Object.keys(T.plans).length>1?`<div class="qchips thSw">${Object.keys(T.plans).map(k=>`<button data-sw="${k}" aria-pressed="${k===T.active}">${TH_A[k].em} ${H(TH_A[k].n)}</button>`).join('')}</div>`:''}
+   <p class="wb">${ls?`Welcome back. Last session ${ago===0?'today':ago===1?'yesterday':ago+' days ago'}.`:'Your plan is ready. The coach remembers it next time you open the app.'}</p>
+   ${morn?`<section class="card morn"><h3>☀️ Morning check</h3><p class="small">How is your ${H(A.n.toLowerCase())} today, compared to <b>before</b> your last session?</p><div class="faces" id="thMorn"><button data-v="better"><span class="em">🙂</span>Better</button><button data-v="same"><span class="em">😐</span>Same</button><button data-v="worse"><span class="em">😣</span>Worse</button></div></section>`:''}
+   <section class="plan"><div class="pt"><span class="em">${A.em}</span><span><b>${H(A.n)}</b><small>${H(C.n)}${w!=null?` · week ${w} after`:''}${p.lim.length?' · '+p.lim.map(k=>TH_LIM[k].toLowerCase()).join(', '):''}</small></span></div>
+   ${p.op?`<div class="opban">🏥 <b>After surgery or a fracture:</b> use this plan only with your surgeon's or physio's OK, and follow their limits. Their plan wins.${cap<3?` The coach keeps you at phase ${cap} or lower until week ${cap===1?6:12}.`:''}</div>`:''}
+   ${p.txt?`<p class="small thTxt">📝 ${H(p.txt)}</p>`:''}
+   <div class="phs" id="thPh">${[1,2,3].map(n=>`<button data-p="${n}" aria-pressed="${p.ph===n}" ${n>cap?'disabled':''}><b>Phase ${n}</b>${PH[n][0]}</button>`).join('')}</div>
+   <p class="phd">${PH[p.ph][1]} About ${mins} min.</p>
+   ${p.ready&&p.ph<cap?`<button class="btn sm thUp" id="thUp">🧱 Coach: you're ready for phase ${p.ph+1} ›</button>`:''}
+   <div class="thAct"><button class="lnk" id="thEdit">✏️ Update answers</button><button class="lnk" id="thInfoB">➕ Add info</button><button class="lnk" id="thAdd">＋ Another problem</button></div></section>
    <button class="btn big" id="thGo">Start therapy session</button>
-   <h2 style="margin-top:18px">Your exercises</h2><div id="thPlanL">${xs.map(e=>exRow(e,p.ph,'p')).join('')}</div>
-   ${L.length?`<section class="card"><h3>Pain before and after</h3><div class="ptr">${L.map(l=>`<div><span class="pp2"><i class="pre" style="height:${Math.max(3,l.pre*7)}px"></i><i style="height:${Math.max(3,(l.post==null?l.pre:l.post)*7)}px"></i></span>${H(l.d)}</div>`).join('')}</div><div class="thLeg"><span class="a">Before</span><span>After</span></div><p class="small mut" style="margin:8px 0 0">${L.length} session${L.length>1?'s':''} so far.</p></section>`:''}
-   <button class="lnk" id="thNewQ" style="display:block;margin:10px auto 0">↻ New check-in (other area or answers)</button>${SAFE}`;
-  for(const b of q('thPh').children)b.onclick=()=>{p.ph=+b.dataset.p;p.ids=build(p);tsave();thHome()};
-  bindRows(q('thPlanL'),'p',thHome);q('thGo').onclick=painAsk;q('thNewQ').onclick=()=>thQ(0)}
+   ${p.notes.length?`<section class="card notes"><h3>🧠 Coach's notes</h3><ul>${p.notes.slice(-4).reverse().map(n=>`<li>${H(n.t)}</li>`).join('')}</ul></section>`:''}
+   <h2 style="margin-top:18px">Your exercises</h2><div id="thPlanL">${xs.map(e=>exRow(e,p.ph,'p',p)).join('')}</div>
+   <details class="card edu"><summary>📖 What's going on, and how the coach decides</summary><p class="small">${H(TH_EDU[p.area]&&TH_EDU[p.area][p.cause]||'')}</p>
+    <p class="small"><b>How the coach adapts:</b> after each session you rate the pain and each exercise. Too easy: more reps or longer holds next time. Hurt: a smaller dose, and after twice a gentler swap. Worse the next morning: a lighter plan. Steady sessions without flare-ups: the next phase.</p>
+    <p class="small"><b>Pain rule:</b> up to 3 out of 10 during exercise is acceptable if it is back to normal by the next morning.</p></details>
+   <section class="card thProg"><h3>🌿 Your recovery path</h3><div class="lvl"><span class="lvem">${TH_LV[lv][1]}</span><span><b>${TH_LV[lv][2]}</b><small>${T.pts} points${nx?` · ${nx[0]-T.pts} to ${nx[1]} ${nx[2]}`:''}</small></span></div>
+    <div class="rbar"><i style="width:${nx?Math.round(100*(T.pts-TH_LV[lv][0])/(nx[0]-TH_LV[lv][0])):100}%"></i></div>
+    <div class="wgoal2"><span>This week <b>${Math.min(wd,wg)} of ${wg}</b> therapy days</span><span class="dots2">${Array.from({length:wg},(_,i)=>`<i class="${i<wd?'on':''}"></i>`).join('')}</span></div>
+    <div class="msg">${TH_MS.map(m=>`<span class="${T.ms.includes(m[0])?'on':''}" title="${H(m[2])}">${m[1]}<small>${H(m[2])}</small></span>`).join('')}</div>
+    ${L.length?`<h4>Pain before and after</h4><div class="ptr">${L.map(l=>`<div><span class="pp2"><i class="pre" style="height:${Math.max(3,l.pre*7)}px"></i><i style="height:${Math.max(3,(l.post==null?l.pre:l.post)*7)}px"></i></span>${H(l.d)}</div>`).join('')}</div><div class="thLeg"><span class="a">Before</span><span>After</span></div>`:''}
+    ${xs.some(e=>(p.ex[e.id]||{}).lv>0)?`<h4>Doses that went up</h4><ul class="small">${xs.filter(e=>(p.ex[e.id]||{}).lv>0).map(e=>`<li>${H(e.n)}: ${H(doseTxt(e,p.ph,{area:p.area,ex:{}}))} → <b>${H(doseTxt(e,p.ph,p))}</b></li>`).join('')}</ul>`:''}
+   </section>${SAFE}`;
+  if(morn)for(const b of q('thMorn').children)b.onclick=()=>mornAns(b.dataset.v);
+  for(const b of el.querySelectorAll('[data-sw]'))b.onclick=()=>{T.active=b.dataset.sw;tsave();thOpen=null;thHome()};
+  for(const b of q('thPh').children)b.onclick=()=>{if(b.disabled)return;setPh(p,+b.dataset.p);thHome()};
+  if(q('thUp'))q('thUp').onclick=()=>{setPh(p,p.ph+1);thHome();toast(`Phase ${p.ph}: ${PH[p.ph][0]}. Well earned!`)};
+  bindRows(q('thPlanL'),'p',thHome);q('thGo').onclick=painAsk;q('thEdit').onclick=()=>thQ(1,false,p);q('thAdd').onclick=()=>thQ(0,true);q('thInfoB').onclick=infoSheet}
+function setPh(p,n){if(n===p.ph)return;const up=n>p.ph;p.ph=n;p.phT=Date.now();p.ready=false;for(const k in p.ex){p.ex[k].lv=0;p.ex[k].ok=0}p.ids=build(p);
+  note(p,up?`Moved up to phase ${n} (${PH[n][0]}). Doses start fresh.`:`Back to phase ${n} (${PH[n][0]}) to let things settle.`);const g=msCheck();tsave();g.forEach(k=>msToast(k))}
+function mornAns(v){const p=P(),ls=lastSess(p);ls.mc=v;let t;
+  if(v==='worse'){for(const id of p.ids){const x=p.ex[id]=p.ex[id]||{};x.lv=Math.max(-2,(x.lv||0)-1)}t='Worse the morning after the last session, so today\'s plan is lighter. That is normal and part of finding your dose.'}
+  else if(v==='better'){t='Better the morning after: the dose is right. Keep going.'}else t='Same the morning after: the dose is OK.';
+  note(p,t);award(2);const g=msCheck();tsave();thHome();toast(t);g.forEach(k=>msToast(k))}
+/* ---------- add info: limits and a note (keywords are understood) ---------- */
+function infoSheet(){const p=P(),sh=q('thInfo');let lim=p.lim.slice();
+  q('thLim').innerHTML=Object.keys(TH_LIM).map(k=>`<button data-l="${k}" aria-pressed="${lim.includes(k)}">${H(TH_LIM[k])}</button>`).join('');
+  for(const b of q('thLim').children)b.onclick=()=>{const k=b.dataset.l;lim=lim.includes(k)?lim.filter(x=>x!==k):lim.concat(k);b.setAttribute('aria-pressed',lim.includes(k))};
+  q('thTxt').value=p.txt||'';sh.hidden=false;
+  q('thInfoX').onclick=()=>{sh.hidden=true};
+  q('thInfoOk').onclick=()=>{const t=q('thTxt').value.trim(),lo=t.toLowerCase(),K={floor:/floor|get down|lie down|lying/,kneel:/kneel/,noband:/no band|without (a )?band|don.?t have a band/,nostep:/no step|no stairs/,osteo:/osteopor/,wobbly:/balance|dizz|fall/};
+    for(const k in K)if(K[k].test(lo)&&!lim.includes(k))lim.push(k);
+    const ch=lim.slice().sort().join()!==p.lim.slice().sort().join();p.lim=lim;p.txt=t;if(ch){p.ids=build(p);note(p,'Plan updated with your new info'+(lim.length?': '+lim.map(k=>TH_LIM[k].toLowerCase()).join(', '):'')+'.')}
+    tsave();sh.hidden=true;thHome();toast(ch?'Got it. The coach changed the plan.':'Saved.')}}
 /* ---------- check-in ---------- */
 let qa={};
-function thQ(step){if(step===0)qa={};const el=q('thQ'),dots=q('thDots').children;for(let i=0;i<dots.length;i++)dots[i].classList.toggle('on',i===Math.min(step,3));show('vTherQ');
-  q('thQBack').onclick=()=>step>0?thQ(step===4?3:step-1):(T.plan?show('vTher'):toTher());
+function thQ(step,fresh,from){if(fresh)qa={};if(from){const w=wkNow(from);qa={area:from.area,cause:from.cause,sev:from.sev,age:from.age,wk:from.op?(w<2?0:w<6?1:w<12?2:3):null}}
+  const el=q('thQ'),dots=q('thDots').children;for(let i=0;i<dots.length;i++)dots[i].classList.toggle('on',i===Math.min(step,3));show('vTherQ');
+  q('thQBack').onclick=()=>step>0&&!(step===1&&from)?thQ(step===4?3:step-1):(P()?(thHome(),show('vTher')):toTher());
   if(step===0){q('thQT').textContent='Where does it hurt?';
-    el.innerHTML=`<p class="small mut">Pick the area you want to work on. One area per plan.</p><div class="areas">${Object.keys(TH_A).map(k=>`<button data-a="${k}" aria-pressed="${qa.area===k}"><span class="em">${TH_A[k].em}</span>${TH_A[k].n}</button>`).join('')}</div>`;
+    el.innerHTML=`<p class="small mut">Pick the area. ${Object.keys(T.plans).length?'Each area gets its own plan; your other plans stay saved.':'One area per plan. You can add more later.'}</p><div class="areas">${Object.keys(TH_A).map(k=>`<button data-a="${k}" aria-pressed="${qa.area===k}"><span class="em">${TH_A[k].em}</span>${TH_A[k].n}${T.plans[k]?'<small class="mut">has a plan</small>':''}</button>`).join('')}</div>`;
     for(const b of el.querySelectorAll('[data-a]'))b.onclick=()=>{qa.area=b.dataset.a;qa.cause=null;thQ(1)};return}
   const A=TH_A[qa.area];
   if(step===1){q('thQT').textContent='What is behind it?';
@@ -2223,62 +2389,66 @@ function thQ(step){if(step===0)qa={};const el=q('thQ'),dots=q('thDots').children
     el.innerHTML=(C.op?`<p class="lab">How long ago was the surgery or injury?</p><div class="seg four" id="thWk">${['< 2 wk','2–6 wk','6–12 wk','12+ wk'].map((t,i)=>`<button class="opt" data-v="${i}" aria-pressed="${qa.wk===i}"><b style="font-size:15px">${t}</b></button>`).join('')}</div>`:'')+
      `<p class="lab">How much does it hurt on a normal day?</p><div class="pick" id="thSev">${sev.map(s=>`<button data-v="${s[0]}" aria-pressed="${qa.sev===s[0]}"><span class="em">${s[1]}</span><span><b>${s[2]}</b><small>${s[3]}</small></span></button>`).join('')}</div>
      <p class="lab">Your age</p><div class="seg" id="thAge">${[['u50','Under 50'],['50','50–70'],['70','Over 70']].map(a=>`<button class="opt" data-v="${a[0]}" aria-pressed="${qa.age===a[0]}"><b style="font-size:16px">${a[1]}</b></button>`).join('')}</div>
-     <button class="btn big" id="thQN" ${qa.sev&&qa.age&&(!C.op||qa.wk!=null)?'':'disabled'} style="margin-top:16px">Next</button>`;
-    const upd=()=>{q('thQN').disabled=!(qa.sev&&qa.age&&(!C.op||qa.wk!=null))};
+     <button class="btn big" id="thQN" style="margin-top:16px">Next</button>`;
+    const upd=()=>{q('thQN').disabled=!(qa.sev&&qa.age&&(!C.op||qa.wk!=null))};upd();
     if(C.op)for(const b of q('thWk').children)b.onclick=()=>{qa.wk=+b.dataset.v;for(const x of q('thWk').children)x.setAttribute('aria-pressed',x===b);upd()};
     for(const b of q('thSev').children)b.onclick=()=>{qa.sev=+b.dataset.v;for(const x of q('thSev').children)x.setAttribute('aria-pressed',x===b);upd()};
     for(const b of q('thAge').children)b.onclick=()=>{qa.age=b.dataset.v;for(const x of q('thAge').children)x.setAttribute('aria-pressed',x===b);upd()};
     q('thQN').onclick=()=>thQ(3);return}
   if(step===3){q('thQT').textContent='A quick safety check';const rf=A.rf.concat(TH_RF);
-    el.innerHTML=`<p class="small">Do any of these apply to you <b>right now</b>?</p><div class="rfl">${rf.map((r,i)=>`<label><input type="checkbox" data-rf="${i}"> ${H(r)}</label>`).join('')}</div>
-     <button class="btn big" id="thRfN">None of these, show my plan</button>`;
-    const chk=()=>{const any=[...el.querySelectorAll('[data-rf]')].some(c=>c.checked);q('thRfN').textContent=any?'Next':'None of these, show my plan'};
+    el.innerHTML=`<p class="small">Do any of these apply to you <b>right now</b>?</p><div class="rfl">${rf.map((r,i)=>`<label><input type="checkbox" data-rf="${i}"> ${H(r)}</label>`).join('')}</div><button class="btn big" id="thRfN">None of these, show my plan</button>`;
+    const chk=()=>{q('thRfN').textContent=[...el.querySelectorAll('[data-rf]')].some(c=>c.checked)?'Next':'None of these, show my plan'};
     for(const c of el.querySelectorAll('[data-rf]'))c.onchange=chk;
     q('thRfN').onclick=()=>{if([...el.querySelectorAll('[data-rf]')].some(c=>c.checked))thQ(4);else makePlan()};return}
   if(step===4){q('thQT').textContent='Please see a doctor first';
     el.innerHTML=`<div class="stop"><h3>🩺 Get this checked before exercising</h3><p class="small">What you ticked can be a sign of something that needs a doctor, not exercise. Please contact your doctor, or urgent care if it is sudden or severe.</p><p class="small">If a doctor has already checked it and said exercise is fine, you can continue.</p></div>
      <button class="btn big ghost" id="thRfOk">A doctor checked it, continue</button><button class="btn big" id="thRfBack">Back to the menu</button>`;
     q('thRfOk').onclick=makePlan;q('thRfBack').onclick=toStart}}
-function makePlan(){const p={area:qa.area,cause:qa.cause,sev:qa.sev,age:qa.age,op:!!TH_A[qa.area].c[qa.cause].op,wk:qa.wk};p.ph=stageOf(p);p.ids=build(p);T.plan=p;tsave();thOpen=null;thHome();show('vTher')}
+function makePlan(){const old=T.plans[qa.area],same=old&&old.cause===qa.cause,op=!!TH_A[qa.area].c[qa.cause].op;
+  const p=same?old:{area:qa.area,ex:{},notes:[],lim:old?old.lim:[],txt:old?old.txt:'',created:Date.now()};
+  Object.assign(p,{cause:qa.cause,sev:qa.sev,age:qa.age,op,wk:qa.wk});if(op){if(!same||!p.opT||qa.wk!==p.wk0)p.opT=Date.now()-[1,4,9,14][qa.wk]*WK;p.wk0=qa.wk}else delete p.opT;
+  const ph=Math.min(stageOf(p),opCap(p));if(!same||!p.ph||p.ph>opCap(p)){p.ph=ph;p.phT=Date.now()}p.ids=build(p);
+  note(p,same?'Answers updated. The coach kept your progress and adjusted the plan.':`New plan: ${TH_A[p.area].n.toLowerCase()}, ${TH_A[p.area].c[p.cause].n.toLowerCase()}. Starting at phase ${p.ph}.`);
+  T.plans[p.area]=p;T.active=p.area;tsave();thOpen=null;thHome();show('vTher')}
 /* ---------- library ---------- */
 let thLF='all';
 function thLib(){const f=q('thLF'),qq=(q('thLQ').value||'').toLowerCase().trim();
   f.innerHTML=[['all','All']].concat(Object.keys(TH_A).map(k=>[k,TH_A[k].em+' '+TH_A[k].n])).map(a=>`<button data-v="${a[0]}" aria-pressed="${thLF===a[0]}">${H(a[1])}</button>`).join('');
   for(const b of f.children)b.onclick=()=>{thLF=b.dataset.v;thLib()};
-  const keys=thLF==='all'?Object.keys(TH_A):[thLF];let h='',n=0;
+  const keys=thLF==='all'?Object.keys(TH_A):[thLF];let h='';
   for(const k of keys){const xs=TH_X.filter(e=>e.a[0]===k||(thLF!=='all'&&e.a.includes(k))).filter(e=>!qq||(e.n+' '+e.a.map(a=>TH_A[a].n).join(' ')+' '+TH_TY[e.ty]+' '+TH_EQ[e.eq]+' '+e.why).toLowerCase().includes(qq));
-    if(!xs.length)continue;n+=xs.length;h+=`<p class="lgrp">${TH_A[k].em} ${H(TH_A[k].n)} · ${xs.length}</p>`+xs.map(e=>exRow(e,0,'l')).join('')}
-  q('thLib').innerHTML=(h||'<p class="mut">Nothing found.</p>')+`<p class="small mut">${TH_X.length} therapy exercises in total. Mostly no weights; some use a chair, towel, wall, step or a light band.</p>`;
+    if(!xs.length)continue;h+=`<p class="lgrp">${TH_A[k].em} ${H(TH_A[k].n)} · ${xs.length}</p>`+xs.map(e=>exRow(e,0,'l')).join('')}
+  q('thLib').innerHTML=(h||'<p class="mut">Nothing found.</p>')+`<p class="small mut">${TH_X.length} therapy exercises, each with an animation and a YouTube demo. Mostly no weights; some use a chair, towel, wall, step or a light band.</p>`;
   bindRows(q('thLib'),'l',thLib)}
 q('thLQ').oninput=thLib;
 /* ---------- guided session ---------- */
-let S=null,tk=null,fl=null;
+let S=null,tk=null;
 const sp=(t,c)=>{try{if(typeof say==='function')say(t,c)}catch(e){}};
 const bp=l=>{try{if(typeof beep==='function')beep(l)}catch(e){}};
 function painAsk(){const a=q('thPain');q('thPainN').innerHTML=[...Array(11).keys()].map(i=>`<button data-n="${i}">${i}</button>`).join('');a.hidden=false;
   for(const b of q('thPainN').children)b.onclick=()=>{a.hidden=true;start(+b.dataset.n)};q('thPainX').onclick=()=>{a.hidden=true}}
-function steps(){const p=T.plan,out=[];p.ids.map(i=>XB[i]).filter(Boolean).forEach((e,ei)=>{const d=dose(e,p.ph),sides=d.sd?['Left side','Right side']:[''];
+function steps(){const p=P(),out=[];p.ids.map(i=>XB[i]).filter(Boolean).forEach((e,ei)=>{const d=dose(e,p.ph,p),sides=d.sd?['Left side','Right side']:[''];
   out.push({k:'ready',d:ei?12:10,e,ei});
   for(let s=1;s<=d.s;s++)sides.forEach((sd,si)=>{const lab=[d.s>1?`Set ${s} of ${d.s}`:'',sd].filter(Boolean).join(' · ');
     if(d.h){for(let r=1;r<=d.r;r++){out.push({k:'hold',d:d.h,e,ei,lab:lab+(d.r>1?`${lab?' · ':''}${r} of ${d.r}`:''),r,n:d.r});if(r<d.r)out.push({k:'relax',d:5,e,ei})}}
     else out.push({k:'reps',d:d.r*3,n:d.r,e,ei,lab});
-    const last=s===d.s&&si===sides.length-1;if(!last)out.push({k:'rest',d:sd&&si===0?8:20,e,ei})})});return out}
+    if(!(s===d.s&&si===sides.length-1))out.push({k:'rest',d:sd&&si===0?8:20,e,ei})})});return out}
 function start(pre){try{if(typeof unlock==='function')unlock()}catch(e){}
-  S={st:steps(),i:-1,pre,skip:[],done:new Set(),paused:false};q('tses').hidden=false;q('tses').className='';q('tsEnd').hidden=true;document.body.style.overflow='hidden';
+  S={st:steps(),i:-1,pre,skip:[],done:[],paused:false,fb:{}};q('tses').hidden=false;q('tses').className='';q('tsEnd').hidden=true;document.body.style.overflow='hidden';
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>S.lock=l).catch(()=>{})}catch(e){}
   go(0);clearInterval(tk);tk=setInterval(loop,200)}
-function stage(e){clearInterval(fl);const st=q('tsStage');st.className='stage';st.innerHTML=e.p.map((p,i)=>figOf(e,i).replace('<svg',`<svg class="${i?'hid':''}"`)).join('');
-  if(e.p.length>1){let k=0;fl=setInterval(()=>{const sv=st.querySelectorAll('svg');k=(k+1)%sv.length;sv.forEach((s,j)=>s.classList.toggle('hid',j!==k))},1600)}}
-function go(i){if(!S)return;if(i>=S.st.length){fin();return}const x=S.st[i],prev=S.st[S.i];S.i=i;S.end=Date.now()+x.d*1000;S.left=null;S.lastRep=0;S.lastSay=-1;
-  const n=new Set(S.st.map(z=>z.ei)).size;q('tsSec').textContent=`Exercise ${x.ei+1} of ${n}`;q('tsCount').textContent='';
-  if(!prev||prev.e!==x.e)stage(x.e);
-  q('tsName').textContent=x.e.n;q('tsDose').textContent=x.k==='ready'?doseTxt(x.e,T.plan.ph):(x.lab||'');
-  const t=q('tses');t.className=x.k==='hold'||x.k==='reps'?'work':x.k==='ready'?'':'rest';
+function stage(x){const st=q('tsStage');st.className='stage thStage';const mode=x.k==='hold'?'hold':x.k==='relax'?'relax':x.k==='rest'?'still':'loop';
+  st.innerHTML='<div class="thAnim big"></div>';const a=animate(st.firstChild,x.e,P().area,mode);if(x.k==='reps')a.per=3000;if(x.k==='rest')a.su=0}
+function go(i){if(!S)return;if(i>=S.st.length){fin();return}const x=S.st[i];S.i=i;S.end=Date.now()+x.d*1000;S.left=null;S.lastRep=0;S.lastSay=-1;
+  const n=new Set(S.st.map(z=>z.ei)).size,p=P();q('tsSec').textContent=`Exercise ${x.ei+1} of ${n}`;q('tsCount').textContent='';
+  stage(x);q('tsVid').href=ytOf(x.e);
+  q('tsName').textContent=x.e.n;q('tsDose').textContent=x.k==='ready'?doseTxt(x.e,p.ph,p):(x.lab||'');
+  q('tses').className=x.k==='hold'||x.k==='reps'?'work':x.k==='ready'?'':'rest';
   q('tsPhase').textContent={ready:'GET READY',hold:'HOLD',relax:'RELAX',reps:'MOVE SLOWLY',rest:'REST'}[x.k];
   q('tsCue').textContent=x.k==='ready'||x.k==='rest'?x.e.d[0]:x.k==='relax'?'Let go and breathe.':x.e.d[1]+' '+(x.e.d[2]||'');
   const nx=S.st[i+1];q('tsNext').textContent=x.k==='ready'?'💡 '+x.e.tip:(nx&&nx.e!==x.e?'Next: '+nx.e.n:'');
-  if(x.k==='hold'||x.k==='reps')S.done.add(x.e.id);
-  if(x.k==='ready')sp(`${x.ei?'Next':'First'}: ${x.e.n}. ${doseTxt(x.e,T.plan.ph).replace(/×/g,'times').replace(/ s\b/g,' seconds')}.`,true);
+  if((x.k==='hold'||x.k==='reps')&&!S.done.includes(x.e.id))S.done.push(x.e.id);
+  if(x.k==='ready'){const lv=(p.ex[x.e.id]||{}).lv||0;sp(`${x.ei?'Next':'First'}: ${x.e.n}. ${doseTxt(x.e,p.ph,p).replace(/×/g,'times').replace(/ s\b/g,' seconds').replace('·','')}.${lv>0?' A bit more than last time.':lv<0?' Lighter today.':''}`,true)}
   else if(x.k==='hold'){bp(true);sp(x.d>=120?'Off you go. Easy pace.':'Hold. Breathe.')}else if(x.k==='reps'){bp(true);sp(x.lab&&/side/.test(x.lab)?x.lab+'. Slowly.':'Slowly. With control.')}
   else if(x.k==='relax'){sp('Relax.')}else if(x.k==='rest'){bp(false);sp(x.d<10?'Other side.':'Rest. Shake it out.')}
   loop()}
@@ -2289,34 +2459,52 @@ function loop(){if(!S||S.paused||S.i<0)return;const x=S.st[S.i],left=Math.max(0,
   if(left<=0){if(x.k==='hold')sp('And relax.');go(S.i+1)}}
 function nextEx(){if(!S)return;const cur=S.st[S.i];let j=S.i+1;while(j<S.st.length&&S.st[j].e===cur.e)j++;S.paused=false;q('tsPP').textContent='Pause';go(j)}
 q('tsSkip').onclick=nextEx;
-q('tsPrev').onclick=()=>{if(!S)return;const cur=S.st[S.i];let j=S.st.findIndex(z=>z.e===cur.e);if(S.st[S.i].k==='ready'&&j>0){const pe=S.st[j-1].e;j=S.st.findIndex(z=>z.e===pe)}S.paused=false;q('tsPP').textContent='Pause';go(Math.max(0,j))};
-q('tsPP').onclick=()=>{if(!S)return;if(S.paused){S.paused=false;S.end=Date.now()+S.left;q('tsPP').textContent='Pause';sp('Go.',true)}else{S.paused=true;S.left=S.end-Date.now();q('tsPP').textContent='Resume';sp('Paused.',true)}};
-q('tsHurt').onclick=()=>{if(!S)return;const e=S.st[S.i].e;if(!S.skip.includes(e.id))S.skip.push(e.id);toast('Skipped. Sharp pain is a stop sign: try a smaller range next time, or ask your physio.');sp('Skip it. Sharp pain means stop.',true);nextEx()};
-q('tsX').onclick=()=>{if(!S)return;if(q('tses').classList.contains('done')){closeS();return}fin()};
+q('tsPrev').onclick=()=>{if(!S)return;const cur=S.st[S.i];let j=S.st.findIndex(z=>z.e===cur.e);if(cur.k==='ready'&&j>0){const pe=S.st[j-1].e;j=S.st.findIndex(z=>z.e===pe)}S.paused=false;q('tsPP').textContent='Pause';go(Math.max(0,j))};
+q('tsPP').onclick=()=>{if(!S)return;const a=q('tsStage').firstChild&&q('tsStage').firstChild._th;if(S.paused){S.paused=false;S.end=Date.now()+S.left;if(a){a.mode=a.pm||a.mode;a.t0=performance.now()-(a.pt||0)}q('tsPP').textContent='Pause';sp('Go.',true)}
+  else{S.paused=true;S.left=S.end-Date.now();if(a){a.pt=performance.now()-a.t0;a.pm=a.mode;a.mode='still'}q('tsPP').textContent='Resume';sp('Paused.',true)}};
+q('tsHurt').onclick=()=>{if(!S)return;const e=S.st[S.i].e;if(!S.skip.includes(e.id))S.skip.push(e.id);if(!S.done.includes(e.id))S.done.push(e.id);S.fb[e.id]='hurt';toast('Skipped. Sharp pain is a stop sign. The coach will make it lighter or swap it.');sp('Skip it. Sharp pain means stop.',true);nextEx()};
+q('tsX').onclick=()=>{if(!S)return;if(q('tses').classList.contains('done')){if(!S.saved)saveSess();closeS();return}fin()};
 function toast(t){const d=document.createElement('div');d.className='thToast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3800)}
-function fin(){clearInterval(tk);clearInterval(fl);const t=q('tses');t.className='done';q('tsPhase').textContent='DONE';q('tsSec').textContent='Finished';q('tsCount').textContent='';q('tsClock').textContent='✓';
-  q('tsName').textContent='Session complete 🌿';q('tsCue').textContent='Well done. Small, regular doses work best.';sp('Session complete. Well done.',true);
+function msToast(k){const m=TH_MS.find(x=>x[0]===k);if(m)setTimeout(()=>toast(`${m[1]} Milestone: ${m[2]}!`),900)}
+function fin(){clearInterval(tk);const t=q('tses');t.className='done';q('tsPhase').textContent='DONE';q('tsSec').textContent='Finished';q('tsCount').textContent='';q('tsClock').textContent='✓';
+  q('tsName').textContent='Session complete 🌿';q('tsCue').textContent='Tell the coach how it went. It adjusts your next session.';sp('Session complete. Well done.',true);q('tsStage').innerHTML='';
   S.post=null;S.feel='';const e=q('tsEnd');e.hidden=false;
   e.innerHTML=`<p class="rq">Pain right now? <span>(0–10, before: ${S.pre})</span></p><div class="nrs" id="tsPost">${[...Array(11).keys()].map(i=>`<button data-n="${i}">${i}</button>`).join('')}</div>
-   <p class="rq">How was it?</p><div class="faces" id="tsFeel"><button data-v="easy"><span class="em">😌</span>Easy</button><button data-v="ok"><span class="em">🙂</span>About right</button><button data-v="much"><span class="em">😣</span>Too much</button></div>
-   <div id="tsAdv"></div><div class="ctl2"><button id="tsSave">Save and finish</button></div>`;
-  for(const b of q('tsPost').children)b.onclick=()=>{S.post=+b.dataset.n;for(const x of q('tsPost').children)x.setAttribute('aria-pressed',x===b);adv()};
-  for(const b of q('tsFeel').children)b.onclick=()=>{S.feel=b.dataset.v;for(const x of q('tsFeel').children)x.setAttribute('aria-pressed',x===b);adv()};
-  q('tsSave').onclick=()=>{saveLog();closeS()}}
-function adv(){const p=T.plan,el=q('tsAdv');if(S.post==null&&!S.feel){el.innerHTML='';return}let m='';
-  const worse=S.post!=null&&S.post-S.pre>=2;
-  if(worse||S.feel==='much')m=`<b>Too much today.</b> Next time do fewer reps and a smaller range${p.ph>1?`, or go back to phase ${p.ph-1}`:''}. If pain is still higher tomorrow morning, rest a day. Pain that keeps getting worse: see a doctor or physio.`;
-  else if(S.feel==='easy'&&p.ph<3){const good=T.log.filter(l=>l.area===p.area&&l.ph===p.ph&&l.feel==='easy').length+1;
-    m=good>=3?`<b>Ready for more.</b> ${good} easy sessions in this phase. Try phase ${p.ph+1} next time.`:`<b>Nice.</b> After ${3-good} more easy session${3-good>1?'s':''} the coach will suggest the next phase.`}
-  else m=`<b>Good dose.</b> Pain stays fine and the exercises feel right. Keep this plan for now. Check the pain again tomorrow morning: it should be no worse.`;
-  if(S.skip.length)m+=`<br><br>Skipped for sharp pain: ${S.skip.map(i=>XB[i].n).join(', ')}.`;
-  el.innerHTML=`<div class="thAdv">${m}</div>`}
-function saveLog(){if(!S)return;const p=T.plan;T.log.push({d:new Date().toLocaleDateString(undefined,{day:'numeric',month:'numeric'}),ts:Date.now(),area:p.area,cause:p.cause,ph:p.ph,pre:S.pre,post:S.post,feel:S.feel,done:[...S.done],skip:S.skip});
-  if(T.log.length>200)T.log=T.log.slice(-200);tsave()}
-function closeS(){clearInterval(tk);clearInterval(fl);try{S&&S.lock&&S.lock.release()}catch(e){}try{if(typeof voStop==='function')voStop()}catch(e){}S=null;q('tses').hidden=true;q('tsEnd').hidden=true;document.body.style.overflow='';thHome();show('vTher')}
+   <p class="rq">How was it overall?</p><div class="faces" id="tsFeel"><button data-v="easy"><span class="em">😌</span>Easy</button><button data-v="ok"><span class="em">🙂</span>About right</button><button data-v="much"><span class="em">😣</span>Too much</button></div>
+   ${S.done.length?`<p class="rq">Each exercise <span>(tap any that were too easy or hurt)</span></p><div class="exfb">${S.done.map(id=>`<div class="exr"><span>${H(XB[id].n)}</span><span class="exb" data-x="${id}"><button data-v="easy" aria-pressed="${S.fb[id]==='easy'}">😴 Easy</button><button data-v="hurt" aria-pressed="${S.fb[id]==='hurt'}">😣 Hurt</button></span></div>`).join('')}</div>`:''}
+   <div class="ctl2"><button id="tsSave">Save and see the coach's plan</button></div>`;
+  for(const b of q('tsPost').children)b.onclick=()=>{S.post=+b.dataset.n;for(const x of q('tsPost').children)x.setAttribute('aria-pressed',x===b)};
+  for(const b of q('tsFeel').children)b.onclick=()=>{S.feel=b.dataset.v;for(const x of q('tsFeel').children)x.setAttribute('aria-pressed',x===b)};
+  for(const g of e.querySelectorAll('.exb'))for(const b of g.children)b.onclick=()=>{const id=g.dataset.x,v=S.fb[id]===b.dataset.v?'':b.dataset.v;S.fb[id]=v;for(const x of g.children)x.setAttribute('aria-pressed',x.dataset.v===v)};
+  q('tsSave').onclick=()=>{const r=saveSess();showResult(r)}}
+/* the coach: turns the feedback into next session's plan */
+function coach(p){const out=[],nm=id=>XB[id].n;
+  for(const id of S.done){const x=p.ex[id]=p.ex[id]||{lv:0},f=S.fb[id]||'';
+    if(f==='hurt'){x.ok=0;if((x.lv||0)>0){x.lv--;out.push(`${nm(id)}: back to a smaller dose, it hurt.`)}else{x.hurt=(x.hurt||0)+1;
+        if(x.hurt>=2){const a=alt(p,id);if(a){p.swap=p.swap||{};const orig=Object.keys(p.swap).find(k=>p.swap[k]===id)||id;p.swap[orig]=a.id;p.ids=p.ids.map(i=>i===id?a.id:i);out.push(`Swapped ${nm(id)} for ${a.n}: it hurt twice.`)}else{x.lv=Math.max(-2,(x.lv||0)-1);out.push(`${nm(id)}: lighter and a smaller range next time.`)}}
+        else{x.lv=Math.max(-2,(x.lv||0)-1);out.push(`${nm(id)}: lighter next time and only in the comfortable range. If it hurts again the coach swaps it.`)}}}
+    else if(f==='easy'){x.ok=0;if((x.lv||0)<4){x.lv=(x.lv||0)+1;out.push(`${nm(id)}: a bit more next time (${doseTxt(XB[id],p.ph,p)}).`)}}
+    else{x.ok=(x.ok||0)+1;if(x.ok>=3&&(x.lv||0)<4&&S.feel!=='much'){x.lv=(x.lv||0)+1;x.ok=0;out.push(`${nm(id)}: steady 3 times, so a little more next time.`)}}}
+  const worse=S.post!=null&&S.post-S.pre>=2,much=S.feel==='much';
+  if(worse||much){for(const id of p.ids){const x=p.ex[id]=p.ex[id]||{lv:0};x.lv=Math.max(-2,(x.lv||0)-1)}out.push(worse?'Pain went up 2 or more points, so the whole plan is a step lighter next time.':'It felt too much, so the whole plan is a step lighter next time.');
+    const L=T.log.filter(l=>l.area===p.area).slice(-3),bad=L.filter(l=>l.bad).length;if(bad>=2&&p.ph>1){setPh(p,p.ph-1);out.push(`Two hard sessions in a row: back to phase ${p.ph} for now.`)}}
+  const inPh=T.log.filter(l=>l.area===p.area&&l.ph===p.ph&&l.ts>=p.phT),okRun=inPh.slice(-3).every(l=>!l.bad),need=p.ph===1?4:6,avg=p.ids.reduce((a,id)=>a+((p.ex[id]||{}).lv||0),0)/Math.max(1,p.ids.length);
+  if(!worse&&!much&&p.ph<opCap(p)&&inPh.length>=need&&okRun&&(avg>=1.5||inPh.slice(-3).filter(l=>l.feel==='easy').length>=2)&&!p.ready){p.ready=true;out.push(`You're ready for phase ${p.ph+1} (${PH[p.ph+1][0]}). Tap it on your plan when you want to move up.`)}
+  if(!out.length)out.push('Good dose. Keep this plan. Check the pain again tomorrow morning: it should be no worse than before this session.');
+  return out}
+function saveSess(){const p=P();if(S.saved)return S.res;S.saved=true;const worse=S.post!=null&&S.post-S.pre>=2,bad=worse||S.feel==='much';
+  T.log.push({d:new Date().toLocaleDateString(undefined,{day:'numeric',month:'numeric'}),ts:Date.now(),area:p.area,cause:p.cause,ph:p.ph,pre:S.pre,post:S.post,feel:S.feel,done:S.done,skip:S.skip,fb:S.fb,bad});
+  if(T.log.length>300)T.log=T.log.slice(-300);
+  const out=coach(p);out.forEach(t=>note(p,t));const pts=10+(S.post!=null&&S.post<=S.pre?2:0)+Math.min(5,S.done.length),up=award(pts),ms=msCheck();tsave();S.res={out,pts,up,ms};return S.res}
+function showResult(r){const e=q('tsEnd'),lv=lvOf(T.pts);q('tsName').textContent='The coach\'s plan for next time';q('tsCue').textContent='';
+  e.innerHTML=`<div class="thAdv"><ul>${r.out.map(t=>`<li>${H(t)}</li>`).join('')}</ul></div>
+   <div class="fbelt${r.up>=0?' promo':''}"><div class="rt"><span>${TH_LV[lv][1]} <b>${TH_LV[lv][2]}</b></span><span>+${r.pts} points</span></div>${r.up>=0?'<span class="nb">New level!</span>':''}</div>
+   ${r.ms.map(k=>{const m=TH_MS.find(x=>x[0]===k);return`<div class="chwin"><span class="tr">${m[1]}</span><b>Milestone: ${H(m[2])}</b></div>`}).join('')}
+   <div class="ctl2"><button id="tsDone">Done</button></div>`;q('tsDone').onclick=closeS;if(r.up>=0)sp('New level. '+TH_LV[lv][2]+'.')}
+function closeS(){clearInterval(tk);try{S&&S.lock&&S.lock.release()}catch(e){}try{if(typeof voStop==='function')voStop()}catch(e){}S=null;q('tses').hidden=true;q('tsEnd').hidden=true;q('tsStage').innerHTML='';document.body.style.overflow='';thHome();show('vTher')}
 /* Android back button inside therapy */
-window.__therBack=()=>{if(!q('tses').hidden){if(q('tses').classList.contains('done'))closeS();else fin();return true}
-  if(!q('thPain').hidden){q('thPain').hidden=true;return true}return false};
+window.__therBack=()=>{if(!q('tses').hidden){if(q('tses').classList.contains('done')){if(S&&!S.saved)saveSess();closeS()}else fin();return true}
+  for(const id of ['thPain','thInfo'])if(!q(id).hidden){q(id).hidden=true;return true}return false};
 })();
 </script>
 </body>
