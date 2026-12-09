@@ -1027,10 +1027,10 @@ const RANK1='stepup curtsybw sidelungebw slbridge donkey hydrant heeltap legswin
 X.forEach(e=>e.rank=RANK1.includes(e.id)?1:RANK3.includes(e.id)?3:2);
 const byId=Object.fromEntries(X.map(e=>[e.id,e]));
 /* sore spots: moves that load knees, lower back, wrists or shoulders are left out when she says so */
-const CARE={knees:'jumpsquat jacks skaters highknees burpee pjacks bss kbbss curtsy curtsybw fwdlunge lunge kblunge splitsq sidelunge sidelungebw pulse squathold stepup buttkick',
-  back:'situp legraise flutter superman goodmorning snatch swing amswing oneswing clean cleanpress highpull windmill tgu twist sldl dead suitcase sumodl bentrow renegade hollow bike inchworm burpee jumpsquat jacks',
+const CARE={knees:'jumpsquat jacks skaters highknees burpee pjacks bss kbbss curtsy curtsybw fwdlunge lunge kblunge splitsq sidelunge sidelungebw pulse squathold stepup buttkick goblet sumo thruster racksquat wallsit quad',
+  back:'situp legraise flutter superman goodmorning snatch swing amswing oneswing clean cleanpress highpull windmill tgu twist sldl dead suitcase sumodl bentrow renegade hollow bike inchworm burpee jumpsquat jacks thruster pushpress racksquat press crunch rev',
   wrists:'hplank push kpush incline updown taps pike dips bear climb pjacks renegade burpee inchworm catcow tgu snatch clean cleanpress goblet sumo pulse thruster racksquat curtsy sidelunge kblunge press pushpress floorpress halo curl kbbug pullover windmill highpull twist fig8 aroundbody',
-  shoulders:'press pushpress cleanpress thruster snatch windmill tgu halo pike dips push updown pullover highpull renegade burpee jacks'};
+  shoulders:'press pushpress cleanpress thruster snatch windmill tgu halo pike dips push updown pullover highpull renegade burpee jacks kpush incline hplank pjacks bear taps climb inchworm boxing floorpress ytraise amswing'};
 for(const k in CARE)CARE[k]=new Set(CARE[k].split(' '));
 const CN={knees:'knees',back:'lower back',wrists:'wrists',shoulders:'shoulders'};
 const dayKey=()=>new Date().toDateString(),dayNow=()=>st.day&&st.day.d===dayKey()?st.day:null,tiredNow=()=>(dayNow()||{}).f==='tired',careNow=()=>(st.care||[]).concat((dayNow()||{}).f==='hurt'?dayNow().care||[]:[]);
@@ -1191,7 +1191,7 @@ function focusSlots(){const f=(st.focus||[]).filter(a=>FOC[a]);if(!f.length)retu
   const mk=off=>{const out=[];let i=off,j=off;while(out.length<12){if(out.length%4===3&&other.length)out.push(other[j++%other.length]);else{const l=FOC[f[i%f.length]];out.push(l[Math.floor(i/f.length)%l.length]);i++}}return out};
   const a=mk(0);a.b=mk(1);return a}
 /* squat goal: always, unless a focus is set that leaves out legs */
-const sqGoal=()=>st.sq!==false&&!(st.focus&&st.focus.length&&!st.focus.includes('legs'));
+const sqGoal=()=>st.sq!==false&&!careNow().includes('knees')&&!(st.focus&&st.focus.length&&!st.focus.includes('legs'));
 function coachNote(){const f=(st.focus||[]).filter(a=>FOC[a]);const L=recentLoad();delete L.legs;delete L.tgu;
   const top=Object.entries(L).sort((a,b)=>b[1]-a[1])[0];const last=top&&top[1]>=1.5?`Last workouts had a lot of ${FN[top[0]]}, so today the rest leans elsewhere.`:'';
   return f.length?`Focus: ${f.map(a=>FN[a]).join(' + ')} (about 80%). ${last}`.trim():(hist.sess||[]).length?`Coach's choice: balanced, and different from your last workouts. ${last}`.trim():''}
