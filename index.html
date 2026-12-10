@@ -296,6 +296,10 @@ body.ther{--acc:#4fd1c5;--on:#03201d;--rest:#123532}
 #thTxt{width:100%;box-sizing:border-box;font:inherit;font-size:16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:10px;margin-bottom:6px}
 #tsEnd .fbelt{margin-top:12px}
 .notes{margin-top:14px}
+.mode .mem{position:relative}.tube{position:absolute;right:-10px;bottom:-4px;font-size:22px;font-style:normal;animation:tink 2.4s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes tink{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
+.beta{display:inline-block;vertical-align:middle;margin-left:6px;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#2a1c00;background:#ffd54a;border-radius:999px;padding:2px 9px}
+@media(prefers-reduced-motion:reduce){.tube{animation:none}}
 </style>
 </head>
 <body>
@@ -330,7 +334,7 @@ body.ther{--acc:#4fd1c5;--on:#03201d;--rest:#123532}
   <div class="stHead"><h1>Žiga's Bootcamp</h1><div id="stFig"></div></div>
   <p class="stQ">What are you here for today?</p>
   <button class="mode mtrain" id="goTrain"><span class="mem">💪</span><span><b>Train</b><small>Kettlebell and bodyweight workouts, belts and challenges</small></span><i>›</i></button>
-  <button class="mode mther" id="goTher"><span class="mem">🩺</span><span><b>Therapy</b><small>Gentle exercises for pain, stiffness and recovery after an injury or surgery</small></span><i>›</i></button>
+  <button class="mode mther" id="goTher"><span class="mem">🩺<em class="tube" aria-hidden="true">🧪</em></span><span><b>Therapy <span class="beta">Beta</span></b><small>Gentle exercises for pain, stiffness and recovery after an injury or surgery</small></span><i>›</i></button>
   <p class="small mut stNote">Two separate sections: therapy exercises never mix into your workouts, and your belt and history stay apart.</p>
 </main>
 
