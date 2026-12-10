@@ -109,6 +109,7 @@ ol{margin:8px 0 8px;padding-left:22px}li{margin-bottom:4px}.tip{font-size:14px;b
 .stars button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.chips button{min-height:44px;border-radius:999px;border:2px solid rgba(255,255,255,.45);background:transparent;color:#fff;font:inherit;font-size:15px;padding:6px 14px;cursor:pointer}
 .chips button[aria-pressed=true]{background:#fff;color:#17181a;border-color:#fff}
+#rSave{border-color:#f2b705;font-weight:800}#rSave[aria-pressed=true]{background:#f2b705;border-color:#f2b705;color:#17181a}.rname{display:block;margin:10px auto 0;width:min(320px,90%);min-height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.45);background:rgba(255,255,255,.06);color:#fff;font:inherit;padding:6px 12px;text-align:center}.svrow .row{grid-template-columns:1fr auto;padding:10px 14px}.svren{width:48px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--mut);font:inherit;cursor:pointer}.svin{flex:1;min-height:56px;border-radius:14px;border:2px solid var(--acc);background:transparent;color:inherit;font:inherit;font-weight:700;padding:6px 12px}
 .lnk{background:none;border:0;color:var(--acc);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:6px 0;min-height:44px}
 /* weekly stats */
 .wk{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:18px}
@@ -434,8 +435,8 @@ body.ther{--acc:#4fd1c5;--on:#03201d;--rest:#123532}
 
 <!-- SAVED WORKOUTS -->
 <section class="view" id="vSaved" hidden>
-  <div class="vtop"><button class="back" data-go="vHome" aria-label="Back">‹</button><h2>My workouts</h2></div>
-  <p class="small mut">Workouts you saved at the end of a session. Tap one to do it again.</p>
+  <div class="vtop"><button class="back" data-go="vHome" aria-label="Back">‹</button><h2>My favorite workouts</h2></div>
+  <p class="small mut">Workouts you saved at the end of a session. Tap one to load it as today's workout, then tap Start. ✎ renames it.</p>
   <div id="savedL"></div>
 </section>
 
@@ -530,6 +531,9 @@ body.ther{--acc:#4fd1c5;--on:#03201d;--rest:#123532}
       <div class="fin" id="fin"></div>
       <p class="rq">How did it feel?</p>
       <div class="faces" id="rFeel"><button data-v="hard"><span class="em">😮‍💨</span>Too hard</button><button data-v="ok"><span class="em">🙂</span>Just right</button><button data-v="easy"><span class="em">😴</span>Too easy</button></div>
+      <div class="chips" style="margin-top:14px"><button id="rSave">☆ Save this workout to favorites</button></div>
+      <input id="rName" class="rname" maxlength="40" aria-label="Workout name" hidden>
+      <p class="small" id="rSaveTip" style="text-align:center;opacity:.75;margin:6px 0 0" hidden>Find it on the home screen under ★ My favorite workouts.</p>
       <details class="more"><summary>More feedback</summary>
       <p class="rq">Rate this workout</p>
       <div class="stars" id="rStars"><button aria-label="1 star">★</button><button aria-label="2 stars">★</button><button aria-label="3 stars">★</button><button aria-label="4 stars">★</button><button aria-label="5 stars">★</button></div>
@@ -537,7 +541,6 @@ body.ther{--acc:#4fd1c5;--on:#03201d;--rest:#123532}
       <div class="chips" id="rMoves"></div>
       <p class="rq">Add moves to your favorites <span>(optional)</span></p>
       <div class="chips" id="rFav"></div>
-      <div class="chips" style="margin-top:12px"><button id="rSave">★ Save this workout</button></div>
       <p class="rq">Plan the next workout</p>
       <div id="pn1" class="dark"></div>
       </details>
@@ -1469,10 +1472,11 @@ function home(){try{rankUI()}catch(e){}const total=seq.reduce((a,s,i)=>a+s.w+(i=
    const nb=hist.sess.length>=3&&(!st.bk||Date.now()-st.bk>30*864e5);$('bkNudge').hidden=!nb}
   $('myway').hidden=st.t!=='c';if(favOn()){const n=favMain().length;$('homeSum').querySelector('small').textContent+=n<2?' · Add at least 2 favorite moves in the Library. Using the coach\'s mix for now.':n<4?` · Only ${n} favorites, the coach adds a few of its own.`:st.src==='favnew'?` · From your ${n} favorites + ${st.t==='q'?'1 new move':'1–2 new moves'} ✨`:` · From your ${n} favorites`}$('mwText').textContent=st.c||'full body';
   if(curSaved){const w=(st.saved||[]).find(x=>x.id===curSaved);if(w)$('homeSum').querySelector('small').textContent=`★ ${w.name} · done ${w.runs}×`}
-  try{chHome()}catch(e){}const ns=(st.saved||[]).length;$('myWk').hidden=!ns;$('myWk').textContent=`★ My workouts (${ns}) ›`;}
+  try{chHome()}catch(e){}const ns=(st.saved||[]).length;$('myWk').hidden=!ns;$('myWk').textContent=`★ My favorite workouts (${ns}) ›`;}
 let curSaved=null;
 const doneN=id=>hist.sess.filter(x=>(x.ids||[]).includes(id)).length;
-function savedList(){const L=st.saved||[];$('savedL').innerHTML=L.length?L.slice().reverse().map(w=>{const mv=new Set(w.seq.filter(x=>x.rounds).map(x=>x.i)).size;return `<div class="svrow"><button class="row" data-sv="${w.id}"><span><span class="nm">${esc(w.name)}</span><br><span class="tg">${mv} moves · ${LV[w.lv].name} · done ${w.runs}×</span></span><span class="du">›</span></button><button class="svdel" data-del="${w.id}" aria-label="Delete">✕</button></div>`}).join(''):'<p class="mut">No saved workouts yet. At the end of a workout, tap ★ Save this workout.</p>';
+function savedList(){const L=st.saved||[];$('savedL').innerHTML=L.length?L.slice().reverse().map(w=>{const mv=new Set(w.seq.filter(x=>x.rounds).map(x=>x.i)).size;return `<div class="svrow"><button class="row" data-sv="${w.id}"><span><span class="nm">${esc(w.name)}</span><br><span class="tg">${mv} moves · ${LV[w.lv].name} · done ${w.runs}×</span></span><span class="du">›</span></button><button class="svren" data-ren="${w.id}" aria-label="Rename">✎</button><button class="svdel" data-del="${w.id}" aria-label="Delete">✕</button></div>`}).join(''):'<p class="mut">No favorite workouts yet. When you finish a workout, tap ☆ Save this workout to favorites.</p>';
+  for(const b of $('savedL').querySelectorAll('[data-ren]'))b.onclick=()=>{const w=L.find(x=>x.id===b.dataset.ren);if(!w)return;const row=b.parentNode,inp=document.createElement('input');inp.className='svin';inp.maxLength=40;inp.value=w.name;inp.setAttribute('aria-label','Workout name');row.replaceChildren(inp);inp.focus();inp.select();let done=0;const fin=()=>{if(done)return;done=1;const v=inp.value.trim();if(v){w.name=v;save()}savedList();home()};inp.onblur=fin;inp.onkeydown=e=>{if(e.key==='Enter')inp.blur();if(e.key==='Escape'){inp.value='';inp.blur()}}};
   for(const b of $('savedL').querySelectorAll('[data-sv]'))b.onclick=()=>{const w=L.find(x=>x.id===b.dataset.sv);if(!w)return;st.l=w.lv;save();seg('lSeg','l');
     seq=w.seq.filter(x=>byId[x.i]).map(x=>Object.assign({},x,{e:byId[x.i]}));seq.max=200;open=-1;render();curSaved=w.id;home();show('vHome')};
   for(const b of $('savedL').querySelectorAll('[data-del]'))b.onclick=()=>{if(!confirm('Delete this saved workout?'))return;st.saved=L.filter(x=>x.id!==b.dataset.del);if(curSaved===b.dataset.del)curSaved=null;save();savedList();home()}}
@@ -1818,7 +1822,7 @@ function showRate(){mountPlan('pn1');rt={r:0,feel:'',no:new Set()};$('rate').hid
   const ids=[...new Set(seq.filter(s=>!/Warm|Cool/.test(s.sec)).map(s=>s.e.id))];
   $('rFav').innerHTML=ids.map(i=>`<button data-v="${i}" aria-pressed="${isFav(i)}">${isFav(i)?'★':'☆'} ${esc(byId[i].n)}</button>`).join('');
   [...$('rFav').children].forEach(b=>b.onclick=()=>{const i=b.dataset.v;st.fav=st.fav||[];st.fav=isFav(i)?st.fav.filter(x=>x!==i):st.fav.concat(i);save();b.setAttribute('aria-pressed',isFav(i));b.textContent=(isFav(i)?'★ ':'☆ ')+byId[i].n});
-  const rs=$('rSave'),sw=()=>{const w=(st.saved||[]).find(x=>x.id===curSaved);rs.textContent=w?`★ Saved in My workouts · done ${w.runs}×`:'★ Save this workout';rs.setAttribute('aria-pressed',!!w)};sw();
+  const rs=$('rSave'),sw=()=>{const w=(st.saved||[]).find(x=>x.id===curSaved);rs.textContent=w?`★ In my favorite workouts · done ${w.runs}×`:'☆ Save this workout to favorites';rs.setAttribute('aria-pressed',!!w);const rn=$('rName');rn.hidden=!w;$('rSaveTip').hidden=!w;if(w){rn.value=w.name;rn.oninput=()=>{w.name=rn.value.trim()||w.name;save()}}};sw();
   rs.onclick=()=>{if(curSaved)return;const d=new Date(),mins=Math.round(seq.reduce((a,x)=>a+x.w+x.rb,0)/60);const w={id:Date.now().toString(36),name:`${mins} min ${LV[st.l].name} · ${d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}`,lv:st.l,seq:seq.filter(x=>!x.champ).map(x=>({i:x.e.id,w:x.w,rb:x.rb,sec:x.sec,r:x.r,rounds:x.rounds,king:x.king,last:x.last,bw:x.bw})),runs:1};st.saved=(st.saved||[]).concat(w);curSaved=w.id;save();sw()};
   $('rMoves').innerHTML=ids.map(i=>`<button data-v="${i}" aria-pressed="false">${esc(byId[i].n)}</button>`).join('');
   const sync=()=>{[...$('rStars').children].forEach((b,i)=>b.setAttribute('aria-pressed',i<rt.r));[...$('rFeel').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===rt.feel));$('pp').textContent=rt.r||rt.feel?'Save and finish':'Finish'};
