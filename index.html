@@ -300,6 +300,7 @@ body.ther{--acc:#4fd1c5;--on:#03201d;--rest:#123532}
 @keyframes tink{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
 .beta{display:inline-block;vertical-align:middle;margin-left:6px;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#2a1c00;background:#ffd54a;border-radius:999px;padding:2px 9px}
 @media(prefers-reduced-motion:reduce){.tube{animation:none}}
+.phs button.lock{opacity:.5;border-style:dashed}
 </style>
 </head>
 <body>
@@ -383,6 +384,7 @@ body.ther{--acc:#4fd1c5;--on:#03201d;--rest:#123532}
   <p class="lab">Anything else? <small>The coach reads it, e.g. "I can't get down on the floor"</small></p>
   <textarea id="thTxt" rows="3" placeholder="e.g. Physio said no bending past 90 degrees. I have no band."></textarea>
   <button class="btn big" id="thInfoOk">Save</button></div></div>
+<div id="thPhAsk" class="ask" hidden><div class="card"><h2 id="thPhT"></h2><p class="small" id="thPhW"></p><button class="btn big" id="thPhNo">Stay in this phase</button><button class="lnk" id="thPhYes" style="display:block;margin:8px auto 0">I understand, go up anyway</button></div></div>
 <!-- HOME: pick time and level, press Start -->
 <main class="view" id="vHome" hidden>
   <div class="hhead"><div><h1>Žiga's Bootcamp</h1><button class="wkline" id="homeWk" data-go="vHist"></button></div><div id="heroFig"></div></div>
@@ -2222,7 +2224,7 @@ const XB={};TH_X.forEach(e=>XB[e.id]=e);
 const DAY=864e5,WK=7*DAY;
 let T={plans:{},active:null,log:[],pts:0,ms:[]};try{Object.assign(T,JSON.parse(localStorage.getItem('kbcTher')||'{}'))}catch(e){}
 if(T.plan){const p=T.plan;T.plans[p.area]=p;T.active=p.area;delete T.plan}
-for(const k in T.plans){const p=T.plans[k];p.ex=p.ex||{};p.notes=p.notes||[];p.lim=p.lim||[];p.created=p.created||Date.now();p.phT=p.phT||p.created;if(p.op&&p.wk!=null&&!p.opT)p.opT=p.created-[1,4,9,14][p.wk]*WK}
+for(const k in T.plans){const p=T.plans[k];p.ex=p.ex||{};p.notes=p.notes||[];p.lim=p.lim||[];p.created=p.created||Date.now();p.phT=p.phT||p.created;p.unl=p.unl||p.ph||1;p.earn=p.earn||1;if(p.op&&p.wk!=null&&!p.opT)p.opT=p.created-[1,4,9,14][p.wk]*WK}
 const tsave=()=>{try{localStorage.setItem('kbcTher',JSON.stringify(T))}catch(e){}};
 const P=()=>T.active&&T.plans[T.active]||null;
 const PH={1:['Calm it down','Gentle movement and holds in a pain-free range. Every day.'],2:['Build it up','Strength and control. 3 to 5 times a week.'],3:['Make it strong','More load, balance and everyday moves. 3 times a week.']};
@@ -2297,7 +2299,7 @@ const wkDone=()=>{const s=wkStart();return new Set(T.log.filter(l=>l.ts>=s).map(
 function award(n){const b=lvOf(T.pts);T.pts+=n;const a=lvOf(T.pts);return a>b?a:-1}
 function msCheck(){const got=[],has=k=>T.ms.includes(k),add=k=>{if(!has(k)){T.ms.push(k);got.push(k)}},n=T.log.length;
   if(n>=1)add('first');if(n>=5)add('s5');if(n>=10)add('s10');if(n>=25)add('s25');if(n&&wkDone()>=wkGoal())add('week');
-  for(const k in T.plans){const p=T.plans[k];if(p.ph>=2)add('ph2');if(p.ph>=3)add('ph3');const L=T.log.filter(l=>l.area===k&&l.pre!=null);if(L.length>=3&&L[0].pre>=4&&L[L.length-1].pre<=L[0].pre/2)add('half')}
+  for(const k in T.plans){const p=T.plans[k];if((p.earn||1)>=2)add('ph2');if((p.earn||1)>=3)add('ph3');const L=T.log.filter(l=>l.area===k&&l.pre!=null);if(L.length>=3&&L[0].pre>=4&&L[L.length-1].pre<=L[0].pre/2)add('half')}
   if(T.log.filter(l=>l.mc).length>=5)add('morn');return got}
 const note=(p,t)=>{p.notes.push({t,ts:Date.now()});if(p.notes.length>14)p.notes=p.notes.slice(-14)};
 /* ---------- start menu ---------- */
@@ -2337,9 +2339,9 @@ function thHome(){const el=q('thBody'),p=P();if(!p){intro(el);return}
    <section class="plan"><div class="pt"><span class="em">${A.em}</span><span><b>${H(A.n)}</b><small>${H(C.n)}${w!=null?` · week ${w} after`:''}${p.lim.length?' · '+p.lim.map(k=>TH_LIM[k].toLowerCase()).join(', '):''}</small></span></div>
    ${p.op?`<div class="opban">🏥 <b>After surgery or a fracture:</b> use this plan only with your surgeon's or physio's OK, and follow their limits. Their plan wins.${cap<3?` The coach keeps you at phase ${cap} or lower until week ${cap===1?6:12}.`:''}</div>`:''}
    ${p.txt?`<p class="small thTxt">📝 ${H(p.txt)}</p>`:''}
-   <div class="phs" id="thPh">${[1,2,3].map(n=>`<button data-p="${n}" aria-pressed="${p.ph===n}" ${n>cap?'disabled':''}><b>Phase ${n}</b>${PH[n][0]}</button>`).join('')}</div>
-   <p class="phd">${PH[p.ph][1]} About ${mins} min.</p>
-   ${p.ready&&p.ph<cap?`<button class="btn sm thUp" id="thUp">🧱 Coach: you're ready for phase ${p.ph+1} ›</button>`:''}
+   <div class="phs" id="thPh">${[1,2,3].map(n=>`<button data-p="${n}" aria-pressed="${p.ph===n}" class="${n>Math.min(p.unl,cap)?'lock':''}"><b>Phase ${n}</b>${PH[n][0]}</button>`).join('')}</div>
+   <p class="phd">${PH[p.ph][1]} About ${mins} min.${p.ph<3&&p.ph+1>Math.min(p.unl,cap)?`<br>${p.ph+1>cap?`After surgery the coach suggests phase ${p.ph+1} from week ${cap===1?6:12}.`:`The coach suggests phase ${p.ph+1} when your sessions show you're ready. You can also choose it yourself.`}`:''}</p>
+   ${p.ready&&p.ph<cap&&p.ph>=p.unl?`<button class="btn sm thUp" id="thUp">🧱 Coach: you're ready for phase ${p.ph+1} ›</button>`:''}
    <div class="thAct"><button class="lnk" id="thEdit">✏️ Update answers</button><button class="lnk" id="thInfoB">➕ Add info</button><button class="lnk" id="thAdd">＋ Another problem</button></div></section>
    <button class="btn big" id="thGo">Start therapy session</button>
    ${p.notes.length?`<section class="card notes"><h3>🧠 Coach's notes</h3><ul>${p.notes.slice(-4).reverse().map(n=>`<li>${H(n.t)}</li>`).join('')}</ul></section>`:''}
@@ -2356,9 +2358,14 @@ function thHome(){const el=q('thBody'),p=P();if(!p){intro(el);return}
    </section>${SAFE}`;
   if(morn)for(const b of q('thMorn').children)b.onclick=()=>mornAns(b.dataset.v);
   for(const b of el.querySelectorAll('[data-sw]'))b.onclick=()=>{T.active=b.dataset.sw;tsave();thOpen=null;thHome()};
-  for(const b of q('thPh').children)b.onclick=()=>{if(b.disabled)return;setPh(p,+b.dataset.p);thHome()};
-  if(q('thUp'))q('thUp').onclick=()=>{setPh(p,p.ph+1);thHome();toast(`Phase ${p.ph}: ${PH[p.ph][0]}. Well earned!`)};
+  for(const b of q('thPh').children)b.onclick=()=>{const n=+b.dataset.p;if(n>Math.min(p.unl,cap)){phAsk(p,n,cap);return}setPh(p,n);thHome()};
+  if(q('thUp'))q('thUp').onclick=()=>{p.unl=p.ph+1;p.earn=Math.max(p.earn||1,p.unl);setPh(p,p.ph+1);thHome();toast(`Phase ${p.ph}: ${PH[p.ph][0]}. Well earned!`)};
   bindRows(q('thPlanL'),'p',thHome);q('thGo').onclick=painAsk;q('thEdit').onclick=()=>thQ(1,false,p);q('thAdd').onclick=()=>thQ(0,true);q('thInfoB').onclick=infoSheet}
+/* moving ahead of the coach: allowed after a warning */
+function phAsk(p,n,cap){const a=q('thPhAsk');q('thPhT').textContent=`Go to phase ${n} (${PH[n][0]})?`;
+  q('thPhW').innerHTML=(n>cap?`<b>You are ${wkNow(p)} weeks after surgery.</b> Tissues usually need until about week ${n===2?6:12} for this. Only go ahead if your surgeon or physio agrees.<br><br>`:'')+
+   `The coach hasn't suggested this yet. Going up too fast is the most common reason rehab stalls. Go ahead if the exercises feel easy and the pain is not worse the next morning. If it flares up, step back.`;
+  a.hidden=false;q('thPhNo').onclick=()=>{a.hidden=true};q('thPhYes').onclick=()=>{a.hidden=true;p.unl=Math.max(p.unl||1,n);setPh(p,n);note(p,`You chose phase ${n} yourself, ahead of the coach. If the pain gets worse, go back a phase.`);tsave();thHome()}}
 function setPh(p,n){if(n===p.ph)return;const up=n>p.ph;p.ph=n;p.phT=Date.now();p.ready=false;for(const k in p.ex){p.ex[k].lv=0;p.ex[k].ok=0}p.ids=build(p);
   note(p,up?`Moved up to phase ${n} (${PH[n][0]}). Doses start fresh.`:`Back to phase ${n} (${PH[n][0]}) to let things settle.`);const g=msCheck();tsave();g.forEach(k=>msToast(k))}
 function mornAns(v){const p=P(),ls=lastSess(p);ls.mc=v;let t;
@@ -2411,7 +2418,7 @@ function thQ(step,fresh,from){if(fresh)qa={};if(from){const w=wkNow(from);qa={ar
 function makePlan(){const old=T.plans[qa.area],same=old&&old.cause===qa.cause,op=!!TH_A[qa.area].c[qa.cause].op;
   const p=same?old:{area:qa.area,ex:{},notes:[],lim:old?old.lim:[],txt:old?old.txt:'',created:Date.now()};
   Object.assign(p,{cause:qa.cause,sev:qa.sev,age:qa.age,op,wk:qa.wk});if(op){if(!same||!p.opT||qa.wk!==p.wk0)p.opT=Date.now()-[1,4,9,14][qa.wk]*WK;p.wk0=qa.wk}else delete p.opT;
-  const ph=Math.min(stageOf(p),opCap(p));if(!same||!p.ph||p.ph>opCap(p)){p.ph=ph;p.phT=Date.now()}p.ids=build(p);
+  const ph=Math.min(stageOf(p),opCap(p));if(!same||!p.ph||p.ph>opCap(p)){p.ph=ph;p.phT=Date.now()}p.unl=Math.max(same?p.unl||1:1,p.ph);p.earn=same?p.earn||1:1;p.ids=build(p);
   note(p,same?'Answers updated. The coach kept your progress and adjusted the plan.':`New plan: ${TH_A[p.area].n.toLowerCase()}, ${TH_A[p.area].c[p.cause].n.toLowerCase()}. Starting at phase ${p.ph}.`);
   T.plans[p.area]=p;T.active=p.area;tsave();thOpen=null;thHome();show('vTher')}
 /* ---------- library ---------- */
@@ -2493,7 +2500,7 @@ function coach(p){const out=[],nm=id=>XB[id].n;
   if(worse||much){for(const id of p.ids){const x=p.ex[id]=p.ex[id]||{lv:0};x.lv=Math.max(-2,(x.lv||0)-1)}out.push(worse?'Pain went up 2 or more points, so the whole plan is a step lighter next time.':'It felt too much, so the whole plan is a step lighter next time.');
     const L=T.log.filter(l=>l.area===p.area).slice(-3),bad=L.filter(l=>l.bad).length;if(bad>=2&&p.ph>1){setPh(p,p.ph-1);out.push(`Two hard sessions in a row: back to phase ${p.ph} for now.`)}}
   const inPh=T.log.filter(l=>l.area===p.area&&l.ph===p.ph&&l.ts>=p.phT),okRun=inPh.slice(-3).every(l=>!l.bad),need=p.ph===1?4:6,avg=p.ids.reduce((a,id)=>a+((p.ex[id]||{}).lv||0),0)/Math.max(1,p.ids.length);
-  if(!worse&&!much&&p.ph<opCap(p)&&inPh.length>=need&&okRun&&(avg>=1.5||inPh.slice(-3).filter(l=>l.feel==='easy').length>=2)&&!p.ready){p.ready=true;out.push(`You're ready for phase ${p.ph+1} (${PH[p.ph+1][0]}). Tap it on your plan when you want to move up.`)}
+  if(!worse&&!much&&p.ph<opCap(p)&&p.ph>=p.unl&&inPh.length>=need&&okRun&&(avg>=1.5||inPh.slice(-3).filter(l=>l.feel==='easy').length>=2)&&!p.ready){p.ready=true;out.push(`You're ready for phase ${p.ph+1} (${PH[p.ph+1][0]}). Tap the button on your plan when you want to move up.`)}
   if(!out.length)out.push('Good dose. Keep this plan. Check the pain again tomorrow morning: it should be no worse than before this session.');
   return out}
 function saveSess(){const p=P();if(S.saved)return S.res;S.saved=true;const worse=S.post!=null&&S.post-S.pre>=2,bad=worse||S.feel==='much';
@@ -2508,7 +2515,7 @@ function showResult(r){const e=q('tsEnd'),lv=lvOf(T.pts);q('tsName').textContent
 function closeS(){clearInterval(tk);try{S&&S.lock&&S.lock.release()}catch(e){}try{if(typeof voStop==='function')voStop()}catch(e){}S=null;q('tses').hidden=true;q('tsEnd').hidden=true;q('tsStage').innerHTML='';document.body.style.overflow='';thHome();show('vTher')}
 /* Android back button inside therapy */
 window.__therBack=()=>{if(!q('tses').hidden){if(q('tses').classList.contains('done')){if(S&&!S.saved)saveSess();closeS()}else fin();return true}
-  for(const id of ['thPain','thInfo'])if(!q(id).hidden){q(id).hidden=true;return true}return false};
+  for(const id of ['thPain','thInfo','thPhAsk'])if(!q(id).hidden){q(id).hidden=true;return true}return false};
 })();
 </script>
 </body>
