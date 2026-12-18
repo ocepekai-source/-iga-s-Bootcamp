@@ -69,7 +69,7 @@ p{margin:0 0 10px}.mut{color:var(--mut)}.small{font-size:14px}
 .sum{display:flex;gap:18px;flex-wrap:wrap;margin:8px 0 4px}.sum div b{display:block;font-size:28px;font-weight:800;line-height:1.1}.sum div{font-size:13px;color:var(--mut)}
 .sec{font-size:14px;font-weight:800;color:var(--mut);margin:20px 0 6px;display:flex;justify-content:space-between}
 .row{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 12px 6px 6px;margin-bottom:6px;cursor:pointer;width:100%;font:inherit;color:inherit;text-align:left}
-.row svg{width:64px;height:64px}.newt{color:#7fe3ff;font-weight:800}.crown{color:#f2b705;font-weight:800}.row .nm{font-weight:600;line-height:1.25}.row .tg{font-size:13px;color:var(--mut)}.row .du{font-weight:800;white-space:nowrap}
+.row svg{width:64px;height:64px}.er{position:relative}.er.drag{z-index:5;opacity:.95}.er.drag .erl{box-shadow:0 8px 24px rgba(0,0,0,.45);border-radius:14px}.erl{display:flex;align-items:stretch;gap:6px;margin-bottom:6px}.erl .row{flex:1;min-width:0;margin:0;grid-template-columns:56px 1fr;padding-right:8px}.erl .row svg{width:56px;height:56px}.hd{flex:0 0 30px;border:0;background:transparent;color:var(--mut);font-size:22px;line-height:1;cursor:grab;touch-action:none;padding:0;border-radius:10px;-webkit-user-select:none;user-select:none}.hd:active{cursor:grabbing;color:var(--acc)}.hd.off{visibility:hidden}.stp{flex:0 0 54px;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}.stp button{flex:1;min-height:28px;border:0;background:transparent;color:var(--acc);font:inherit;font-size:20px;font-weight:800;cursor:pointer;padding:0;touch-action:manipulation}.stp button:active{background:rgba(255,255,255,.08)}.stp button:disabled{color:var(--mut);opacity:.4}.stp b{font-size:13px;text-align:center;white-space:nowrap;padding:1px 0}.er .det{margin:-12px 0 8px 36px}.pick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;max-height:220px;overflow:auto}.pick button{min-height:38px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:14px;padding:4px 12px;cursor:pointer}.pick button:active{border-color:var(--acc)}.edbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0 0;font-size:13px;color:var(--mut)}.edbar button{min-height:38px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:13px;padding:4px 12px;cursor:pointer}.newt{color:#7fe3ff;font-weight:800}.crown{color:#f2b705;font-weight:800}.row .nm{font-weight:600;line-height:1.25}.row .tg{font-size:13px;color:var(--mut)}.row .du{font-weight:800;white-space:nowrap}
 .det{background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;margin:-12px 0 8px;padding:16px 14px 12px}
 .poses{display:flex;gap:6px;justify-content:center}.poses figure{margin:0;flex:1;max-width:210px;text-align:center}.poses svg{width:100%;height:auto;aspect-ratio:100/116;background:color-mix(in srgb,var(--ink) 4%,transparent);border-radius:12px}.poses figcaption{font-size:13px;color:var(--mut);margin-top:2px}.n1 figure{max-width:240px}
 .det h4,.how h4{font-size:15px;margin:14px 0 4px}.det p,.how p{margin:0 0 6px}.meta{font-size:13px;color:var(--mut);margin-top:10px!important}.det ul,.how ul{margin:4px 0;padding-left:20px}
@@ -448,7 +448,7 @@ body.ther{--acc:#4fd1c5;--on:#03201d;--rest:#123532}
     <div class="vrow three"><button class="mic" id="tMic" aria-label="Speak a change">🎤</button><input id="tIn" autocomplete="off" placeholder='e.g. "more legs"'><button class="btn tv" id="tGo">Change</button></div>
     <p class="small mut" id="tSum"></p>
   </div></details>
-  <p class="small mut">Tap a move to learn it before you start. Don't like one? Open it and swap it.</p>
+  <p class="small mut">Tap a move to learn it or swap it. Hold ⠿ on the left and drag to change the order. Use + and − on the right to add or take away 10 seconds.</p>
   <div id="plan"></div>
   <div class="stick"><button class="btn big" id="go2">Start workout</button></div>
 </section>
@@ -1478,7 +1478,7 @@ const doneN=id=>hist.sess.filter(x=>(x.ids||[]).includes(id)).length;
 function savedList(){const L=st.saved||[];$('savedL').innerHTML=L.length?L.slice().reverse().map(w=>{const mv=new Set(w.seq.filter(x=>x.rounds).map(x=>x.i)).size;return `<div class="svrow"><button class="row" data-sv="${w.id}"><span><span class="nm">${esc(w.name)}</span><br><span class="tg">${mv} moves · ${LV[w.lv].name} · done ${w.runs}×</span></span><span class="du">›</span></button><button class="svren" data-ren="${w.id}" aria-label="Rename">✎</button><button class="svdel" data-del="${w.id}" aria-label="Delete">✕</button></div>`}).join(''):'<p class="mut">No favorite workouts yet. When you finish a workout, tap ☆ Save this workout to favorites.</p>';
   for(const b of $('savedL').querySelectorAll('[data-ren]'))b.onclick=()=>{const w=L.find(x=>x.id===b.dataset.ren);if(!w)return;const row=b.parentNode,inp=document.createElement('input');inp.className='svin';inp.maxLength=40;inp.value=w.name;inp.setAttribute('aria-label','Workout name');row.replaceChildren(inp);inp.focus();inp.select();let done=0;const fin=()=>{if(done)return;done=1;const v=inp.value.trim();if(v){w.name=v;save()}savedList();home()};inp.onblur=fin;inp.onkeydown=e=>{if(e.key==='Enter')inp.blur();if(e.key==='Escape'){inp.value='';inp.blur()}}};
   for(const b of $('savedL').querySelectorAll('[data-sv]'))b.onclick=()=>{const w=L.find(x=>x.id===b.dataset.sv);if(!w)return;st.l=w.lv;save();seg('lSeg','l');
-    seq=w.seq.filter(x=>byId[x.i]).map(x=>Object.assign({},x,{e:byId[x.i]}));seq.max=200;open=-1;render();curSaved=w.id;home();show('vHome')};
+    seq=w.seq.filter(x=>byId[x.i]).map(x=>Object.assign({},x,{e:byId[x.i]}));seq.max=200;seq.fin=seq.find(x=>x.fin)||null;seqOrig=null;open=-1;render();curSaved=w.id;home();show('vHome')};
   for(const b of $('savedL').querySelectorAll('[data-del]'))b.onclick=()=>{if(!confirm('Delete this saved workout?'))return;st.saved=L.filter(x=>x.id!==b.dataset.del);if(curSaved===b.dataset.del)curSaved=null;save();savedList();home()}}
 /* one line on why the coach picked today's moves */
 function whyNote(){if(curSaved)return '';const main=[...new Set(seq.filter(s=>s.rounds).map(s=>s.e))];if(!main.length)return '';
@@ -1493,7 +1493,7 @@ function whyNote(){if(curSaved)return '';const main=[...new Set(seq.filter(s=>s.
   const lg=new Set(last.ids.map(id=>byId[id]&&MG[byId[id].c]).filter(Boolean)),fresh=Object.keys(cnt).filter(g=>g!=='legs'&&!lg.has(g)).map(g=>FN[g]);
   const lk=last.k&&byId[last.k],kn=king&&lk&&MG[king.c]!==MG[lk.c]&&MG[king.c]!=='legs'?` The king is ${FN[MG[king.c]]||'something new'} this time, squats stay in.`:'';
   return fresh.length?`${head} More ${fresh.join(' and ')} today, your last workout had none.${kn}`:`${head} Mixed to be different from your last workout.${kn}`}
-function regen(){curSaved=null;seq=build(st.t,st.l);open=-1;render();home();
+function regen(){curSaved=null;seqOrig=null;seq=build(st.t,st.l);open=-1;render();home();
   if(st.t==='c'){const o=parse(st.c);$('cSum').textContent=`Building: ${o.areas.length&&!o.full?o.areas.join(' + ')+(o.minor.length?' + a little '+o.minor.join(', '):''):'full body'}, about ${o.min} minutes, ${LV[st.l].name.toLowerCase()}${o.kb===0?', no kettlebell':o.kb?', mostly kettlebell':''}.`;
     for(const b of $('cChips').children)b.classList.toggle('on',(st.c||'').toLowerCase().includes(b.textContent))}}
 function applyCustom(){st.c=$('cIn').value.trim();st.t='c';const o=parse(st.c);if(o.lv)st.l=o.lv;seg('tSeg','t');seg('lSeg','l');save();regen()}
@@ -1514,20 +1514,55 @@ function how(e){
    ${D.e?`<h4>Easier option</h4><p>${esc(D.e)}</p>`:''}
    ${e.tip?`<p class="tip">${esc(e.tip)}</p>`:''}${st.l==='h'&&e.burn&&lighter(e)?`<p class="tip">Last round too heavy? Switch to the ${kgLab(lighter(e))} bell and keep going.</p>`:''}`;
 }
+
+/* drag to reorder: hold the ⠿ handle and move. Rows only move inside their own group (one circuit, warm-up, cool-down...) */
+function dragSort(root,done){
+  for(const h of root.querySelectorAll('.hd:not(.off)'))h.onpointerdown=ev=>{
+    const it=h.closest('.er'),g=it.dataset.g,sib=()=>[...root.querySelectorAll('.er')].filter(x=>x.dataset.g===g);if(sib().length<2)return;
+    ev.preventDefault();try{h.setPointerCapture(ev.pointerId)}catch(e){}
+    let y0=ev.clientY,lastY=ev.clientY,moved=false,raf=0;it.classList.add('drag');try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}
+    const gap=el=>el.getBoundingClientRect().height+parseFloat(getComputedStyle(el).marginBottom||0);
+    const step=()=>{for(let n=0;n<20;n++){it.style.transform=`translateY(${lastY-y0}px)`;const dy=lastY-y0,S=sib(),k=S.indexOf(it),r=it.getBoundingClientRect(),mid=r.top+r.height/2,nx=S[k+1],pv=S[k-1];let sw=false;
+      if(nx&&dy>0){const b=nx.getBoundingClientRect();if(mid>b.top+b.height/2){const d=gap(nx);it.parentNode.insertBefore(nx,it);y0+=d;sw=moved=true}}
+      else if(pv&&dy<0){const b=pv.getBoundingClientRect();if(mid<b.top+b.height/2){const d=gap(pv);it.parentNode.insertBefore(it,pv);y0-=d;sw=moved=true}}
+      if(!sw)break}it.style.transform=`translateY(${lastY-y0}px)`};
+    const sy=ev.clientY,auto=()=>{const m=60,v=Math.abs(lastY-sy)<16?0:lastY<m?-10:lastY>innerHeight-m?10:0;if(v){window.scrollBy(0,v);y0-=v;step();raf=requestAnimationFrame(auto)}else raf=0};
+    h.onpointermove=e=>{lastY=e.clientY;step();if(!raf)auto()};
+    h.onpointerup=h.onpointercancel=()=>{h.onpointermove=h.onpointerup=h.onpointercancel=null;cancelAnimationFrame(raf);it.classList.remove('drag');it.style.transform='';
+      if(moved)done(g,sib().map(x=>x.dataset.k))}}}
+/* manual edits on today's plan */
+let seqOrig=null;
+function edMark(){if(!seqOrig)seqOrig=seq.map(x=>Object.assign({},x))}
+function svSeq(){return seq.filter(x=>!x.champ).map(x=>({i:x.e.id,w:x.w,rb:x.rb,sec:x.sec,r:x.r,rounds:x.rounds,king:x.king,last:x.last,bw:x.bw,fin:x.fin,kg:x.kg}))}
+function edDone(){if(curSaved){const w=(st.saved||[]).find(x=>x.id===curSaved);if(w){w.seq=svSeq();save()}}render();home()}
+/* move order: the new order applies to every round; the rest times stay where they were (longer rest before a round's first move) */
+function reorderSec(sec,ids){const pos=[];seq.forEach((s,i)=>{if(s.sec===sec)pos.push(i)});if(!pos.length)return;edMark();
+  const items=pos.map(i=>seq[i]),out=[];for(const r of [...new Set(items.map(s=>s.r||0))]){const R=items.filter(s=>(s.r||0)===r),rb=R.map(s=>s.rb);
+    R.sort((a,b)=>ids.indexOf(a.e.id)-ids.indexOf(b.e.id));R.forEach((s,k)=>s.rb=rb[k]);out.push(...R)}
+  pos.forEach((p,k)=>seq[p]=out[k]);open=-1;edDone();$('tSum').textContent='Order changed.'}
+/* + / − 10 s on one move (all its rounds) */
+function stepSec(sec,id,d){const L=seq.filter(s=>s.sec===sec&&s.e.id===id);if(!L.length)return;edMark();for(const s of L)s.w=Math.max(10,Math.min(300,s.w+d));edDone()}
+function edUndo(){if(!seqOrig)return;const o=seqOrig;seqOrig=null;seq.splice(0,seq.length,...o.map(x=>Object.assign({},x)));seq.fin=seq.find(x=>x.fin)||null;open=-1;edDone();$('tSum').textContent='Back to the coach\'s plan.'}
 function render(){
   const total=seq.reduce((a,s,i)=>a+s.w+(i===0?15:s.rb),0),main=new Set(seq.filter(s=>!['Warm-up','Cool-down','Squat finisher'].includes(s.sec)).map(s=>s.e.id)).size;
   let h=`${seq.note?`<p class="small cnote">🧠 ${esc(seq.note)}</p>`:''}<div class="sum"><div><b>${Math.round(total/60)} min</b>total</div><div><b>${main}</b>moves</div><div><b>≈${Math.round(seq.reduce((a,x)=>a+sqOf(x),0))}</b>squats</div><div><b>${lvl(st.l).w}/${lvl(st.l).r} s</b>work/rest</div></div>`;
-  let lastSec='',shown=new Set();
+  if(seqOrig)h+=`<div class="edbar"><span>✏️ You changed this plan.</span><button id="edUndo">↺ Undo my changes</button></div>`;
+  let lastSec='',shown=new Set();const nIn=sec=>new Set(seq.filter(s=>s.sec===sec).map(s=>s.e.id)).size;
   seq.forEach((s,i)=>{
     if(s.sec!==lastSec){lastSec=s.sec;shown=new Set();h+=`<div class="sec"><span>${esc(s.sec)}</span><span>${s.rounds>1?s.rounds+' rounds':''}</span></div>`}
     if(shown.has(s.e.id))return;shown.add(s.e.id);
     const e=s.e;
-    h+=`<button class="row" data-i="${i}" aria-expanded="${open===i}">${fig(e.p[e.p.length>1?1:0])}<span><span class="nm">${esc(e.n)}</span><br><span class="tg">${s.king?'<b class="crown">👑 King exercise</b> · ':''}${s.fin?`<b class="crown">🔥 Finisher${s.kg?' · lighter bell':''}: as many as you can</b> · `:''}${s.kg&&s.king?'<b class="crown">💪 Heavy</b> · ':''}${s.isNew?'<b class="newt">✨ New move</b> · ':''}${e.t==='kb'?'<b class="kgt">🏋️ '+((s.kg||kgOf(e))?kgLab(s.kg||kgOf(e)):'Kettlebell')+'</b>':'Bodyweight'}${e.sd?' · both sides':''}</span></span><span class="du">${s.w} s</span></button>`;
-    if(open===i)h+=`<div class="det">${how(e)}${s.sec!=='Warm-up'&&s.sec!=='Cool-down'?`<button class="swap2" data-sw="${e.id}">↻ Swap for another move</button>`:''}</div>`;
+    h+=`<div class="er" data-g="${esc(s.sec)}" data-k="${e.id}"><div class="erl"><button class="hd${nIn(s.sec)>1?'':' off'}" aria-label="Drag to move ${esc(e.n)}">⠿</button><button class="row" data-i="${i}" aria-expanded="${open===i}">${fig(e.p[e.p.length>1?1:0])}<span><span class="nm">${esc(e.n)}</span><br><span class="tg">${s.king?'<b class="crown">👑 King exercise</b> · ':''}${s.fin?`<b class="crown">🔥 Finisher${s.kg?' · lighter bell':''}: as many as you can</b> · `:''}${s.kg&&s.king?'<b class="crown">💪 Heavy</b> · ':''}${s.isNew?'<b class="newt">✨ New move</b> · ':''}${e.t==='kb'?'<b class="kgt">🏋️ '+((s.kg||kgOf(e))?kgLab(s.kg||kgOf(e)):'Kettlebell')+'</b>':'Bodyweight'}${e.sd?' · both sides':''}</span></span></button><div class="stp"><button data-pm="10" data-i="${i}" aria-label="10 seconds more">+</button><b>${s.w>=60&&s.w%60===0?s.w/60+' min':s.w+' s'}</b><button data-pm="-10" data-i="${i}" aria-label="10 seconds less" ${s.w<=10?'disabled':''}>−</button></div></div>`;
+    if(open===i){const P=swapPool(e,s.sec);h+=`<div class="det">${P.length?`<button class="swap2" style="margin:0 0 4px" data-sw="${i}">↻ Swap for a random move</button><p class="small mut" style="margin:8px 0 0">Or pick one:</p><div class="pick" style="margin-bottom:14px">${P.slice().sort((a,b)=>a.n.localeCompare(b.n)).map(x=>`<button data-to="${x.id}" data-i="${i}">${esc(x.n)}</button>`).join('')}</div>`:''}${how(e)}</div>`}
+    h+='</div>';
   });
   $('plan').innerHTML=h;
   for(const b of $('plan').querySelectorAll('.row'))b.onclick=()=>{const i=+b.dataset.i;open=open===i?-1:i;render()};
-  for(const b of $('plan').querySelectorAll('[data-sw]'))b.onclick=()=>swapMove(b.dataset.sw);
+  for(const b of $('plan').querySelectorAll('[data-sw]'))b.onclick=()=>{const x=seq[+b.dataset.sw];swapMove(x.e.id,x.sec)};
+  for(const b of $('plan').querySelectorAll('[data-to]'))b.onclick=()=>{const x=seq[+b.dataset.i];swapMove(x.e.id,x.sec,b.dataset.to)};
+  for(const b of $('plan').querySelectorAll('[data-pm]'))b.onclick=()=>{const x=seq[+b.dataset.i];stepSec(x.sec,x.e.id,+b.dataset.pm)};
+  if($('edUndo'))$('edUndo').onclick=edUndo;
+  dragSort($('plan'),reorderSec);
 }
 seg('tSeg','t');seg('lSeg','l');if(!st.src)st.src='all';seg('srcSeg','src');seg('sexSeg','sex');
 const applySex=()=>document.body.classList.toggle('man',st.sex==='m');applySex();for(const b of $('sexSeg').children)b.addEventListener('click',applySex);
@@ -1551,14 +1586,19 @@ function askSex(){if(st.sex)return;const ob=$('sexAsk');ob.hidden=false;
 $('cIn').value=st.c||'';
 /* mic: speech recognition where the browser allows it, otherwise the keyboard's own dictation */
 /* swap one move for another of the same kind */
-function swapMove(id){const old=byId[id],inSeq=new Set(seq.map(s=>s.e.id));
+function swapPool(old,sec){const inSeq=new Set(seq.map(s=>s.e.id)),wc=['warm','cool'].includes(old.c);
   let pool=X.filter(e=>e.c===old.c&&e.l.includes(st.l)&&!inSeq.has(e.id)&&!nope(e.id));
-  if(favOn()&&pool.some(e=>isFav(e.id)))pool=pool.filter(e=>isFav(e.id));if(kbPref===0)pool=pool.filter(e=>e.t==='bw');if(SQR[old.id]&&pool.some(e=>SQR[e.id]))pool=pool.filter(e=>SQR[e.id]);
-  if(!pool.length)pool=X.filter(e=>['squat','core','hinge','lunge'].includes(e.c)&&e.c!=='tgu'&&e.l.includes(st.l)&&!inSeq.has(e.id)&&!nope(e.id)&&(old.c==='squat'?e.c==='squat':true));
+  if(wc&&pool.length<3)pool=X.filter(e=>e.c===old.c&&!inSeq.has(e.id)&&!nope(e.id));
+  if(favOn()&&!wc&&pool.some(e=>isFav(e.id)))pool=pool.filter(e=>isFav(e.id));if(kbPref===0)pool=pool.filter(e=>e.t==='bw');if(SQR[old.id]&&pool.some(e=>SQR[e.id]))pool=pool.filter(e=>SQR[e.id]);
+  if(!pool.length&&!wc)pool=X.filter(e=>['squat','core','hinge','lunge'].includes(e.c)&&e.c!=='tgu'&&e.l.includes(st.l)&&!inSeq.has(e.id)&&!nope(e.id)&&(old.c==='squat'?e.c==='squat':true));
+  try{pool=pool.filter(e=>!careBad(e))}catch(e){}
+  return pool}
+function swapMove(id,sec,to){const old=byId[id],pool=swapPool(old,sec);
   if(!pool.length){$('tSum').textContent='No other move of this kind fits this level.';return}
-  const ne=shuf(pool)[0],L=lvl(st.l);
-  for(const s of seq)if(s.e===old){s.e=ne;if(s.rounds){const lv=st.l,k=s.king;s.w=HOLD[ne.id]?HOLD[ne.id][lv]:ne.c==='tgu'?80:BALL[ne.id]?BALL[ne.id][lv]+(k?5:0):ne.sd&&MAINC.includes(ne.c)?sdw(ne,L.w)+(k?10:0):ldw(ne,L.w)+(k?10:0)}}
-  const oi=open;render();open=oi;render();home();$('tSum').textContent=`Swapped ${old.n} for ${ne.n}.`}
+  const ne=(to&&pool.find(e=>e.id===to))||shuf(pool)[0],L=lvl(st.l);edMark();
+  for(const s of seq)if(s.e===old&&(!sec||s.sec===sec)){s.e=ne;if(s.rounds){const lv=st.l,k=s.king;s.w=HOLD[ne.id]?HOLD[ne.id][lv]:ne.c==='tgu'?80:BALL[ne.id]?BALL[ne.id][lv]+(k?5:0):ne.sd&&MAINC.includes(ne.c)?sdw(ne,L.w)+(k?10:0):ldw(ne,L.w)+(k?10:0)}
+    else if(!!old.sd!==!!ne.sd&&(s.sec==='Warm-up'||s.sec==='Cool-down'))s.w=s.sec==='Warm-up'?(ne.sd?40:30):(ne.sd?60:30)}
+  const i=seq.findIndex(s=>s.e===ne&&(!sec||s.sec===sec));open=i;edDone();$('tSum').textContent=`Swapped ${old.n} for ${ne.n}.`}
 /* quick tweaks on the current plan: more of an area, longer or shorter, easier or harder */
 function curReq(){const o=st.t==='c'?parse(st.c):{areas:[],minor:[],min:{q:10,s:20,l:40}[st.t],kb:null,full:true};return o}
 function reqText(o){const a=[];if(o.areas.length&&!o.full)a.push(o.areas.join(', '));if(o.minor.length)a.push('little '+o.minor.join(', '));a.push(o.min+' minutes');if(o.kb===0)a.push('no kettlebell');else if(o.kb)a.push('with kettlebell');return a.join(', ')}
@@ -1778,7 +1818,7 @@ let runT=0;
 function runSave(){if(!run||!steps[idx])return;runT=Date.now();try{localStorage.setItem('kbcRun',JSON.stringify({ts:Date.now(),idx,off:offering,rem:paused?left:Math.max(0,endAt-Date.now()),l:st.l,t:st.t,c:st.c||'',cur:curSaved,cs:champStart,cd:champDone,
   sess:{total:sess.total,g:sess.g,sq:sess.sq},seq:seq.map(x=>Object.assign({},x,{e:x.e.id})),max:seq.max||200}))}catch(e){}}
 function runClear(){try{localStorage.removeItem('kbcRun')}catch(e){}}
-function runLoad(r){seq=r.seq.filter(x=>byId[x.e]).map(x=>Object.assign({},x,{e:byId[x.e]}));seq.max=r.max;st.l=r.l;st.t=r.t;st.c=r.c;curSaved=r.cur||null;champStart=r.cs;champDone=!!r.cd;
+function runLoad(r){seqOrig=null;seq=r.seq.filter(x=>byId[x.e]).map(x=>Object.assign({},x,{e:byId[x.e]}));seq.max=r.max;st.l=r.l;st.t=r.t;st.c=r.c;curSaved=r.cur||null;champStart=r.cs;champDone=!!r.cd;
   sess={total:r.sess.total||0,g:r.sess.g||{},sq:r.sess.sq||0,saved:false};mkSteps()}
 function resumeCheck(){let r=null;try{r=JSON.parse(localStorage.getItem('kbcRun')||'null')}catch(e){}if(!r||!r.seq||!r.seq.length||run)return;
   if(Date.now()-r.ts>4*36e5){runLoad(r);saveSess();runClear();regen();return}
@@ -1823,7 +1863,7 @@ function showRate(){mountPlan('pn1');rt={r:0,feel:'',no:new Set()};$('rate').hid
   $('rFav').innerHTML=ids.map(i=>`<button data-v="${i}" aria-pressed="${isFav(i)}">${isFav(i)?'★':'☆'} ${esc(byId[i].n)}</button>`).join('');
   [...$('rFav').children].forEach(b=>b.onclick=()=>{const i=b.dataset.v;st.fav=st.fav||[];st.fav=isFav(i)?st.fav.filter(x=>x!==i):st.fav.concat(i);save();b.setAttribute('aria-pressed',isFav(i));b.textContent=(isFav(i)?'★ ':'☆ ')+byId[i].n});
   const rs=$('rSave'),sw=()=>{const w=(st.saved||[]).find(x=>x.id===curSaved);rs.textContent=w?`★ In my favorite workouts · done ${w.runs}×`:'☆ Save this workout to favorites';rs.setAttribute('aria-pressed',!!w);const rn=$('rName');rn.hidden=!w;$('rSaveTip').hidden=!w;if(w){rn.value=w.name;rn.oninput=()=>{w.name=rn.value.trim()||w.name;save()}}};sw();
-  rs.onclick=()=>{if(curSaved)return;const d=new Date(),mins=Math.round(seq.reduce((a,x)=>a+x.w+x.rb,0)/60);const w={id:Date.now().toString(36),name:`${mins} min ${LV[st.l].name} · ${d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}`,lv:st.l,seq:seq.filter(x=>!x.champ).map(x=>({i:x.e.id,w:x.w,rb:x.rb,sec:x.sec,r:x.r,rounds:x.rounds,king:x.king,last:x.last,bw:x.bw})),runs:1};st.saved=(st.saved||[]).concat(w);curSaved=w.id;save();sw()};
+  rs.onclick=()=>{if(curSaved)return;const d=new Date(),mins=Math.round(seq.reduce((a,x)=>a+x.w+x.rb,0)/60);const w={id:Date.now().toString(36),name:`${mins} min ${LV[st.l].name} · ${d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}`,lv:st.l,seq:svSeq(),runs:1};st.saved=(st.saved||[]).concat(w);curSaved=w.id;save();sw()};
   $('rMoves').innerHTML=ids.map(i=>`<button data-v="${i}" aria-pressed="false">${esc(byId[i].n)}</button>`).join('');
   const sync=()=>{[...$('rStars').children].forEach((b,i)=>b.setAttribute('aria-pressed',i<rt.r));[...$('rFeel').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===rt.feel));$('pp').textContent=rt.r||rt.feel?'Save and finish':'Finish'};
   [...$('rStars').children].forEach((b,i)=>b.onclick=()=>{rt.r=i+1;sync()});
@@ -2316,14 +2356,29 @@ q('goTrain').onclick=toTrain;try{q('toMenu').onclick=toStart}catch(e){}q('goTher
 q('thLibBtn').onclick=()=>{thLib();show('vTherLib')};q('thLBack').onclick=()=>{thHome();show('vTher')};
 /* ---------- exercise rows with animated guide ---------- */
 let thOpen=null;
-function exRow(e,ph,key,p){const lv=p&&p.ex[e.id]?p.ex[e.id].lv||0:0,open=thOpen===key+e.id;
-  return`<button class="row thRow" data-th="${e.id}" aria-expanded="${open}">${fig(e.p[e.p.length>1?1:0])}<span><span class="nm">${H(e.n)}</span><br><span class="tg"><span class="ty">${TH_TY[e.ty]}</span> · ${H(ph?doseTxt(e,ph,p):TH_EQ[e.eq])}${lv>0?' <b class="up">▲</b>':lv<0?' <b class="dn">▼ lighter</b>':''}</span></span><span class="du">${open?'−':'+'}</span></button>`+
-  (open?`<div class="det"><div class="thAnim" data-an="${e.id}" role="img" aria-label="Animation of ${H(e.n)}"></div>
+function exRow(e,ph,key,p){const lv=p&&p.ex[e.id]?p.ex[e.id].lv||0:0,open=thOpen===key+e.id,ed=key==='p'&&p&&ph;
+  const d=ed?dose(e,ph,p):null,short=d?(d.h>=120?Math.round(d.h/60)+' min':d.h?d.h+' s':e.id==='abc'?'×'+d.s:d.r+'×'):'';
+  const btn=`<button class="row thRow" data-th="${e.id}" aria-expanded="${open}">${fig(e.p[e.p.length>1?1:0])}<span><span class="nm">${H(e.n)}</span><br><span class="tg"><span class="ty">${TH_TY[e.ty]}</span> · ${H(ph?doseTxt(e,ph,p):TH_EQ[e.eq])}${lv>0?' <b class="up">▲</b>':lv<0?' <b class="dn">▼ lighter</b>':''}</span></span>${ed?'':`<span class="du">${open?'−':'+'}</span>`}</button>`;
+  let cand=[];if(ed&&open){cand=TH_X.filter(x=>x.a.includes(p.area)&&allowed(x,p,p.ph)&&!p.ids.includes(x.id)&&!((p.ex[x.id]||{}).hurt>=2));cand.sort((a,b)=>(a.ty===e.ty?0:1)-(b.ty===e.ty?0:1)||a.n.localeCompare(b.n))}
+  const det=open?`<div class="det">${cand.length?`<p class="small mut" style="margin:0">↻ Swap for another exercise:</p><div class="pick" style="margin-bottom:14px">${cand.map(x=>`<button data-thto="${x.id}" data-thfrom="${e.id}">${H(x.n)}</button>`).join('')}</div>`:''}<div class="thAnim" data-an="${e.id}" role="img" aria-label="Animation of ${H(e.n)}"></div>
   <div class="thAnB"><span class="small mut">The ring shows where it works.</span><a class="vid" href="${ytOf(e)}" target="_blank" rel="noopener">▶ Watch on YouTube</a></div>
   <h4>How to do it</h4><ol>${e.d.map(x=>`<li>${H(x)}</li>`).join('')}</ol><p class="tip">💡 ${H(e.tip)}</p><h4>Why it helps</h4><p>${H(e.why)}</p>
-  <p class="meta">${TH_TY[e.ty]} · ${H(doseTxt(e,ph||e.ph[0],p))} · ${TH_EQ[e.eq]} · phase ${e.ph[0]}${e.ph[1]>e.ph[0]?'–'+e.ph[1]:''}</p></div>`:'')}
+  <p class="meta">${TH_TY[e.ty]} · ${H(doseTxt(e,ph||e.ph[0],p))} · ${TH_EQ[e.eq]} · phase ${e.ph[0]}${e.ph[1]>e.ph[0]?'–'+e.ph[1]:''}</p>
+</div>`:'';
+  if(!ed)return btn+det;
+  return`<div class="er" data-g="th" data-k="${e.id}"><div class="erl"><button class="hd${p.ids.length>1?'':' off'}" aria-label="Drag to move ${H(e.n)}">⠿</button>${btn}<div class="stp"><button data-thpm="1" data-id="${e.id}" aria-label="More">+</button><b>${short}</b><button data-thpm="-1" data-id="${e.id}" aria-label="Less">−</button></div></div>${det}</div>`}
+/* manual edits on the therapy plan: order, dose (the same steps the coach uses: 5 s per hold or 2 reps), swap */
+function thDose(p,id,dir){const e=XB[id];if(!e)return;const x=p.ex[id]=p.ex[id]||{},was=JSON.stringify(dose(e,p.ph,p)),lv0=x.lv||0;
+  x.lv=Math.max(-3,Math.min(6,lv0+dir));if(JSON.stringify(dose(e,p.ph,p))===was){x.lv=lv0;toast(dir>0?'That is the most the coach allows for this exercise.':'That is already the lightest dose.');return}
+  tsave();thHome()}
+function thSwap(p,from,to){const i=p.ids.indexOf(from);if(i<0||!XB[to])return;p.ids[i]=to;p.swap=p.swap||{};const orig=Object.keys(p.swap).find(k=>p.swap[k]===from)||from;if(orig===to)delete p.swap[orig];else p.swap[orig]=to;
+  thOpen='p'+to;tsave();thHome();toast(`Swapped ${XB[from].n} for ${XB[to].n}.`)}
 function bindRows(root,key,re){for(const b of root.querySelectorAll('[data-th]'))b.onclick=()=>{const k=key+b.dataset.th;thOpen=thOpen===k?null:k;re()};
-  for(const d of root.querySelectorAll('[data-an]'))animate(d,XB[d.dataset.an],key==='p'&&P()?P().area:null)}
+  for(const d of root.querySelectorAll('[data-an]'))animate(d,XB[d.dataset.an],key==='p'&&P()?P().area:null);
+  if(key==='p'&&P()){const p=P();
+    for(const b of root.querySelectorAll('[data-thpm]'))b.onclick=()=>thDose(p,b.dataset.id,+b.dataset.thpm);
+    for(const b of root.querySelectorAll('[data-thto]'))b.onclick=()=>thSwap(p,b.dataset.thfrom,b.dataset.thto);
+    if(typeof dragSort==='function')dragSort(root,(g,ids)=>{const o=ids.filter(i=>p.ids.includes(i));if(o.length===p.ids.length){p.ids=o;tsave();thHome()}})}}
 const SAFE=`<div class="safe"><b>⚠️ Safety first.</b> This is general exercise guidance, not medical advice and not a diagnosis. Mild discomfort (up to about 3 of 10) is OK if it settles within a day. <b>Stop</b> on sharp, stabbing or increasing pain, numbness that spreads, or dizziness. After surgery or a fracture, your surgeon's and physiotherapist's instructions come first. If pain doesn't improve in 2 to 4 weeks, see a doctor or physio.</div>`;
 /* ---------- therapy home: remembers your problems ---------- */
 function intro(el){el.innerHTML=`<div class="thHero"><h3>🩺 Your therapy coach</h3><p class="small">For a sore back, knee, neck, shoulder, hip, ankle or wrist, for stiffness with age, or for getting back on your feet after an injury or surgery.</p>
@@ -2349,7 +2404,7 @@ function thHome(){const el=q('thBody'),p=P();if(!p){intro(el);return}
    <div class="thAct"><button class="lnk" id="thEdit">✏️ Update answers</button><button class="lnk" id="thInfoB">➕ Add info</button><button class="lnk" id="thAdd">＋ Another problem</button></div></section>
    <button class="btn big" id="thGo">Start therapy session</button>
    ${p.notes.length?`<section class="card notes"><h3>🧠 Coach's notes</h3><ul>${p.notes.slice(-4).reverse().map(n=>`<li>${H(n.t)}</li>`).join('')}</ul></section>`:''}
-   <h2 style="margin-top:18px">Your exercises</h2><div id="thPlanL">${xs.map(e=>exRow(e,p.ph,'p',p)).join('')}</div>
+   <h2 style="margin-top:18px">Your exercises</h2><p class="small mut">Tap an exercise to see how, or to swap it. Drag ⠿ to change the order. + and − change the dose (5 s per hold or 2 reps).</p><div id="thPlanL">${xs.map(e=>exRow(e,p.ph,'p',p)).join('')}</div>
    <details class="card edu"><summary>📖 What's going on, and how the coach decides</summary><p class="small">${H(TH_EDU[p.area]&&TH_EDU[p.area][p.cause]||'')}</p>
     <p class="small"><b>How the coach adapts:</b> after each session you rate the pain and each exercise. Too easy: more reps or longer holds next time. Hurt: a smaller dose, and after twice a gentler swap. Worse the next morning: a lighter plan. Steady sessions without flare-ups: the next phase.</p>
     <p class="small"><b>Pain rule:</b> up to 3 out of 10 during exercise is acceptable if it is back to normal by the next morning.</p></details>
