@@ -1612,14 +1612,14 @@ function bodyCard(){const S=hist.sess||[],start=Date.now()-40*864e5,g={};for(con
     let d=`M${f(R[0][0])} ${R[0][1]}`;const end=q=>q.length>2?[q[2],q[3]]:q;
     for(const q of R.slice(1))d+=q.length>2?` Q${f(q[0])} ${q[1]} ${f(q[2])} ${q[3]}`:` L${f(q[0])} ${q[1]}`;
     for(let n=R.length-1;n>=1;n--){const q=R[n],e=end(R[n-1]);d+=q.length>2?` Q${f(-q[0])} ${q[1]} ${f(-e[0])} ${e[1]}`:` L${f(-e[0])} ${e[1]}`}
-    const arm=k=>`<path d="M${f(14.8*k)} 30 Q${f(18.6*k)} 33 ${f(18.4*k)} 42 Q${f(18.2*k)} 50 ${f(18.2*k)} 57 Q${f(19.6*k)} 68 ${f(19.8*k)} 79 L${f(17.2*k)} 79 Q${f(16.2*k)} 68 ${f(15.6*k)} 57 Q${f(15*k)} 48 ${f(12.6*k)} 37 Z" fill="${N}"/><ellipse cx="${f(18.5*k)}" cy="83.5" rx="1.9" ry="3.4" fill="${N}"/>`;
+    const arm=k=>`<path d="M${f(14.6*k)} 29.6 Q${f(20.4*k)} 30.5 ${f(19.4*k)} 41 Q${f(19.8*k)} 50 ${f(18.6*k)} 57 Q${f(21.2*k)} 62 ${f(20.2*k)} 79 L${f(16.9*k)} 79 Q${f(15*k)} 64 ${f(15.3*k)} 57 Q${f(13.4*k)} 50 ${f(12.5*k)} 37 Z" fill="${N}"/><ellipse cx="${f(18.5*k)}" cy="83.5" rx="1.9" ry="3.4" fill="${N}"/>`;
     return `<ellipse cx="${cx}" cy="12.6" rx="6.4" ry="8.4" fill="${N}"/><path d="M${cx+4.2} 6 Q${cx+10.5} 9 ${cx+8.2} 21" stroke="${N}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="${d} Z" fill="${N}"/>${arm(1)}${arm(-1)}`};
-  const wFront=cx=>wOut(cx,1)+m('arms',cx-13.6,31.5,3.6,3,-25)+m('arms',cx+13.6,31.5,3.6,3,25)+m('arms',cx-6,41.5,4.4,4.1,0)+m('arms',cx+6,41.5,4.4,4.1,0)
-    +m('arms',cx-16.3,44,2,6.5,-6)+m('arms',cx+16.3,44,2,6.5,6)+m('arms',cx-17.6,68,1.5,7.5,-4)+m('arms',cx+17.6,68,1.5,7.5,4)
+  const wFront=cx=>wOut(cx,1)+m('arms',cx-14.2,32,4,3.3,-25)+m('arms',cx+14.2,32,4,3.3,25)+m('arms',cx-6,41.5,4.4,4.1,0)+m('arms',cx+6,41.5,4.4,4.1,0)
+    +m('arms',cx-16.4,45,2.5,6.6,-6)+m('arms',cx+16.4,45,2.5,6.6,6)+m('arms',cx-18,66,1.9,7.2,-4)+m('arms',cx+18,66,1.9,7.2,4)
     +[0,1,2].map(i=>m('core',cx-2.7,50+i*6.4,2,2.5)+m('core',cx+2.7,50+i*6.4,2,2.5)).join('')+m('core',cx-6.4,58,1.5,6.2,5)+m('core',cx+6.4,58,1.5,6.2,-5)
     +m('legs',cx-7,99,3.9,12,6)+m('legs',cx+7,99,3.9,12,-6)+m('legs',cx-5.3,132,2.4,8,-2)+m('legs',cx+5.3,132,2.4,8,2);
-  const wBack=cx=>wOut(cx,0)+m('back',cx,28.5,6.5,2.8,0)+m('arms',cx-13.6,31.5,3.6,3,-25)+m('arms',cx+13.6,31.5,3.6,3,25)+m('back',cx-6,45,3.3,10.5,10)+m('back',cx+6,45,3.3,10.5,-10)+m('back',cx,64,3.2,4.2,0)
-    +m('arms',cx-16.3,45,2,6.5,-6)+m('arms',cx+16.3,45,2,6.5,6)+m('arms',cx-17.6,68,1.5,7.5,-4)+m('arms',cx+17.6,68,1.5,7.5,4)
+  const wBack=cx=>wOut(cx,0)+m('back',cx,28.5,6.5,2.8,0)+m('arms',cx-14.2,32,4,3.3,-25)+m('arms',cx+14.2,32,4,3.3,25)+m('back',cx-6,45,3.3,10.5,10)+m('back',cx+6,45,3.3,10.5,-10)+m('back',cx,64,3.2,4.2,0)
+    +m('arms',cx-16.4,46,2.5,6.6,-6)+m('arms',cx+16.4,46,2.5,6.6,6)+m('arms',cx-18,66,1.9,7.2,-4)+m('arms',cx+18,66,1.9,7.2,4)
     +m('glutes',cx-6.4,81,6.3,7,0)+m('glutes',cx+6.4,81,6.3,7,0)+m('glutes',cx-7,103,3.5,9.5,6)+m('glutes',cx+7,103,3.5,9.5,-6)+m('legs',cx-5.3,131,2.6,8.5,-2)+m('legs',cx+5.3,131,2.6,8.5,2);
   const front=cx=>sil(cx,1)+m('arms',cx-dx,31,4.5*ar,3.6*ar,-25)+m('arms',cx+dx,31,4.5*ar,3.6*ar,25)+(W?m('arms',cx-6,38,5.6,4.8,0)+m('arms',cx+6,38,5.6,4.8,0):m('arms',cx-6.5,36,6.5,4,8)+m('arms',cx+6.5,36,6.5,4,-8))
     +m('arms',cx-ax,44,2.6*ar,7,-5)+m('arms',cx+ax,44,2.6*ar,7,5)+m('arms',cx-ax-2,67,2.1*ar,8,-3)+m('arms',cx+ax+2,67,2.1*ar,8,3)
