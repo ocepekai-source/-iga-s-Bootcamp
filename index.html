@@ -1591,14 +1591,36 @@ function bodyCard(){const S=hist.sess||[],start=Date.now()-40*864e5,g={};for(con
   /* lean and athletic. Man: broad shoulders, narrow waist. Woman: a bit narrower shoulders, chest curve, waist and wider hips */
   const W=st.sex!=='m',sh=W?16:18,ar=W?.88:1,hp=W?1.32:1;
   const L=(x1,y1,x2,y2,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${N}" stroke-width="${w}" stroke-linecap="round"/>`;
-  const torso=(cx,front)=>W?`<path d="M${cx-16} 29 Q${cx} 24 ${cx+16} 29 L${cx+14} 38 ${front?`Q${cx+15} 47 ${cx+10.5} 52`:`L${cx+11} 50`} Q${cx+7.5} 61 ${cx+8.5} 65 Q${cx+16.5} 70 ${cx+16} 79 Q${cx+15.8} 87 ${cx+13.8} 93 L${cx-13.8} 93 Q${cx-15.8} 87 ${cx-16} 79 Q${cx-16.5} 70 ${cx-8.5} 65 Q${cx-7.5} 61 ${front?`${cx-10.5} 52 Q${cx-15} 47 ${cx-14} 38`:`${cx-11} 50 L${cx-14} 38`} Z" fill="${N}"/>`
+  const torso=(cx,front)=>W?(()=>{const P=(a,b)=>`${(cx+a).toFixed(1)} ${b}`,side=k=>[[15.5,29],[13.6,37],front?[15.2,45,10.6,51]:[13,44,11.2,51],[8.2,59,8.8,64],[16.6,71,16,81],[14.8,99,11,122],[10.4,126,11.4,137],[10.8,150,8,159],[4.4,160,4.6,157],[3.6,139,3.4,128],[2.9,124,2.8,116],[2.2,101,1.2,93]].map(q=>q.map((v,n)=>n%2?v:v*k));
+      const R=side(1),Lf=side(-1).reverse();let d=`M${P(-15.5,29)} Q${P(0,25)} ${P(15.5,29)}`;
+      for(const q of R.slice(1))d+=q.length>2?` Q${P(q[0],q[1])} ${P(q[2],q[3])}`:` L${P(q[0],q[1])}`;
+      d+=` Q${P(0,90.5)} ${P(-1.2,93)}`;
+      /* mirror back up the left side */
+      const pts=side(-1);for(let n=pts.length-1;n>=1;n--){const q=pts[n],prev=pts[n-1];const e=prev.length>2?[prev[2],prev[3]]:[prev[0],prev[1]];d+=q.length>2?` Q${P(q[0],q[1])} ${P(e[0],e[1])}`:` L${P(e[0],e[1])}`}
+      return `<path d="${d} Z" fill="${N}"/>`})()
     :`<path d="M${cx-18} 29 Q${cx} 23 ${cx+18} 29 L${cx+15} 42 L${cx+9.5} 68 L${cx+10.5} 84 L${cx-10.5} 84 L${cx-9.5} 68 L${cx-15} 42 Z" fill="${N}"/>`;
   const lx=W?8.2:5.5;
-  const sil=(cx,front)=>`<ellipse cx="${cx}" cy="12" rx="6.3" ry="8" fill="${N}"/>${W?`<ellipse cx="${cx}" cy="7" rx="7" ry="5" fill="${N}"/><path d="M${cx+4} 8 Q${cx+12} 12 ${cx+9} 24" stroke="${N}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`:''}<rect x="${cx-3}" y="18" width="6" height="8" rx="2" fill="${N}"/>
+  const sil=(cx,front)=>`<ellipse cx="${cx}" cy="12.5" rx="${W?6.9:7.1}" ry="${W?8.6:8.8}" fill="${N}"/>${W?`<path d="M${cx+4.5} 6 Q${cx+10.5} 9 ${cx+8.5} 21" stroke="${N}" stroke-width="2.8" fill="none" stroke-linecap="round"/>`:''}<rect x="${cx-(W?2.5:3.2)}" y="19" width="${W?5:6.4}" height="8" rx="2" fill="${N}"/>
     ${torso(cx,front)}
     ${L(cx-sh-1,31,cx-sh-3.5,57,7*ar)}${L(cx+sh+1,31,cx+sh+3.5,57,7*ar)}${L(cx-sh-3.5,58,cx-sh-5,82,5*ar)}${L(cx+sh+3.5,58,cx+sh+5,82,5*ar)}
-    ${L(cx-lx,88,cx-6.5,124,10*(W?1.25:1))}${L(cx+lx,88,cx+6.5,124,10*(W?1.25:1))}${L(cx-6.5,127,cx-6.5,160,6.5)}${L(cx+6.5,127,cx+6.5,160,6.5)}`;
+    ${W?'':L(cx-lx,88,cx-6.5,124,10)+L(cx+lx,88,cx+6.5,124,10)+L(cx-6.5,127,cx-6.5,160,6.5)+L(cx+6.5,127,cx+6.5,160,6.5)}`;
   const ax=sh+2.3,dx=sh-.5;
+  /* woman: one smooth fit-model outline (long legs, sloping shoulders, bust, small waist, round hips, shapely calves) mirrored left/right */
+  const wOut=(cx,front)=>{const f=v=>(cx+v).toFixed(1),R=[[2.6,21],[2.8,25],[6,26.4,13.4,28.6],[15.8,29.8,14.4,34],[12.2,37],
+      ...(front?[[13.4,40,12.6,44],[12,47.6,9.8,49.6]]:[[12.6,41,11.2,47]]),[7.3,55,7.5,60],[8,66,12.4,71],front?[15.2,76,14.6,81]:[15.8,76,15.1,82],[14.3,88,12.7,96],
+      [10.6,108,8,117],[8.9,123,8.8,130],[8.6,140,5.6,151],[4.6,154],[5.7,158,5.2,160],[1.4,160],[1.8,155],[1.1,145,2.2,133],[2.7,127,1.7,119],[1.4,106,1.1,96],[0.6,89,0,87]];
+    let d=`M${f(R[0][0])} ${R[0][1]}`;const end=q=>q.length>2?[q[2],q[3]]:q;
+    for(const q of R.slice(1))d+=q.length>2?` Q${f(q[0])} ${q[1]} ${f(q[2])} ${q[3]}`:` L${f(q[0])} ${q[1]}`;
+    for(let n=R.length-1;n>=1;n--){const q=R[n],e=end(R[n-1]);d+=q.length>2?` Q${f(-q[0])} ${q[1]} ${f(-e[0])} ${e[1]}`:` L${f(-e[0])} ${e[1]}`}
+    const arm=k=>`<path d="M${f(14.8*k)} 30 Q${f(18.6*k)} 33 ${f(18.4*k)} 42 Q${f(18.2*k)} 50 ${f(18.2*k)} 57 Q${f(19.6*k)} 68 ${f(19.8*k)} 79 L${f(17.2*k)} 79 Q${f(16.2*k)} 68 ${f(15.6*k)} 57 Q${f(15*k)} 48 ${f(12.6*k)} 37 Z" fill="${N}"/><ellipse cx="${f(18.5*k)}" cy="83.5" rx="1.9" ry="3.4" fill="${N}"/>`;
+    return `<ellipse cx="${cx}" cy="12.6" rx="6.4" ry="8.4" fill="${N}"/><path d="M${cx+4.2} 6 Q${cx+10.5} 9 ${cx+8.2} 21" stroke="${N}" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="${d} Z" fill="${N}"/>${arm(1)}${arm(-1)}`};
+  const wFront=cx=>wOut(cx,1)+m('arms',cx-13.6,31.5,3.6,3,-25)+m('arms',cx+13.6,31.5,3.6,3,25)+m('arms',cx-6,41.5,4.4,4.1,0)+m('arms',cx+6,41.5,4.4,4.1,0)
+    +m('arms',cx-16.3,44,2,6.5,-6)+m('arms',cx+16.3,44,2,6.5,6)+m('arms',cx-17.6,68,1.5,7.5,-4)+m('arms',cx+17.6,68,1.5,7.5,4)
+    +[0,1,2].map(i=>m('core',cx-2.7,50+i*6.4,2,2.5)+m('core',cx+2.7,50+i*6.4,2,2.5)).join('')+m('core',cx-6.4,58,1.5,6.2,5)+m('core',cx+6.4,58,1.5,6.2,-5)
+    +m('legs',cx-7,99,3.9,12,6)+m('legs',cx+7,99,3.9,12,-6)+m('legs',cx-5.3,132,2.4,8,-2)+m('legs',cx+5.3,132,2.4,8,2);
+  const wBack=cx=>wOut(cx,0)+m('back',cx,28.5,6.5,2.8,0)+m('arms',cx-13.6,31.5,3.6,3,-25)+m('arms',cx+13.6,31.5,3.6,3,25)+m('back',cx-6,45,3.3,10.5,10)+m('back',cx+6,45,3.3,10.5,-10)+m('back',cx,64,3.2,4.2,0)
+    +m('arms',cx-16.3,45,2,6.5,-6)+m('arms',cx+16.3,45,2,6.5,6)+m('arms',cx-17.6,68,1.5,7.5,-4)+m('arms',cx+17.6,68,1.5,7.5,4)
+    +m('glutes',cx-6.4,81,6.3,7,0)+m('glutes',cx+6.4,81,6.3,7,0)+m('glutes',cx-7,103,3.5,9.5,6)+m('glutes',cx+7,103,3.5,9.5,-6)+m('legs',cx-5.3,131,2.6,8.5,-2)+m('legs',cx+5.3,131,2.6,8.5,2);
   const front=cx=>sil(cx,1)+m('arms',cx-dx,31,4.5*ar,3.6*ar,-25)+m('arms',cx+dx,31,4.5*ar,3.6*ar,25)+(W?m('arms',cx-6,38,5.6,4.8,0)+m('arms',cx+6,38,5.6,4.8,0):m('arms',cx-6.5,36,6.5,4,8)+m('arms',cx+6.5,36,6.5,4,-8))
     +m('arms',cx-ax,44,2.6*ar,7,-5)+m('arms',cx+ax,44,2.6*ar,7,5)+m('arms',cx-ax-2,67,2.1*ar,8,-3)+m('arms',cx+ax+2,67,2.1*ar,8,3)
     +[0,1,2].map(i=>m('core',cx-3,(W?49:47)+i*7,2.4,2.9)+m('core',cx+3,(W?49:47)+i*7,2.4,2.9)).join('')+m('core',cx-(W?8.5:9.5),58,1.8,7.5,W?6:12)+m('core',cx+(W?8.5:9.5),58,1.8,7.5,W?-6:-12)
@@ -1610,7 +1632,7 @@ function bodyCard(){const S=hist.sess||[],start=Date.now()-40*864e5,g={};for(con
   const best=ks.slice().sort((a,b)=>sc(b)-sc(a))[0],weak=ks.filter(k=>sc(k)<3);
   const NM={legs:'🦵 Legs',glutes:'🍑 Glutes',core:'🎯 Core',back:'🔙 Back',arms:'💪 Arms'};
   return `<button class="hxBody" id="hxBody"><h3>Your body <small>fitness ${lvl}/10 · last 40 days ›</small></h3>
-   <svg viewBox="0 0 200 172" role="img" aria-label="Body avatar: trained muscles are coloured and bigger">${front(55)}${back(145)}<text x="55" y="171" text-anchor="middle">front</text><text x="145" y="171" text-anchor="middle">back</text></svg>
+   <svg viewBox="0 0 200 172" role="img" aria-label="Body avatar: trained muscles are coloured and bigger">${W?wFront(55):front(55)}${W?wBack(145):back(145)}<text x="55" y="171" text-anchor="middle">front</text><text x="145" y="171" text-anchor="middle">back</text></svg>
    <div class="hxLeg">${ks.map(k=>`<span>${NM[k]} <b>${sc(k)}</b></span>`).join('')}</div>
    <p>${!ks.some(k=>sc(k)>0)?'Every workout colours in and builds up the muscles you train.':weak.length?`Strongest: ${NM[best]}. Most room to grow: ${weak.map(k=>NM[k]).join(', ')}.`:'Everything is lit up. Superb work!'} Tap for details.</p></button>`}
 /* therapy sessions: grouped by the same exercises, ranked by count, by pain relief or by body area */
