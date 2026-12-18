@@ -1561,7 +1561,7 @@ function histUI(){if(!$('hxW'))return;
   for(const b of $('hxW').querySelectorAll('[data-f]'))b.onclick=()=>{const w=hist.wo.find(x=>x.id===b.dataset.f);if(w)woStar(w)}}
 
 /* the avatar: a judoka in a white gi, belt in the colour of your rank */
-function judoka(bc){const gi='#f4f4f1',ln='#c9c9c2',sk='#e8c4a0',ol=bc==='#f2f2f2'||bc==='#f4f4f1'?'#9a9a9a':'rgba(0,0,0,.35)';
+function judoka(bc){const W=st.sex!=='m';const gi='#f4f4f1',ln='#c9c9c2',sk='#e8c4a0',ol=bc==='#f2f2f2'||bc==='#f4f4f1'?'#9a9a9a':'rgba(0,0,0,.35)';
   return `<svg class="judo" viewBox="14 0 72 110" aria-hidden="true">
   <ellipse cx="50" cy="106" rx="24" ry="3" fill="rgba(0,0,0,.35)"/>
   <path d="M41 72 L39 103 L47.5 103 L50 80 L52.5 103 L61 103 L59 72 Z" fill="${gi}" stroke="${ln}" stroke-width=".8"/>
@@ -1578,7 +1578,7 @@ function judoka(bc){const gi='#f4f4f1',ln='#c9c9c2',sk='#e8c4a0',ol=bc==='#f2f2f
   <rect x="46.5" y="61" width="7" height="8" rx="1.8" fill="${bc}" stroke="${ol}" stroke-width=".8"/>
   <rect x="46" y="22" width="8" height="8" fill="${sk}"/>
   <ellipse cx="50" cy="15" rx="8.5" ry="9.5" fill="${sk}"/>
-  <path d="M41.5 13 Q42 4 50 4.5 Q58 4 58.5 13 Q55 8.5 50 9 Q45 8.5 41.5 13 Z" fill="#2b2420"/>
+  ${W?'<path d="M55 7 Q68 9 65 31 Q62 24 59 21 Q58 16 55 12 Z" fill="#6b4a32" stroke="#a07050" stroke-width=".6"/>':''}<path d="M41.5 13 Q42 4 50 4.5 Q58 4 58.5 13 Q55 8.5 50 9 Q45 8.5 41.5 13 Z" fill="#2b2420"/>
   <circle cx="46.5" cy="16" r="1" fill="#2b2420"/><circle cx="53.5" cy="16" r="1" fill="#2b2420"/>
   <path d="M47 20.5 Q50 22.5 53 20.5" fill="none" stroke="#8a5a3c" stroke-width=".9" stroke-linecap="round"/>
   </svg>`}
@@ -1588,19 +1588,24 @@ function bodyCard(){const S=hist.sess||[],start=Date.now()-40*864e5,g={};for(con
   const c=k=>sc(k)?SCOL(sc(k)):'rgba(255,255,255,.16)',z=k=>.86+.028*sc(k),N='#2b2f35';
   /* one muscle: an ellipse that gets a bit bigger and brighter the more it is trained */
   const m=(k,cx,cy,rx,ry,rot)=>`<ellipse cx="${cx}" cy="${cy}" rx="${(rx*z(k)).toFixed(1)}" ry="${(ry*z(k)).toFixed(1)}" fill="${c(k)}" ${rot?`transform="rotate(${rot} ${cx} ${cy})"`:''}/>`;
-  /* lean, athletic, unisex: broad shoulders, narrow waist, long limbs */
+  /* lean and athletic. Man: broad shoulders, narrow waist. Woman: a bit narrower shoulders, chest curve, waist and wider hips */
+  const W=st.sex!=='m',sh=W?16:18,ar=W?.88:1,hp=W?1.18:1;
   const L=(x1,y1,x2,y2,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${N}" stroke-width="${w}" stroke-linecap="round"/>`;
-  const sil=cx=>`<ellipse cx="${cx}" cy="12" rx="6.5" ry="8" fill="${N}"/><rect x="${cx-3}" y="18" width="6" height="8" rx="2" fill="${N}"/>
-    <path d="M${cx-18} 29 Q${cx} 23 ${cx+18} 29 L${cx+15} 42 L${cx+9.5} 68 L${cx+10.5} 84 L${cx-10.5} 84 L${cx-9.5} 68 L${cx-15} 42 Z" fill="${N}"/>
-    ${L(cx-19,31,cx-21.5,57,7)}${L(cx+19,31,cx+21.5,57,7)}${L(cx-21.5,58,cx-23,82,5)}${L(cx+21.5,58,cx+23,82,5)}
-    ${L(cx-5.5,86,cx-6.5,124,10)}${L(cx+5.5,86,cx+6.5,124,10)}${L(cx-6.5,127,cx-6.5,160,6.5)}${L(cx+6.5,127,cx+6.5,160,6.5)}`;
-  const front=cx=>sil(cx)+m('arms',cx-17.5,31,4.5,3.6,-25)+m('arms',cx+17.5,31,4.5,3.6,25)+m('arms',cx-6.5,36,6.5,4,8)+m('arms',cx+6.5,36,6.5,4,-8)
-    +m('arms',cx-20.3,44,2.6,7,-5)+m('arms',cx+20.3,44,2.6,7,5)+m('arms',cx-22.3,67,2.1,8,-3)+m('arms',cx+22.3,67,2.1,8,3)
-    +[0,1,2].map(i=>m('core',cx-3,47+i*7.5,2.5,3)+m('core',cx+3,47+i*7.5,2.5,3)).join('')+m('core',cx-9.5,56,1.8,8,12)+m('core',cx+9.5,56,1.8,8,-12)
-    +m('legs',cx-6,104,4.3,14.5,3)+m('legs',cx+6,104,4.3,14.5,-3)+m('legs',cx-6.5,140,2.8,8.5,0)+m('legs',cx+6.5,140,2.8,8.5,0);
-  const back=cx=>sil(cx)+m('back',cx,29,8.5,3.4,0)+m('arms',cx-17.5,31,4.5,3.6,-25)+m('arms',cx+17.5,31,4.5,3.6,25)+m('back',cx-7.5,47,4.3,12,14)+m('back',cx+7.5,47,4.3,12,-14)+m('back',cx,68,4,5,0)
-    +m('arms',cx-20.3,45,2.6,7,-5)+m('arms',cx+20.3,45,2.6,7,5)+m('arms',cx-22.3,67,2.1,8,-3)+m('arms',cx+22.3,67,2.1,8,3)
-    +m('glutes',cx-5,89,5,5.5,0)+m('glutes',cx+5,89,5,5.5,0)+m('glutes',cx-6,110,3.8,11,3)+m('glutes',cx+6,110,3.8,11,-3)+m('legs',cx-6.5,139,3,9,0)+m('legs',cx+6.5,139,3,9,0);
+  const torso=(cx,front)=>W?`<path d="M${cx-16} 29 Q${cx} 24 ${cx+16} 29 L${cx+14} 38 ${front?`Q${cx+15} 47 ${cx+10.5} 52`:`L${cx+11} 50`} Q${cx+8} 62 ${cx+9} 66 Q${cx+14} 74 ${cx+13.5} 86 L${cx-13.5} 86 Q${cx-14} 74 ${cx-9} 66 Q${cx-8} 62 ${front?`${cx-10.5} 52 Q${cx-15} 47 ${cx-14} 38`:`${cx-11} 50 L${cx-14} 38`} Z" fill="${N}"/>`
+    :`<path d="M${cx-18} 29 Q${cx} 23 ${cx+18} 29 L${cx+15} 42 L${cx+9.5} 68 L${cx+10.5} 84 L${cx-10.5} 84 L${cx-9.5} 68 L${cx-15} 42 Z" fill="${N}"/>`;
+  const lx=W?6.6:5.5;
+  const sil=(cx,front)=>`<ellipse cx="${cx}" cy="12" rx="6.3" ry="8" fill="${N}"/>${W?`<ellipse cx="${cx}" cy="7" rx="7" ry="5" fill="${N}"/><path d="M${cx+4} 8 Q${cx+12} 12 ${cx+9} 24" stroke="${N}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`:''}<rect x="${cx-3}" y="18" width="6" height="8" rx="2" fill="${N}"/>
+    ${torso(cx,front)}
+    ${L(cx-sh-1,31,cx-sh-3.5,57,7*ar)}${L(cx+sh+1,31,cx+sh+3.5,57,7*ar)}${L(cx-sh-3.5,58,cx-sh-5,82,5*ar)}${L(cx+sh+3.5,58,cx+sh+5,82,5*ar)}
+    ${L(cx-lx,87,cx-6.5,124,10*(W?1.05:1))}${L(cx+lx,87,cx+6.5,124,10*(W?1.05:1))}${L(cx-6.5,127,cx-6.5,160,6.5)}${L(cx+6.5,127,cx+6.5,160,6.5)}`;
+  const ax=sh+2.3,dx=sh-.5;
+  const front=cx=>sil(cx,1)+m('arms',cx-dx,31,4.5*ar,3.6*ar,-25)+m('arms',cx+dx,31,4.5*ar,3.6*ar,25)+(W?m('arms',cx-6,38,5.6,4.8,0)+m('arms',cx+6,38,5.6,4.8,0):m('arms',cx-6.5,36,6.5,4,8)+m('arms',cx+6.5,36,6.5,4,-8))
+    +m('arms',cx-ax,44,2.6*ar,7,-5)+m('arms',cx+ax,44,2.6*ar,7,5)+m('arms',cx-ax-2,67,2.1*ar,8,-3)+m('arms',cx+ax+2,67,2.1*ar,8,3)
+    +[0,1,2].map(i=>m('core',cx-3,(W?49:47)+i*7,2.4,2.9)+m('core',cx+3,(W?49:47)+i*7,2.4,2.9)).join('')+m('core',cx-(W?8.5:9.5),58,1.8,7.5,W?6:12)+m('core',cx+(W?8.5:9.5),58,1.8,7.5,W?-6:-12)
+    +m('legs',cx-(W?6.6:6),105,4.4,14.5,W?5:3)+m('legs',cx+(W?6.6:6),105,4.4,14.5,W?-5:-3)+m('legs',cx-6.5,140,2.8,8.5,0)+m('legs',cx+6.5,140,2.8,8.5,0);
+  const back=cx=>sil(cx,0)+m('back',cx,29,(W?7.5:8.5),3.4,0)+m('arms',cx-dx,31,4.5*ar,3.6*ar,-25)+m('arms',cx+dx,31,4.5*ar,3.6*ar,25)+m('back',cx-(W?6.5:7.5),47,(W?3.8:4.3),12,W?10:14)+m('back',cx+(W?6.5:7.5),47,(W?3.8:4.3),12,W?-10:-14)+m('back',cx,68,4,5,0)
+    +m('arms',cx-ax,45,2.6*ar,7,-5)+m('arms',cx+ax,45,2.6*ar,7,5)+m('arms',cx-ax-2,67,2.1*ar,8,-3)+m('arms',cx+ax+2,67,2.1*ar,8,3)
+    +m('glutes',cx-5*hp,89,5*hp,5.8*hp,0)+m('glutes',cx+5*hp,89,5*hp,5.8*hp,0)+m('glutes',cx-(W?6.6:6),110,3.8,11,W?5:3)+m('glutes',cx+(W?6.6:6),110,3.8,11,W?-5:-3)+m('legs',cx-6.5,139,3,9,0)+m('legs',cx+6.5,139,3,9,0);
   const ks=['legs','glutes','core','back','arms'],avg=ks.reduce((a,k)=>a+sc(k),0)/ks.length,lvl=Math.round(avg);
   const best=ks.slice().sort((a,b)=>sc(b)-sc(a))[0],weak=ks.filter(k=>sc(k)<3);
   const NM={legs:'🦵 Legs',glutes:'🍑 Glutes',core:'🎯 Core',back:'🔙 Back',arms:'💪 Arms'};
