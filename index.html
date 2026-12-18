@@ -1175,7 +1175,7 @@ const careBad=e=>!!e&&careNow().some(k=>CARE[k]&&CARE[k].has(e.id));
 const nope=id=>hist.no.includes(id)||careBad(byId[id]);
 
 /* ---------- generator ---------- */
-const LV={e:{w:30,r:30,rr:60,name:'Easy'},m:{w:40,r:20,rr:60,name:'Medium'},h:{w:45,r:15,rr:45,name:'Hard'}};
+const LV={e:{w:30,r:30,rr:75,name:'Easy'},m:{w:40,r:20,rr:60,name:'Medium'},h:{w:45,r:15,rr:45,name:'Hard'}};
 /* fewer moves, more rounds: quick 3 moves x 2, 20 min 4 x 3, 40 min two circuits of 4 */
 /* warm-up and cool-down are inside the chosen minutes: about 1 min each when short, 2 min when long */
 const TP={q:{warm:2,blocks:[[4,2]],cool:2},s:{warm:3,blocks:[[4,3]],cool:2},l:{warm:4,blocks:[[4,4],[4,3]],cool:3}};
@@ -1404,10 +1404,10 @@ function build(tm,lv){
   prepFor('warm',blocks,T.warm,lv).forEach(e=>seq.push({e,w:e.sd?40:30,rb:tr,sec:'Warm-up'}));
   blocks.forEach(({list,rounds,sec},bi)=>{
     /* short rest between moves, about a minute between rounds and between circuits */
-    for(let r=1;r<=rounds;r++)list.forEach((e,i)=>seq.push({e,bw:bOf(e,i),isNew:!!(blocks[bi].news&&blocks[bi].news.has(e)),king:e===blocks[bi].king,w:wOf(e,i),rb:i===0?(r===1?(bi===0?15:60):(tr===5?30:L.rr)):(blocks[bi].news&&blocks[bi].news.has(e)&&r===1?Math.max(30,L.r):(short?Math.min(L.r,20):L.r)),sec,r,rounds,last:r===rounds&&rounds>1}));
+    for(let r=1;r<=rounds;r++)list.forEach((e,i)=>seq.push({e,bw:bOf(e,i),isNew:!!(blocks[bi].news&&blocks[bi].news.has(e)),king:e===blocks[bi].king,w:wOf(e,i),rs:i===0,rb:i===0?(r===1&&bi===0?30:LV[lv].rr):(blocks[bi].news&&blocks[bi].news.has(e)&&r===1?Math.max(30,L.r):(short?Math.min(L.r,20):L.r)),sec,r,rounds,last:r===rounds&&rounds>1}));
   });
   /* longer plank holds are paid for with slightly shorter rests between moves, so the total time stays the same */
-  {let extra=seq.filter(x=>x.bw).reduce((a,x)=>a+x.w-x.bw,0);const fl=x=>x.king?30:15,rs=seq.filter(x=>x.r&&(x.r>1||!x.king)&&x.rb>fl(x));
+  {let extra=seq.filter(x=>x.bw).reduce((a,x)=>a+x.w-x.bw,0);const fl=x=>x.king?30:15,rs=seq.filter(x=>x.r&&!x.rs&&(x.r>1||!x.king)&&x.rb>fl(x));
     for(let g=0;extra>0&&g<20;g++){let cut=false;for(const x of rs){if(extra<=0)break;if(x.rb>fl(x)){x.rb-=5;extra-=5;cut=true}}if(!cut)break}}
   /* week 2 and 3 of a block: 5 s more work per week on the main moves you keep */
   /* heavy bell sets get 10 s more rest */
@@ -1422,15 +1422,16 @@ function build(tm,lv){
     else{const fe=k&&(k.t==='bw'?k:byId[FINBW[k.id]]);if(fe&&!nope(fe.id)&&fe.c!=='tgu')it={e:fe,w:45,rb:15,sec:'Finisher',fin:1}}
     if(it){seq.push(it);seq.fin=it}}
   seq.dt=pl?pl.dt:undefined;seq.plan=pl;
-  prepFor('cool',blocks,T.cool,lv).forEach((e,i)=>seq.push({e,w:e.sd?60:30,rb:i===0?10:tr,sec:'Cool-down'}));
+  prepFor('cool',blocks,T.cool,lv).forEach((e,i)=>seq.push({e,w:e.sd?60:30,rb:i===0?30:tr,sec:'Cool-down'}));
+  const restX=seq.filter(x=>x.rs).reduce((a,x)=>a+Math.max(0,x.rb-(x.r===1&&x.sec===seq.find(y=>y.r).sec?15:(tr===5?30:60))),0)+20;const tgt=mins*60+restX;
   /* keep the session inside the chosen minutes: if it runs long, drop the move (never the king, a squat or a new move) that brings it closest to the chosen time */
-  for(let g=0;g<8;g++){const tot=seq.reduce((a,x)=>a+x.w+x.rb,0);if(tot<=mins*60+30)break;
+  for(let g=0;g<8;g++){const tot=seq.reduce((a,x)=>a+x.w+x.rb,0);if(tot<=tgt+30)break;
     const sqAll=seq.reduce((a,x)=>a+sqOf(x),0),sqE=e=>seq.filter(x=>x.e===e).reduce((a,x)=>a+sqOf(x),0);const cand=[...new Set(seq.filter(x=>x.r&&!x.king&&!x.isNew&&!(g<4&&pl&&pl.lock&&pl.lock.has(x.e.id))&&(x.e.c!=='squat'||sqAll-sqE(x.e)>=goal)&&(!['push','pull'].includes(x.e.c)||new Set(seq.filter(y=>y.r&&['push','pull'].includes(y.e.c)).map(y=>y.e)).size>(st.sex==='m'?2:1))).map(x=>x.e))].filter(e=>{const r1=seq.filter(x=>x.r===1&&x.sec===seq.find(y=>y.e===e&&y.r).sec);if(r1.length<=3)return false;const sq=r1.filter(x=>x.e.c==='squat').length-(e.c==='squat'?1:0),ot=r1.length-1-sq;return ot>=sq});
-    if(!cand.length)break;const len=e=>seq.filter(x=>x.e===e&&x.r).reduce((a,x)=>a+x.w+x.rb,0);const gap=e=>Math.abs(tot-len(e)-mins*60),e=cand.sort((a,b)=>gap(a)-gap(b))[0];if(gap(e)>=tot-mins*60)break;
+    if(!cand.length)break;const len=e=>seq.filter(x=>x.e===e&&x.r).reduce((a,x)=>a+x.w+x.rb,0);const gap=e=>Math.abs(tot-len(e)-tgt),e=cand.sort((a,b)=>gap(a)-gap(b))[0];if(gap(e)>=tot-tgt)break;
     for(let i=seq.length-1;i>=0;i--)if(seq[i].e===e&&seq[i].r)seq.splice(i,1)}
   /* still too long (longer one-side sets, light bells): take one round off the circuit with the most rounds, never below 2 */
-  for(let g=0;g<3;g++){const tot=seq.reduce((a,x)=>a+x.w+x.rb,0);if(tot<=mins*60+45)break;const mx=Math.max(...seq.filter(x=>x.r&&!x.fin).map(x=>x.rounds));if(!(mx>2))break;
-    const S=seq.find(x=>x.r&&x.rounds===mx).sec,rem=seq.filter(x=>x.sec===S&&x.r===mx).reduce((a,x)=>a+x.w+x.rb,0);if(Math.abs(tot-rem-mins*60)>=Math.abs(tot-mins*60))break;for(let i=seq.length-1;i>=0;i--)if(seq[i].sec===S&&seq[i].r===mx)seq.splice(i,1);for(const x of seq)if(x.sec===S&&x.r){x.rounds=mx-1;x.last=x.r===mx-1}}
+  for(let g=0;g<3;g++){const tot=seq.reduce((a,x)=>a+x.w+x.rb,0);if(tot<=tgt+45)break;const mx=Math.max(...seq.filter(x=>x.r&&!x.fin).map(x=>x.rounds));if(!(mx>2))break;
+    const S=seq.find(x=>x.r&&x.rounds===mx).sec,rem=seq.filter(x=>x.sec===S&&x.r===mx).reduce((a,x)=>a+x.w+x.rb,0);if(Math.abs(tot-rem-tgt)>=Math.abs(tot-tgt))break;for(let i=seq.length-1;i>=0;i--)if(seq[i].sec===S&&seq[i].r===mx)seq.splice(i,1);for(const x of seq)if(x.sec===S&&x.r){x.rounds=mx-1;x.last=x.r===mx-1}}
   /* no move twice in one workout, also not as a variant (e.g. Bulgarian split squat with and without the bell) */
   {const FAM=[['bss','kbbss','splitsq'],['lunge','kblunge','fwdlunge'],['curtsy','curtsybw'],['sidelunge','sidelungebw'],['bridge','kbbridge','slbridge'],['bug','kbbug'],['goblet','pulse'],['swing','oneswing','amswing'],['push','kpush','incline'],['side','kside'],['plank','hplank']],fam=id=>{const g=FAM.find(g=>g.includes(id));return g?g[0]:id};
    const seen=new Map(),inS=new Set(seq.map(x=>x.e.id)),rep=new Map();for(const x of seq){if(!x.r)continue;const k=fam(x.e.id),o=seen.get(k);if(!o){seen.set(k,x.e.id);continue}if(o===x.e.id)continue;
@@ -1439,6 +1440,8 @@ function build(tm,lv){
   {const rep=new Map(),inS=new Set(seq.map(x=>x.e.id));for(const x of seq)if(careBad(x.e)){let a=rep.get(x.e.id);if(!a){a=shuf(X.filter(e=>e.c===x.e.c&&e.l.includes(lv)&&!nope(e.id)&&!inS.has(e.id)&&(kbPref!==0||e.t==='bw')))[0]||shuf(X.filter(e=>(['warm','cool'].includes(x.e.c)?e.c===x.e.c:MAINC.includes(e.c))&&!nope(e.id)&&!inS.has(e.id)&&e.t==='bw'))[0];if(a){rep.set(x.e.id,a);inS.add(a.id)}}if(a){x.e=a;if(x.r)x.w=wOf(a,0)}}
     for(let i=seq.length-1;i>=0;i--)if(careBad(seq[i].e))seq.splice(i,1)}
   for(const x of seq)sdFix(x);
+  /* every round starts after the full round rest, also when a move was dropped to fit the time */
+  {const fs=seq.find(x=>x.r);seq.forEach((x,j)=>{const pv=seq[j-1];if(x.r&&(!pv||pv.sec!==x.sec||pv.r!==x.r)){x.rs=true;x.rb=Math.max(x.rb,x===fs?30:LV[lv].rr)}})}
   return seq;
 }
 /* one-side moves: half the set per side. Main moves and stretches get at least 30 s per side; warm-up swings 20 s per side */
@@ -1766,7 +1769,7 @@ function offer(){account();offering=true;champDone=true;const ses=$('ses');ses.c
   const end=Date.now()+20000;clearInterval(offerT);offerT=setInterval(()=>{if(!offering){clearInterval(offerT);return}const r=Math.ceil((end-Date.now())/1000);$('cAuto').textContent=`Continues by itself in ${r} s`;if(r<=0)champ(false)},250)}
 function champ(yes){clearInterval(offerT);$('champ').hidden=true;offering=false;const ci=steps[idx].i;
   if(yes){const cur=steps[idx].s,last=seq.filter(x=>x.sec===cur.sec&&x.r===cur.rounds);
-    const add=last.map((x,k)=>Object.assign({},x,{sec:'Championship round',champ:true,last:true,r:undefined,rounds:undefined,rb:k===0?20:x.rb}));
+    const add=last.map((x,k)=>Object.assign({},x,{sec:'Championship round',champ:true,last:true,r:undefined,rounds:undefined,rb:k===0?LV[st.l].rr:x.rb}));
     let tot=seq.reduce((q,x)=>q+sqOf(x),0)+add.reduce((q,x)=>q+sqOf(x),0);for(let j=add.length-1;j>0&&tot>(seq.max||200);j--)if(SQR[add[j].e.id]&&!add[j].king){tot-=sqOf(add[j]);add.splice(j,1)}
     seq.splice(ci+1,0,...add);champStart=ci+1;mkSteps();offerAt=-1;idx=steps.findIndex(S=>S.k==='work'&&S.i===ci)}
   startStep(idx+1,false,true)}
