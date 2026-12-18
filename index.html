@@ -1751,6 +1751,15 @@ function beep(long){if(!$('bOn').checked||!ac)return;try{const o=ac.createOscill
 function unlock(){setTimeout(()=>{try{if(voWeb&&ac)['one','two','three','go','stop','rest','ten-seconds'].forEach(k=>voLoad(k).catch(()=>{}))}catch(e){}},0);try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}
 let lock=null;async function wake(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&run&&!paused)wake()});
+/* phone call: the workout pauses by itself. The Android app sees the call through the phone's audio mode (ringing or in a call, no extra permission).
+   On the web (iPhone) a call takes the whole screen, so the workout pauses when the app goes to the background. */
+const inCall=()=>{try{const A=window.AndroidApp;if(!A||!A.callMode)return false;const m=+A.callMode();return m===1||m===2||m===3}catch(e){return false}};
+function callPause(call){if(run&&!paused&&!offering&&steps[idx]){paused=true;left=Math.max(0,endAt-Date.now());$('pp').textContent='Resume';voStop();howVis();
+    {const c=$('sCue');if(c.dataset.prev==null)c.dataset.prev=c.textContent}
+    $('sCue').textContent=call?'📞 Paused for the call. Tap Resume when you are ready.':'⏸ Paused while the app was in the background. Tap Resume to go on.';runSave()}
+  try{window.__thCallPause&&window.__thCallPause(call)}catch(e){}}
+setInterval(()=>{if(inCall())callPause(true)},1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='hidden')return;if(inCall())callPause(true);else if(!window.AndroidApp)callPause(false)});
 
 /* ---------- session engine ---------- */
 const CHEER=["Stay strong. You can do this.","Don't stop now. Finish it.","Dig in. You've got this.","Push. Strong finish.","Keep going. You are stronger than you think.","Hold on. Almost there."];
@@ -1786,6 +1795,7 @@ function champ(yes){clearInterval(offerT);$('champ').hidden=true;offering=false;
 $('cYes').onclick=()=>{unlock();champ(true)};$('cNo').onclick=()=>champ(false);
 function stage(e){if(A3.has(e.id)){clearInterval(flip);$('sStage').className='stage a3s';$('sStage').innerHTML=A3.html(e.id,false);return}$('sStage').className='stage';$('sStage').innerHTML=e.p.map((p,i)=>fig(p,i?e.p[i-1]:null).replace(/var\(--acc\)/g,'var(--kbs)').replace('<svg',`<svg class="${i?'hid':''}"`)).join('');clearInterval(flip);let f=0;if(e.p.length>1)flip=setInterval(()=>{const sv=$('sStage').children;f=(f+1)%sv.length;[...sv].forEach((x,j)=>x.classList.toggle('hid',j!==f))},1300)}
 function startStep(i,silent,noAcc){
+  try{delete $('sCue').dataset.prev}catch(e){}
   if(idx>=0&&steps[idx]&&!noAcc)account();
   idx=i;const S=steps[i];if(!S)return finish();
   endAt=Date.now()+S.d*1000;lastRem=S.d;left=S.d*1000;
@@ -1992,7 +2002,7 @@ function saveRate(){
 }
 function close(){runClear();clearInterval(offerT);$('champ').hidden=true;offering=false;$('how').hidden=true;if(run&&steps[idx]){account();idx=-1;saveSess()}if($('ses').classList.contains('done')){saveRate();$('rate').hidden=true;regen()}run=false;clearInterval(tick);clearInterval(flip);voStop();try{lock&&lock.release()}catch(e){}$('ses').className='';document.body.style.overflow=''}
 $('go').onclick=()=>checkIn(true);$('howBtn').onclick=openHow;$('howX').onclick=()=>{$('how').hidden=true};$('vTest').onclick=()=>{unlock();say('Ten seconds. Stay strong. You can do this.',true)};$('stop').onclick=close;
-$('pp').onclick=()=>{if(!run){close();return}unlock();runT=0;if(paused){paused=false;endAt=Date.now()+left;$('pp').textContent='Pause';say('Go.',true)}else{paused=true;left=endAt-Date.now();$('pp').textContent='Resume';voStop();say('Paused.')}howVis()};
+$('pp').onclick=()=>{if(!run){close();return}unlock();runT=0;if(paused){paused=false;{const c=$('sCue');if(c.dataset.prev!=null){c.textContent=c.dataset.prev;delete c.dataset.prev}}endAt=Date.now()+left;$('pp').textContent='Pause';say('Go.',true)}else{paused=true;left=endAt-Date.now();$('pp').textContent='Resume';voStop();say('Paused.')}howVis()};
 $('skip').onclick=()=>{if(!run)return;paused=false;$('pp').textContent='Pause';if(offering)return;next()};
 $('back').onclick=()=>{if(!run)return;paused=false;$('pp').textContent='Pause';const el=steps[idx].d*1000-(endAt-Date.now());startStep(el>3000||idx===0?idx:idx-1)};
 stats();mountPlan('pn2');
@@ -2559,6 +2569,7 @@ q('tsSkip').onclick=nextEx;
 q('tsPrev').onclick=()=>{if(!S)return;const cur=S.st[S.i];let j=S.st.findIndex(z=>z.e===cur.e);if(cur.k==='ready'&&j>0){const pe=S.st[j-1].e;j=S.st.findIndex(z=>z.e===pe)}S.paused=false;q('tsPP').textContent='Pause';go(Math.max(0,j))};
 q('tsPP').onclick=()=>{if(!S)return;const a=q('tsStage').firstChild&&q('tsStage').firstChild._th;if(S.paused){S.paused=false;S.end=Date.now()+S.left;if(a){a.mode=a.pm||a.mode;a.t0=performance.now()-(a.pt||0)}q('tsPP').textContent='Pause';sp('Go.',true)}
   else{S.paused=true;S.left=S.end-Date.now();if(a){a.pt=performance.now()-a.t0;a.pm=a.mode;a.mode='still'}q('tsPP').textContent='Resume';sp('Paused.',true)}};
+window.__thCallPause=call=>{if(S&&!S.paused&&S.i>=0){q('tsPP').click();try{voStop()}catch(e){}toast(call?'📞 Paused for the call. Tap Resume when you are ready.':'⏸ Paused while the app was in the background.')}};
 q('tsHurt').onclick=()=>{if(!S)return;const e=S.st[S.i].e;if(!S.skip.includes(e.id))S.skip.push(e.id);if(!S.done.includes(e.id))S.done.push(e.id);S.fb[e.id]='hurt';toast('Skipped. Sharp pain is a stop sign. The coach will make it lighter or swap it.');sp('Skip it. Sharp pain means stop.',true);nextEx()};
 q('tsX').onclick=()=>{if(!S)return;if(q('tses').classList.contains('done')){if(!S.saved)saveSess();closeS();return}fin()};
 function toast(t){const d=document.createElement('div');d.className='thToast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3800)}
