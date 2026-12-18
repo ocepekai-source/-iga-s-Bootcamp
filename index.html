@@ -1589,23 +1589,23 @@ function bodyCard(){const S=hist.sess||[],start=Date.now()-40*864e5,g={};for(con
   /* one muscle: an ellipse that gets a bit bigger and brighter the more it is trained */
   const m=(k,cx,cy,rx,ry,rot)=>`<ellipse cx="${cx}" cy="${cy}" rx="${(rx*z(k)).toFixed(1)}" ry="${(ry*z(k)).toFixed(1)}" fill="${c(k)}" ${rot?`transform="rotate(${rot} ${cx} ${cy})"`:''}/>`;
   /* lean and athletic. Man: broad shoulders, narrow waist. Woman: a bit narrower shoulders, chest curve, waist and wider hips */
-  const W=st.sex!=='m',sh=W?16:18,ar=W?.88:1,hp=W?1.18:1;
+  const W=st.sex!=='m',sh=W?16:18,ar=W?.88:1,hp=W?1.32:1;
   const L=(x1,y1,x2,y2,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${N}" stroke-width="${w}" stroke-linecap="round"/>`;
-  const torso=(cx,front)=>W?`<path d="M${cx-16} 29 Q${cx} 24 ${cx+16} 29 L${cx+14} 38 ${front?`Q${cx+15} 47 ${cx+10.5} 52`:`L${cx+11} 50`} Q${cx+8} 62 ${cx+9} 66 Q${cx+14} 74 ${cx+13.5} 86 L${cx-13.5} 86 Q${cx-14} 74 ${cx-9} 66 Q${cx-8} 62 ${front?`${cx-10.5} 52 Q${cx-15} 47 ${cx-14} 38`:`${cx-11} 50 L${cx-14} 38`} Z" fill="${N}"/>`
+  const torso=(cx,front)=>W?`<path d="M${cx-16} 29 Q${cx} 24 ${cx+16} 29 L${cx+14} 38 ${front?`Q${cx+15} 47 ${cx+10.5} 52`:`L${cx+11} 50`} Q${cx+7.5} 61 ${cx+8.5} 65 Q${cx+16.5} 70 ${cx+16} 79 Q${cx+15.8} 87 ${cx+13.8} 93 L${cx-13.8} 93 Q${cx-15.8} 87 ${cx-16} 79 Q${cx-16.5} 70 ${cx-8.5} 65 Q${cx-7.5} 61 ${front?`${cx-10.5} 52 Q${cx-15} 47 ${cx-14} 38`:`${cx-11} 50 L${cx-14} 38`} Z" fill="${N}"/>`
     :`<path d="M${cx-18} 29 Q${cx} 23 ${cx+18} 29 L${cx+15} 42 L${cx+9.5} 68 L${cx+10.5} 84 L${cx-10.5} 84 L${cx-9.5} 68 L${cx-15} 42 Z" fill="${N}"/>`;
-  const lx=W?6.6:5.5;
+  const lx=W?8.2:5.5;
   const sil=(cx,front)=>`<ellipse cx="${cx}" cy="12" rx="6.3" ry="8" fill="${N}"/>${W?`<ellipse cx="${cx}" cy="7" rx="7" ry="5" fill="${N}"/><path d="M${cx+4} 8 Q${cx+12} 12 ${cx+9} 24" stroke="${N}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`:''}<rect x="${cx-3}" y="18" width="6" height="8" rx="2" fill="${N}"/>
     ${torso(cx,front)}
     ${L(cx-sh-1,31,cx-sh-3.5,57,7*ar)}${L(cx+sh+1,31,cx+sh+3.5,57,7*ar)}${L(cx-sh-3.5,58,cx-sh-5,82,5*ar)}${L(cx+sh+3.5,58,cx+sh+5,82,5*ar)}
-    ${L(cx-lx,87,cx-6.5,124,10*(W?1.05:1))}${L(cx+lx,87,cx+6.5,124,10*(W?1.05:1))}${L(cx-6.5,127,cx-6.5,160,6.5)}${L(cx+6.5,127,cx+6.5,160,6.5)}`;
+    ${L(cx-lx,88,cx-6.5,124,10*(W?1.25:1))}${L(cx+lx,88,cx+6.5,124,10*(W?1.25:1))}${L(cx-6.5,127,cx-6.5,160,6.5)}${L(cx+6.5,127,cx+6.5,160,6.5)}`;
   const ax=sh+2.3,dx=sh-.5;
   const front=cx=>sil(cx,1)+m('arms',cx-dx,31,4.5*ar,3.6*ar,-25)+m('arms',cx+dx,31,4.5*ar,3.6*ar,25)+(W?m('arms',cx-6,38,5.6,4.8,0)+m('arms',cx+6,38,5.6,4.8,0):m('arms',cx-6.5,36,6.5,4,8)+m('arms',cx+6.5,36,6.5,4,-8))
     +m('arms',cx-ax,44,2.6*ar,7,-5)+m('arms',cx+ax,44,2.6*ar,7,5)+m('arms',cx-ax-2,67,2.1*ar,8,-3)+m('arms',cx+ax+2,67,2.1*ar,8,3)
     +[0,1,2].map(i=>m('core',cx-3,(W?49:47)+i*7,2.4,2.9)+m('core',cx+3,(W?49:47)+i*7,2.4,2.9)).join('')+m('core',cx-(W?8.5:9.5),58,1.8,7.5,W?6:12)+m('core',cx+(W?8.5:9.5),58,1.8,7.5,W?-6:-12)
-    +m('legs',cx-(W?6.6:6),105,4.4,14.5,W?5:3)+m('legs',cx+(W?6.6:6),105,4.4,14.5,W?-5:-3)+m('legs',cx-6.5,140,2.8,8.5,0)+m('legs',cx+6.5,140,2.8,8.5,0);
+    +m('legs',cx-(W?7.2:6),105,W?4.9:4.4,14.5,W?7:3)+m('legs',cx+(W?7.2:6),105,W?4.9:4.4,14.5,W?-7:-3)+m('legs',cx-6.5,140,2.8,8.5,0)+m('legs',cx+6.5,140,2.8,8.5,0);
   const back=cx=>sil(cx,0)+m('back',cx,29,(W?7.5:8.5),3.4,0)+m('arms',cx-dx,31,4.5*ar,3.6*ar,-25)+m('arms',cx+dx,31,4.5*ar,3.6*ar,25)+m('back',cx-(W?6.5:7.5),47,(W?3.8:4.3),12,W?10:14)+m('back',cx+(W?6.5:7.5),47,(W?3.8:4.3),12,W?-10:-14)+m('back',cx,68,4,5,0)
     +m('arms',cx-ax,45,2.6*ar,7,-5)+m('arms',cx+ax,45,2.6*ar,7,5)+m('arms',cx-ax-2,67,2.1*ar,8,-3)+m('arms',cx+ax+2,67,2.1*ar,8,3)
-    +m('glutes',cx-5*hp,89,5*hp,5.8*hp,0)+m('glutes',cx+5*hp,89,5*hp,5.8*hp,0)+m('glutes',cx-(W?6.6:6),110,3.8,11,W?5:3)+m('glutes',cx+(W?6.6:6),110,3.8,11,W?-5:-3)+m('legs',cx-6.5,139,3,9,0)+m('legs',cx+6.5,139,3,9,0);
+    +m('glutes',cx-5*hp,89,5*hp,5.8*hp,0)+m('glutes',cx+5*hp,89,5*hp,5.8*hp,0)+m('glutes',cx-(W?7.2:6),110,W?4.3:3.8,11,W?7:3)+m('glutes',cx+(W?7.2:6),110,W?4.3:3.8,11,W?-7:-3)+m('legs',cx-6.5,139,3,9,0)+m('legs',cx+6.5,139,3,9,0);
   const ks=['legs','glutes','core','back','arms'],avg=ks.reduce((a,k)=>a+sc(k),0)/ks.length,lvl=Math.round(avg);
   const best=ks.slice().sort((a,b)=>sc(b)-sc(a))[0],weak=ks.filter(k=>sc(k)<3);
   const NM={legs:'🦵 Legs',glutes:'🍑 Glutes',core:'🎯 Core',back:'🔙 Back',arms:'💪 Arms'};
