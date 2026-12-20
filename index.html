@@ -1319,9 +1319,10 @@ function pickFrom(cat,lv,used,reps){
   /* kettlebell share: easy mostly bodyweight, medium some, hard mostly kettlebell */
   /* pull-up bar ticked: back moves often and core moves sometimes come from the bar */
   let onBar=false;if(st.bar&&(cat==='pull'||cat==='core')){const bp=fresh.filter(e=>e.eq==='bar');if(bp.length&&Math.random()<(cat==='pull'?.6:.25)){fresh=bp;onBar=true}}
-  const want=Math.random()<(kbPref??({e:.15,m:.45,h:.75})[lv])?'kb':'bw',pref=fresh.filter(e=>e.t===want);if(pref.length&&!onBar)fresh=pref;
+  const kbs=fresh.filter(e=>e.t==='kb'),lf=kbs.length?Math.max(...kbs.map(ldF)):1;
+  const want=Math.random()<(kbPref??({e:.15,m:.45,h:.75})[lv])*lf?'kb':'bw',pref=fresh.filter(e=>e.t===want);if(pref.length&&!onBar)fresh=pref;
   /* moves from well-rated workouts are picked more often, low-rated less */
-  const wt=e=>Math.max(.15,1+.25*(hist.ex[e.id]||0))*({1:1.3,2:1,3:st.exp==='new'?.15:.5})[e.rank]*(R0.has(e.id)?.2:R1.has(e.id)?.5:1)*kbFit(e)*(lightKit()&&lv!=='e'?1+.8*DF(e):1);let sum=fresh.reduce((a,e)=>a+wt(e),0),x=Math.random()*sum,e=fresh[fresh.length-1];
+  const wt=e=>Math.max(.15,1+.25*(hist.ex[e.id]||0))*({1:1.3,2:1,3:st.exp==='new'?.15:.5})[e.rank]*(R0.has(e.id)?.2:R1.has(e.id)?.5:1)*kbFit(e)*ldF(e)*(lightKit()&&lv!=='e'?1+.8*DF(e):1);let sum=fresh.reduce((a,e)=>a+wt(e),0),x=Math.random()*sum,e=fresh[fresh.length-1];
   for(const c of shuf(fresh)){x-=wt(c);if(x<=0){e=c;break}}
   used.add(e.id);return e;
 }
@@ -1397,6 +1398,8 @@ function kgOf(e){if(!e||e.t!=='kb')return null;let B=bells();if(!B.length)return
    very light (under 0.6): also a slow 3-second lowering (tooLight).
    Why: heavier sets need longer rest to keep reps and form (ACSM progression models; Grgic 2017; Singer 2024:
    rest over 60 s helps a little, little extra past about 90 s). In a circuit the other moves also rest the same muscles. */
+/* how often a kettlebell move gets picked for its load: heavy x0.5, very heavy x0.3 (rest of the time a bodyweight move) */
+const ldF=e=>({h:.5,x:.3})[ldCls(e)]||1;
 const ldR=e=>{if(!e||e.t!=='kb')return 1;const k=kgOf(e);return k?k/kgTarget(e):1};
 const ldCls=e=>{if(!e||e.t!=='kb')return 'm';const k=kgOf(e);if(!k)return 'm';const r=k/kgTarget(e);return r>=1.7?'x':r>=1.3||(heavyKg(k)&&r>=1)?'h':r<=.8?'l':'m'},ldw=(e,b)=>{const c=ldCls(e);return c==='l'?b+10:c==='x'?Math.max(20,b-15):c==='h'?Math.max(20,b-10):b},
   /* one side then the other: the full time for each side */
@@ -1414,6 +1417,7 @@ function kitNote(lv){const B=bells();if(!B.length)return '';const ks=X.filter(e=
   if(ok.length<ks.length*.4){const has=f=>ok.some(f),W=[];if(has(e=>e.c==='squat'))W.push('squats');if(has(e=>e.c==='hinge'))W.push(has(e=>/swing/.test(e.id))?'swings, deadlifts':'deadlifts');if(has(e=>e.c==='lunge'))W.push('lunges');if(has(e=>e.id==='suitmarch'))W.push('carries');if(has(e=>e.c==='push'))W.push('presses');if(has(e=>e.c==='pull'))W.push('rows');
     return `Heavy bell for you: it is used only for ${W.join(', ').replace(/, ([^,]*)$/,' and $1')}. Everything else is bodyweight, and heavy sets are shorter with more rest.`}
   if(lightKit()&&(lv||st.l)!=='e'){const t=kgTarget({id:'swing',t:'kb'}),best=BELLS.reduce((a,b)=>Math.abs(Math.log(b/t))<Math.abs(Math.log(a/t))?b:a);if(best>B[B.length-1])return `Light bells for this level: the coach adds harder moves and a slow tempo. A ${kgLab(best)} bell would suit your swings and squats.`}
+  if(ks.filter(e=>kbOk(e)&&ldF(e)<1).length>=ok.length*.6)return `${B.map(kgLab).join(' and ')} ${B.length>1?'are':'is'} heavy for most moves, so it is mixed with bodyweight moves. Heavy sets are shorter, with rest as long as the work. Want another move? Tap it to swap.`;
   return hv.length&&lv==='h'?`${hv.map(kgLab).join(' and ')}: heavy sets are shorter, with rest as long as the work.`:''}
 /* ---------- belt rank: points for every workout, kept on the phone ---------- */
 const BELTS=[{n:'White belt',j:'Shoshin',c:'#f2f2f2',p:0},{n:'Yellow belt',j:'Kohai',c:'#f5d90a',p:100},{n:'Orange belt',j:'Deshi',c:'#ff8a1f',p:250},{n:'Green belt',j:'Senshi',c:'#2fbf5b',p:500},{n:'Blue belt',j:'Kenshi',c:'#2f7bff',p:850},{n:'Brown belt',j:'Senpai',c:'#9a6633',p:1300},{n:'Black belt',j:'Shodan',c:'#1b1b1b',p:1900},{n:'Red belt',j:'Sensei',c:'#d7263d',p:2700}];
@@ -1511,7 +1515,7 @@ function build(tm,lv){
     if(pl&&bi===0){if(pl.ids)pl.ids.forEach((id,i)=>{const e=byId[id];if(!e||i>=list.length||nope(id)||!e.l.includes(lv)||(kbPref===0&&e.t==='kb')||list.some((x,j)=>j!==i&&x===e))return;list[i]=e;used.add(id)});pl.cur=list.filter(e=>e.c!=='tgu').map(e=>e.id);pl.lock=new Set(pl.ids?pl.ids.filter(id=>list.includes(byId[id])):[])}
     if(tgu&&bi===0&&!careBad(byId.tgu)&&kbOk(byId.tgu)){const ci=list.findIndex((e,i)=>i>0&&e.c==='core'&&!(pl&&pl.lock&&pl.lock.has(e.id)));if(ci>0)list[ci]=byId.tgu;else list.push(byId.tgu)}
     /* king exercise: the first move (the session's main muscle group), a bit harder: kettlebell version when possible, 10 s longer */
-    if(lv!=='e'&&list[0].t==='bw'&&kbPref!==0){const alt=shuf(X.filter(e=>e.c===list[0].c&&(e.c!=='squat'||SQR[e.id])&&e.t==='kb'&&e.l.includes(lv)&&!list.includes(e)&&!nope(e.id)&&(!favOn()||isFav(e.id))))[0];if(alt){list[0]=alt;used.add(alt.id)}}
+    if(lv!=='e'&&list[0].t==='bw'&&kbPref!==0){const alt=shuf(X.filter(e=>e.c===list[0].c&&ldF(e)===1&&(e.c!=='squat'||SQR[e.id])&&e.t==='kb'&&e.l.includes(lv)&&!list.includes(e)&&!nope(e.id)&&(!favOn()||isFav(e.id))))[0];if(alt){list[0]=alt;used.add(alt.id)}}
     return {list,rounds,sec:T.blocks.length>1?'Circuit '+'AB'[bi]:'Main workout'};
   });
   /* favourites + new: put 1 or 2 new moves (not in favourites, never done or rarely, best ranked first) into the circuits */
@@ -1527,7 +1531,7 @@ function build(tm,lv){
   const mins=tm==='c'?parse(st.c).min:{q:10,s:20,l:40}[tm],goal=(mins<=12?80:mins<=25?110:150)*(pl&&pl.dt==='B'?.5:1),max=mins<=25?160:200;seq.max=max;
   const K=new Set(blocks.map(b=>b.list[0]));let sqb=0;const short=mins<=12,added=new Set(),bOf=(e,i)=>L.w+(K.has(e)||(short&&added.has(e))?10:0),wOf=(e,i)=>{const w=wOf0(e,i);return short&&e.c!=='squat'&&!HOLD[e.id]&&e.c!=='tgu'?Math.min(w,e.sd?60:30+(K.has(e)?10:0)):w},wOf0=(e,i)=>HOLD[e.id]?HOLD[e.id][lv]:e.c==='tgu'?80:BALL[e.id]?ldw(e,BALL[e.id][lv])+(K.has(e)?5:0):e.sd&&MAINC.includes(e.c)?sdw(e,L.w)+(K.has(e)?10:0):ldw(e,e.w||L.w)+(K.has(e)||(short&&added.has(e))?10:0)+(e.c==='squat'&&SQR[e.id]?sqb:0);
   const est=()=>seq.reduce((a,x)=>a+sqOf(x),0)+blocks.reduce((a,b)=>a+b.rounds*b.list.reduce((x,e,i)=>x+(SQR[e.id]||0)*wOf(e,i),0),0);
-  if(sqGoal()){let rot=lv==='e'?['wsquat','bwsquat','calfsquat','bss']:['wsquat','bwsquat','sumo','goblet','bss','kbbss'];rot=rot.filter(x=>kbPref!==0||byId[x].t==='bw');{const rc=x=>(R0.has(x)?2:0)+(R1.has(x)?1:0);rot=shuf(rot).sort((a,b)=>rc(a)-rc(b))}if(favOn()){const fr=rot.filter(isFav);if(fr.length)rot=fr.concat(rot.filter(x=>!fr.includes(x)))}
+  if(sqGoal()){let rot=lv==='e'?['wsquat','bwsquat','calfsquat','bss']:['wsquat','bwsquat','sumo','goblet','bss','kbbss'];rot=rot.filter(x=>(kbPref!==0||byId[x].t==='bw')&&(byId[x].t!=='kb'||ldF(byId[x])===1));{const rc=x=>(R0.has(x)?2:0)+(R1.has(x)?1:0);rot=shuf(rot).sort((a,b)=>rc(a)-rc(b))}if(favOn()){const fr=rot.filter(isFav);if(fr.length)rot=fr.concat(rot.filter(x=>!fr.includes(x)))}
     for(let k=0;k<(short?(lv==='e'?2:1):3)&&est()<goal;k++){const b=blocks[blocks.length-1-(k%blocks.length)];if(bal?(b.list.filter(e=>MG[e.c]==='legs').length+1)*5>(b.list.length+1)*3:b.list.filter(e=>e.c==='squat').length>=SQCAP)continue;const id=rot.find(x=>!b.list.includes(byId[x])&&!nope(x));if(!id)break;
       b.list.splice(Math.min(2+k,b.list.length),0,byId[id]);added.add(byId[id]);if(est()>max){b.list.splice(b.list.indexOf(byId[id]),1);break}}}
   /* variety: order each circuit so the same muscle group never comes twice in a row (also from the last move into the next round),
