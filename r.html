@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🧤 Rokavica · Žiga's Bootcamp</title>
+<meta property="og:title" content="🧤 Vržena rokavica">
+<meta property="og:description" content="Prijatelj te izziva na trening v Žiga's Bootcamp. Sprejmeš?">
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#0c0e0d;color:#eef3ef;font:16px/1.5 system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:20px;box-sizing:border-box}
+.c{max-width:380px;width:100%;text-align:center}
+h1{font-size:26px;margin:8px 0 4px}p{color:#9aa69d;margin:6px 0 16px}
+a.b,button.b{display:block;width:100%;box-sizing:border-box;margin:10px 0;padding:16px;border-radius:16px;border:0;font:800 18px system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.p{background:#35d96b;color:#06140b}.s{background:#161a17;color:#eef3ef;border:1.5px solid #2a312c!important}
+small{display:block;color:#9aa69d;margin-top:14px}#ok{color:#35d96b;min-height:1.4em}
+svg{width:110px;height:140px}
+</style>
+</head>
+<body>
+<div class="c">
+<svg viewBox="30 24 136 216" aria-hidden="true"><defs><linearGradient id="s" x1="0" x2="1"><stop offset="0" stop-color="#6d7680"/><stop offset=".45" stop-color="#e3e8ee"/><stop offset="1" stop-color="#7b848e"/></linearGradient><linearGradient id="c" x1="0" x2="1"><stop offset="0" stop-color="#5a626b"/><stop offset=".5" stop-color="#cfd6de"/><stop offset="1" stop-color="#5f6770"/></linearGradient></defs><g stroke="#2a3038" stroke-width="3" stroke-linejoin="round"><g fill="url(#s)"><rect x="68" y="72" width="15" height="18" rx="6"/><rect x="68" y="56" width="15" height="17" rx="6"/><rect x="69" y="42" width="13" height="15" rx="6"/><rect x="85" y="64" width="15" height="20" rx="6"/><rect x="85" y="46" width="15" height="19" rx="6"/><rect x="86" y="30" width="13" height="17" rx="6"/><rect x="102" y="66" width="15" height="19" rx="6"/><rect x="102" y="49" width="15" height="18" rx="6"/><rect x="103" y="34" width="13" height="16" rx="6"/><rect x="119" y="76" width="14" height="17" rx="6"/><rect x="119" y="61" width="14" height="16" rx="6"/><rect x="120" y="48" width="12" height="14" rx="6"/><path d="M64 112 L48 98 Q40 92 46 86 Q52 82 58 88 L70 100 Z"/><path d="M50 90 L40 78 Q35 71 41 67 Q47 64 52 70 L60 82 Z"/><path d="M64 88 Q100 78 137 90 L139 104 Q100 94 62 102 Z"/><path d="M62 102 Q100 94 139 104 L140 120 Q100 110 61 118 Z"/><path d="M61 118 Q100 110 140 120 L139 137 Q100 128 62 135 Z"/><path d="M62 135 Q100 128 139 137 L136 156 Q100 148 65 154 Z"/></g><path d="M66 152 Q100 144 135 152 L160 226 Q100 240 40 226 Z" fill="url(#c)"/><path d="M44 214 Q100 228 156 214 L160 226 Q100 240 40 226 Z" fill="#c9a24a"/></g><g fill="#c9a24a"><circle cx="80" cy="160" r="3.2"/><circle cx="100" cy="157" r="3.2"/><circle cx="120" cy="160" r="3.2"/></g></svg>
+<h1>Vržena ti je rokavica</h1>
+<p>Prijatelj te izziva na svoj trening v Žiga's Bootcamp. Ko ga opraviš, šteje ×1,5 točke za tvoj pas.</p>
+<a class="b p" id="app" href="#">Sprejmi v aplikaciji</a>
+<a class="b s" id="web" href="#">iPhone: odpri v spletni aplikaciji</a>
+<button class="b s" id="cp">Kopiraj povezavo</button>
+<div id="ok"></div>
+<small>Še nimaš aplikacije? <a href="get.html" style="color:#35d96b">Prenesi jo tukaj</a>, nato se vrni na to povezavo.<br>Če se aplikacija ne odpre: kopiraj povezavo, v aplikaciji odpri Gauntlets in jo prilepi.</small>
+</div>
+<script>
+var code=location.hash.slice(1),android=/Android/i.test(navigator.userAgent),ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+var fb=encodeURIComponent(location.href.split('#')[0].replace(/r\.html$/,'get.html'));
+document.getElementById('app').href='intent://gl?gl='+code+'#Intent;scheme=zigasbootcamp;package=si.ziga.bootcamp;S.browser_fallback_url='+fb+';end';
+document.getElementById('web').href='./#gl='+code;
+if(!android)document.getElementById('app').style.display='none';
+if(android)document.getElementById('web').style.display='none';
+if(!code){document.querySelector('h1').textContent='Povezava je prazna';document.getElementById('app').style.display=document.getElementById('web').style.display='none'}
+document.getElementById('cp').onclick=function(){var t=location.href;function done(){document.getElementById('ok').textContent='Kopirano ✓ Prilepi v aplikaciji pod Gauntlets.'}
+ if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,function(){prompt('Kopiraj:',t)});else prompt('Kopiraj:',t)};
+</script>
+</body>
+</html>
