@@ -1,25 +1,25 @@
 {
- "code": 87,
- "name": "3.66",
+ "code": 88,
+ "name": "3.67",
  "apk": "ZigasBootcamp.apk",
- "size": 86460107,
- "sha256": "989e1a094d713416e3de306254257cc4d4724a119d492e5c4a0f59b7d305cd01",
+ "size": 86463019,
+ "sha256": "283a9a24d19535112fcb2f7755472333c3311eb7dbbbce6d8a8029912777886b",
  "notes": {
-  "en": "The first time you open the app in a week, a short card sums up last week and gives one idea. With a goal it shows where you are. You can turn it off in Settings.",
-  "sl": "Ko v tednu prvič odpreš aplikacijo, kratka kartica povzame prejšnji teden in doda en predlog. Če imaš cilj, pokaže, kje si z njim. Izklopiš jo lahko v Nastavitvah."
+  "en": "New: a small \"Guest\" button on the start screen and in every section. Somebody else can train, or you can just look around, and nothing counts: your points, history, goal and avatar stay as they are.",
+  "sl": "Novo: majhen gumb »Gost« na začetnem zaslonu in v vsakem sklopu. Vadi lahko nekdo drug ali pa si aplikacijo samo ogledaš, nič se ne šteje: tvoje točke, zgodovina, cilj in avatar ostanejo, kot so."
  },
  "patches": {
+  "87": {
+   "file": "patches/87-88.bin",
+   "size": 813142
+  },
   "86": {
-   "file": "patches/86-87.bin",
-   "size": 810805
+   "file": "patches/86-88.bin",
+   "size": 814243
   },
   "85": {
-   "file": "patches/85-87.bin",
-   "size": 811220
-  },
-  "84": {
-   "file": "patches/84-87.bin",
-   "size": 811166
+   "file": "patches/85-88.bin",
+   "size": 814399
   }
  }
 }

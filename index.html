@@ -33,6 +33,29 @@ addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]
 }catch(e){window.__gdDemo=0;try{parent.postMessage({gd:'fail'},'*')}catch(x){}document.open();document.close();window.stop()}
 })();
 </script>
+<script id="gstHead">/* guest session (guest-patch/patch_guest.py): somebody else uses the app, nothing counts for the owner. The page reloads with a storage that lives only in memory, so every section works as usual and nothing reaches the saved data.
+   sessionStorage kbcGuest = when it was last used. It ends with the button, when the app closes, or after an hour in the background. Must run before every other script except gdHead. */
+(function(){if(window.__gdDemo||/^gdDemo:/.test(window.name))return;
+const K='kbcGuest',HOUR=36e5,real=window.localStorage,ss=window.sessionStorage;let t=0;
+try{t=+ss.getItem(K)||0;if(t&&Date.now()-t>HOUR){ss.removeItem(K);t=0}}catch(e){}
+if(!t)return;
+try{
+/* only the equipment, sound and language of the owner. No history, goal, soreness, favourites or body weight. A short, easy start; no swearing */
+const M=new Map(),ls={getItem:k=>M.has(String(k))?M.get(String(k)):null,setItem:(k,v)=>{M.set(String(k),String(v))},removeItem:k=>{M.delete(String(k))},clear:()=>M.clear(),key:i=>[...M.keys()][i]||null,get length(){return M.size}};
+for(const k of['kbcLang','kbcGuideMute','kbcA2hs']){const v=real.getItem(k);if(v!==null)M.set(k,v)}
+let o={};try{o=JSON.parse(real.getItem('kbc')||'{}')||{}}catch(e){}
+const st={exp:'new',t:'q',l:'e',src:'all',pg:false};for(const k of['sex','ob','bells','balls','rock','gb','bar','v','b','voice','night'])if(o[k]!==undefined)st[k]=o[k];
+M.set('kbc',JSON.stringify(st));M.set('kbcGuideAsk','3');
+Object.defineProperty(window,'localStorage',{value:ls,configurable:true,writable:true});if(window.localStorage!==ls)throw 0;
+let gone=false;const stamp=()=>{if(!gone)try{ss.setItem(K,String(Date.now()))}catch(e){}};
+const leave=()=>{gone=true;try{ss.removeItem(K)}catch(e){}location.reload()};
+stamp();document.documentElement.classList.add('guest');
+addEventListener('pagehide',stamp);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stamp();else if(Date.now()-(+ss.getItem(K)||0)>HOUR)leave()});
+window.__guest={leave,late:x=>{try{real.setItem('kbcLate',x)}catch(e){}}};
+}catch(e){try{ss.removeItem(K)}catch(x){}delete window.localStorage;window.__guestFail=1}
+})();
+</script>
 <script>/* boot: nothing shows until the page is complete (3 s at most), in the colour of the first screen */
 (function(){const c=document.documentElement.classList;c.add('boot');try{if(JSON.parse(localStorage.getItem('kbc')||'{}').sex==='m')c.add('bootm')}catch(e){}
 window.__reveal=()=>{if(!c.contains('boot'))return;c.remove('boot','bootm')};setTimeout(window.__reveal,3000)})()</script>
@@ -736,6 +759,25 @@ u.k-off{display:inline-block;width:6px;height:6px;border-radius:50%;background:#
 .wkS .wkG .tr{position:relative;height:9px;margin-top:5px;border-radius:99px;background:color-mix(in srgb,var(--ink) 12%,transparent)}.wkS .wkG .tr i{position:absolute;left:0;top:0;height:100%;border-radius:99px;background:var(--c)}.wkS .wkG .tr s{position:absolute;top:-3px;width:3px;height:15px;margin-left:-1.5px;border-radius:3px;background:var(--ink)}
 .wkS .wkI{margin:12px 0 0;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .hwk .wkB{margin-left:auto;min-height:40px;padding:4px 0 4px 8px;border:0;background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}.hwk:has(.wkB){align-items:center;flex-wrap:wrap}.hwk+.wkS{margin:0 0 10px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}.hwk+.wkS>:last-child{margin-bottom:0}
+</style>
+<style id="gstCss">
+/* guestJs: the small button and the line on top while a guest is using the app */
+.stQ{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.gstB{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 4px;margin:-10px 0;border:0;background:none;color:var(--mut);font:inherit;font-size:14px;font-weight:700;line-height:1;cursor:pointer;touch-action:manipulation}.gstB svg{width:18px;height:18px;display:block}.stQ .gstB{margin-right:0}
+html.guest .gstB{display:none}
+#gstL{display:none}
+html.guest{--gb:calc(36px + env(safe-area-inset-top))}
+html.guest #gstL{display:flex;position:fixed;top:0;left:0;right:0;height:var(--gb);box-sizing:border-box;padding:env(safe-area-inset-top) 8px 0 16px;align-items:center;justify-content:space-between;gap:10px;background:#ffd98a;color:#241a00;font-size:14px;font-weight:700;z-index:7}
+#gstL span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gstL button{flex:none;height:36px;padding:0 10px;border:0;background:none;color:inherit;font:inherit;font-weight:800;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* everything starts below the line */
+html.guest body{padding-top:var(--gb)}html.guest .view{padding-top:12px}
+html.guest :is(#vStart,#vHome,#vMe){min-height:calc(100svh - var(--gb))}
+html.guest :is(#ses,#yses,#tses,#bses,#oses,#mses,#how){top:var(--gb)}
+html.guest :is(#ses,#yses,#tses,#bses,#oses,#mdC,#mdE){padding-top:12px}html.guest #how .howtop{padding-top:6px}
+html.guest .meTabs{top:var(--gb)}
+html.guest #sMenu .box{top:calc(66px + var(--gb))}
+html.guest :is(#bkCard,#setRm,#bkNudge){display:none!important}
+#gstA h2{margin:0}#gstA .btn{width:100%;margin-top:14px}#gstA .lnk{display:block;margin:8px auto 0;min-height:44px;padding:6px 20px}
 /* ---------- iPhone web app: full screen, touch feedback, transitions (html.ios is set by the script in the head) ---------- */
 html.ios{-webkit-text-size-adjust:100%}
 html.ios button,html.ios summary,html.ios a.vid,html.ios .vtop,html.ios .hhead,html.ios .stHead,html.ios .ctl,html.ios #ses .top,html.ios .stage{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
@@ -3525,7 +3567,7 @@ function askSex(){if(st.sex)return;const ob=$('sexAsk');ob.hidden=false;
   for(const b of ob.querySelectorAll('[data-ob]'))b.onclick=()=>go(+b.dataset.ob);
   for(const b of ob.querySelectorAll('.src button'))b.onclick=()=>{st.sex=b.dataset.v;save();ob.hidden=true;seg('sexSeg','sex');applySex();regen()}}
 (async()=>{let done=false;const fin=()=>{if(done)return;done=true;(window.__trainBoot||(f=>f()))(()=>{askSex();const as=()=>{try{resumeCheck()}catch(e){console.error(e)}try{askOnOpen()}catch(e){}};document.readyState==='loading'?setTimeout(as,0):as()})};const tmo=setTimeout(fin,st.sex?0:6000);
-  try{if(!window.claude||!window.claude.use)throw 0;const [db,us]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!us)throw 0;
+  try{if(window.__guest||!window.claude||!window.claude.use)throw 0;const [db,us]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!us)throw 0;
     const id=await us.id();if(!id)throw 0;const ref=db.doc('data/users/'+id+'/state');let snap=await ref.get();
     const d=snap?(typeof snap.data==='function'?snap.data():snap):null,lts=+(localStorage.getItem('kbcTs')||0);
     window.__kbCloud={ref,t:0};
@@ -4199,7 +4241,7 @@ function glHomeUI(){const L=st.gl||[],n=L.filter(g=>!g.done).length;$('glHome').
 {const sh=show;show=function(v){sh(v);if(v==='vGl')glList()}}
 try{glHomeUI()}catch(e){}
 /* links that open the app (Android) or the web app (#gl=...) */
-setTimeout(()=>{try{const A=window.AndroidApp;if(A&&A.incoming){const t=A.incoming();if(t)glIn(t)}}catch(e){}
+setTimeout(()=>{if(window.__guest)return;try{const A=window.AndroidApp;if(A&&A.incoming){const t=A.incoming();if(t)glIn(t)}}catch(e){}
   try{if(/[#&]gl=/.test(location.hash)){const h=location.hash;history.replaceState(null,'',location.pathname+location.search);glIn(h)}}catch(e){}},400);
 stats();mountPlan('pn2');
 /* ---------- uiJs: cleaner interface: switches, session menu, Settings, Continue ---------- */
@@ -6520,7 +6562,7 @@ function home(){const v=q('ofBody');
   all('[data-sw]',b=>{const i=P.indexOf(b.dataset.sw),e=B[b.dataset.sw],c=O.filter(x=>!P.includes(x.id)&&!(D.sit&&x.st)),s=c.filter(x=>x.c===e.c),l=s.length?s:c;if(!l.length)return;P[i]=l[Math.random()*l.length|0].id;open='p'+P[i];re()});
   q('ofMix').onclick=()=>{build(P);open='';re()};q('ofGo').onclick=start;if(window.__secUI)window.__secUI('vOff',true)}
 /* ---- optional break reminder (native part: Remind.java). Off until turned on; not shown where the bridge is missing, as on the web ---- */
-const AR=window.AndroidRemind||null;let rOpen=0,rErr='';
+const AR=!window.__guest&&window.AndroidRemind||null;let rOpen=0,rErr='';
 const rGet=()=>{let d={};try{d=JSON.parse(AR.state()||'{}')}catch(e){}return Object.assign({on:0,every:60,from:480,to:960,wd:1,perm:true,next:0},d)};
 const rTx=()=>({title:L('Time for a short break','Čas za kratek odmor'),skip:L('Not today','Danes ne več'),channel:L('Break reminder','Opomnik za odmor'),
  texts:[L('Look away from the screen and move a little. 2 minutes are enough.','Poglej stran od zaslona in se malo razgibaj. 2 minuti sta dovolj.'),L('Your shoulders and neck could use a stretch.','Rame in vrat bi se rade pretegnile.'),L('Look at something far away and let your eyes rest.','Poglej nekaj daleč stran, da se oči spočijejo.'),L('Sat for a while? A short break wakes you up.','Že dolgo sediš? Kratek odmor te prebudi.')]});
@@ -7110,7 +7152,7 @@ window.__goalT={get D(){return D},set D(v){D=v},KS,K,week,today,state,roll,shape
 })();
 </script>
 <script id="autoJs">/* ---------- autoJs: the daily reminder of the plan and the automatic backup. Android app only (Plan.java, Backup.java); on the web and in the guide nothing here runs ---------- */
-(function(){if(window.__gdDemo)return;const BK=window.__bk;const q=i=>document.getElementById(i),L=(e,s)=>window.__lang==='sl'?s:e;
+(function(){if(window.__gdDemo||window.__guest)return;const BK=window.__bk;const q=i=>document.getElementById(i),L=(e,s)=>window.__lang==='sl'?s:e;
 const AR=window.AndroidRemind&&AndroidRemind.planState?AndroidRemind:null,AB=window.AndroidApp&&AndroidApp.bkState?AndroidApp:null;if(!AR&&!AB)return;
 const js=(f,d)=>{try{return Object.assign(d,JSON.parse(f()||'{}'))}catch(e){return d}};
 const all=()=>window.__histAll(),dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -7279,6 +7321,38 @@ window.__histNew=()=>{hn();try{const E=q('hxW'),f=E.querySelector('.hfil [aria-p
 const S=q('wkSet'),sw=()=>{S.innerHTML=`<span>📅 ${L('Weekly summary','Tedenski povzetek')}<small>${L('A short card the first time you open the app in a week','Kratka kartica, ko v tednu prvič odpreš aplikacijo')}</small></span><i class="sw"></i>`;S.setAttribute('aria-checked',!Z.off)};S.onclick=()=>{Z.off=Z.off?0:1;put();sw()};sw();
 (window.__relang=window.__relang||[]).push(()=>{sw();if(!W.hidden)draw()});
 window.__wkT={data,body,ideas,goal,mon,id,show,get Z(){return Z}};
+})();
+</script>
+<script id="guestJs">/* ---------- guestJs: a session for somebody else, or just a look, that doesn't count (guest-patch/patch_guest.py). Asked for by Nejc, 31 Dec 2026. The storage part is in gstHead ---------- */
+(function(){const q=i=>document.getElementById(i),L=(e,s)=>window.__lang==='sl'?s:e,G=window.__guest,HOME={vHome:'__toTrain',vYoga:'__toYoga',vTher:'__toTher',vBr:'__toBr',vOff:'__toOffice',vMed:'__toMed'};
+const IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.400 3.600-7 8-7s8 2.600 8 7"/></svg>';
+const A=document.createElement('div');A.id='gstA';A.className='ask';A.hidden=true;A.setAttribute('role','dialog');A.setAttribute('aria-modal','true');A.setAttribute('data-nt','');document.body.appendChild(A);
+A.onclick=e=>{if(e.target===A)A.hidden=true};
+function ask(h,t,b,f){A.innerHTML=`<div class="card"><h2>${h}</h2><p class="small">${t}</p><button class="btn big a">${b}</button><button class="lnk x">${L('Cancel','Prekliči')}</button></div>`;A.querySelector('.x').onclick=()=>{A.hidden=true};A.querySelector('.a').onclick=f;A.hidden=false}
+const toast=t=>{const d=document.createElement('div');d.className='thToast';d.setAttribute('data-nt','');d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),4000)};
+const fail=()=>toast(L('Guest mode does not work on this device.','Način za gosta na tej napravi ne deluje.'));
+{const ob=window.__back;window.__back=()=>{if(!A.hidden){A.hidden=true;return true}return ob?ob():false}}
+if(!G){
+  const enter=id=>{try{sessionStorage.setItem('kbcGuestTo',id);sessionStorage.setItem('kbcGuest',String(Date.now()));if(!sessionStorage.getItem('kbcGuest'))throw 0}catch(e){A.hidden=true;fail();return}location.reload()};
+  const open=id=>ask(L('Guest session','Vadba za gosta'),L('For somebody else, or just to look around. Nothing counts: your points, history, goal and avatar stay as they are.','Za nekoga drugega ali samo za ogled. Nič se ne šteje: tvoje točke, zgodovina, cilj in avatar ostanejo, kot so.'),L('Start as a guest','Začni kot gost'),()=>enter(id));
+  /* office and meditation draw their header again on every change, so the button is put back there */
+  const put=id=>{const v=q(id),h=v&&v.querySelector(id==='vStart'?'.stQ':'.vtop');if(!h)return;let b=h.querySelector('.gstB');if(!b){b=document.createElement('button');b.className='gstB';b.setAttribute('data-nt','');b.onclick=()=>open(id);h.insertBefore(b,h.querySelector('.gear'))}
+    const t=L('Guest','Gost');if(b.dataset.t===t)return;b.dataset.t=t;b.innerHTML=IC+t;b.setAttribute('aria-label',L('Guest session, nothing counts','Vadba za gosta, nič se ne šteje'))};
+  const draw=()=>['vStart',...Object.keys(HOME)].forEach(put);draw();(window.__relang=window.__relang||[]).push(draw);
+  for(const id of['vOff','vMed'])if(q(id))new MutationObserver(()=>put(id)).observe(q(id),{childList:true,subtree:true});
+  if(window.__guestFail)fail();
+  /* a workout from a friend that came while a guest was training */
+  if(!window.__gdDemo)addEventListener('load',()=>setTimeout(()=>{try{const t=localStorage.getItem('kbcLate');if(t){localStorage.removeItem('kbcLate');window.__glIn(t)}}catch(e){console.error(e)}},900));
+  return}
+const D=document.createElement('div');D.id='gstL';D.setAttribute('data-nt','');D.setAttribute('role','status');document.body.appendChild(D);
+const busy=()=>{const s=q('ses');if(s.classList.contains('on')&&!s.classList.contains('done'))return true;return['yses','tses','bses','oses','mses'].some(i=>{const e=q(i);return e&&!e.hidden&&!e.classList.contains('done')&&!(i==='mses'&&q('mdE')&&!q('mdE').hidden)})};
+const end=()=>{if(busy())ask(L('End guest mode?','Končam način za gosta?'),L('The session that is running will be discarded.','Vadba, ki teče, bo zavržena.'),L('End','Končaj'),G.leave);else G.leave()};
+const draw=()=>{D.innerHTML=`<span>${L('Guest · nothing counts','Gost · nič se ne šteje')}</span><button>${L('End','Končaj')}</button>`;D.lastChild.onclick=end};draw();(window.__relang=window.__relang||[]).push(draw);
+/* a workout sent by a friend is for the owner: it waits, and guest mode ends if nothing is running */
+window.__glIn=t=>{G.late(t);if(!busy())G.leave()};
+let to='';try{to=sessionStorage.getItem('kbcGuestTo')||'';sessionStorage.removeItem('kbcGuestTo')}catch(e){}
+try{history.scrollRestoration='manual'}catch(e){}
+addEventListener('load',()=>setTimeout(()=>{if(HOME[to])window[HOME[to]]();window.scrollTo(0,0)},0));
 })();
 </script>
 <script id="gdJs">/* ---------- guide through the app, about two minutes, with voice. Made by guide-patch/patch_guide.py.
