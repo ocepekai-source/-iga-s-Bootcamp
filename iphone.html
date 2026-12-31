@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SelfCare</title>
+<meta name="description" content="How to add SelfCare to the iPhone Home Screen. Kako dodaš SelfCare na domači zaslon iPhona.">
+<!-- the manifest starts the app itself, so adding this page to the Home Screen also installs SelfCare -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SelfCare">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b0d10">
+<script>/* opened from the Home Screen icon: go straight to the app */
+if(navigator.standalone||matchMedia('(display-mode:standalone)').matches)location.replace('./');</script>
+<style>
+:root{color-scheme:dark;--bg:#0b0d10;--ink:#eef2f7;--mut:#9ba5b1;--card:#15191e;--line:#2a313a;--acc:#4da3ff;--on:#04101f}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+.w{max-width:520px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 18px calc(48px + env(safe-area-inset-bottom))}
+.hd{display:flex;gap:12px;align-items:center}.hd img{width:56px;height:56px;border-radius:13px}.hd b{font-size:20px;flex:1}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg button{flex:1;min-height:44px;border:0;border-radius:9px;background:none;color:var(--ink);font:inherit;font-size:15px;font-weight:600;padding:0 12px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+h1{font-size:28px;line-height:1.15;margin:22px 0 6px;text-wrap:balance}.sub{color:var(--mut);margin:0 0 18px}
+.q{font-weight:600;font-size:15px;margin:0 0 6px}
+ol{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+li{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+li svg{width:52px;height:52px;border-radius:12px;background:#262c34;color:var(--acc)}li img{width:52px;height:52px;border-radius:12px;display:block}
+li{counter-increment:n}li b.n::before{content:counter(n) '. '}ol{counter-reset:n}
+li small{display:block;color:var(--mut);font-size:15px;margin-top:2px}
+.box{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:14px 0 0}.box p{margin:0}.box p+p{margin-top:8px}
+.warn{border-color:#a8861f;background:#201c10;margin:0 0 18px}
+.btn{display:block;width:100%;min-height:50px;border:0;border-radius:14px;background:var(--acc);color:var(--on);font:inherit;font-weight:700;margin-top:12px;cursor:pointer}
+h2{font-size:18px;margin:26px 0 0}.mut{color:var(--mut)}a{color:var(--acc)}
+button:active{opacity:.6}:focus-visible{outline:3px solid #cfe5ff;outline-offset:2px}
+</style>
+</head>
+<body><div class="w">
+<div class="hd"><img src="icon-192.png" alt=""><b>SelfCare</b><div class="seg" id="lang"><button data-l="sl" lang="sl" aria-label="Slovenščina">SL</button><button data-l="en" lang="en" aria-label="English">EN</button></div></div>
+<main id="m"></main>
+</div>
+<script>
+/* language: ?lang=, then the app's own choice, then the phone's. Steps: iOS 27, 26, older, iPad */
+const qs=new URLSearchParams(location.search),ua=navigator.userAgent,get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+let L=qs.get('lang')||get('kbcLang')||(/^(sl|hr|sr|bs)/i.test(navigator.language)?'sl':'en');if(L!=='sl')L='en';
+const pad=/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),ios=pad||/iPhone|iPod/.test(ua);
+/* links opened inside Instagram, Facebook and similar cannot add anything to the Home Screen; Chrome and others can, but look different */
+const inApp=ios&&(/Instagram|FBAN|FBAV|Messenger|Snapchat|TikTok|musical_ly|Line\/|LinkedInApp|GSA\//.test(ua)),other=ios&&!inApp&&/CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|DuckDuckGo/.test(ua);
+/* Safari's Version/NN is the real one: since iOS 26 the "iPhone OS" number stays at 18 */
+const vn=+((ua.match(/Version\/(\d+)/)||[])[1]||0);
+let V=pad?'pad':!ios||!vn||vn>=27?'27':vn===26?'26':'18';
+const svg=b=>`<svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
+const I={menu:svg('<rect x="13" y="15" width="26" height="14" rx="3"/><path d="M13 35h26M13 41h16"/>'),dots:svg('<circle cx="26" cy="26" r="14"/><path d="M19.500 26h.01M26 26h.01M32.500 26h.01" stroke-width="4"/>'),share:svg('<path d="M19 22h-3v18h20V22h-3M26 32V10M20 16l6-6 6 6"/>'),add:svg('<rect x="13" y="13" width="26" height="26" rx="6"/><path d="M26 20v12M20 26h12"/>'),app:'<img src="apple-touch-icon.png" alt="">'};
+const T={
+en:{h:'Put SelfCare on your iPhone',s:'It takes half a minute. You get an icon like any other app, full screen, and it works without internet.',q:'Which iOS do you have?',old:'Older',
+ qh:'Not sure? Settings › General › About.',
+ menu:['Tap the <b>page button</b>, left of the address','It looks like a small page or lines. Address bar shrunk? Tap it once first.'],dots:['Tap <b>•••</b>, right of the address','Address bar shrunk? Tap it once first.'],
+ share:['Tap <b>Share</b>',''],direct:['Tap <b>Share</b>, the square with the arrow',''],see:'Do you already see the square with the arrow? Tap it and skip to step 3.',
+ add:['Scroll down and tap <b>Add to Home Screen</b>','If you see “View More”, tap that first. Not in the list? Tap Edit Actions at the very bottom and add it.'],done:['Tap <b>Add</b>','Leave “Open as Web App” on.'],done18:['Tap <b>Add</b>',''],
+ pad:'top right',bot:'at the bottom of the screen',
+ after:'From now on',af:'Open SelfCare from the new icon, not from Safari. New versions arrive by themselves.',
+ mv:'<b>Already trained in Safari?</b> The new icon starts empty. First, in Safari, open Settings (the gear, top right) and back up your belt. Then restore it there in the new app.',
+ inapp:'<b>Open this page in Safari first.</b> You\'re inside another app, and that can\'t add SelfCare to your Home Screen. Copy the link and paste it in Safari.',
+ other:'<b>These steps are for Safari.</b> The easiest way is to copy the link and open it there.',cp:'Copy link',ok:'Copied ✓',
+ desk:'<b>Open this page on your iPhone.</b> Copy the link and send it to yourself.',and:'Android? <a href="get.html">Download the app here</a>.'},
+sl:{h:'SelfCare na tvojem iPhonu',s:'Traja pol minute. Dobiš ikono kot pri vsaki drugi aplikaciji, čez cel zaslon, in deluje tudi brez interneta.',q:'Kateri iOS imaš?',old:'Starejši',
+ qh:'Ne veš? Odpri Nastavitve (Settings) › General › About.',
+ menu:['Tapni <b>gumb strani</b>, levo od naslova','Videti je kot majhna stran ali črtice. Je naslovna vrstica skrčena? Najprej jo enkrat tapni.'],dots:['Tapni <b>•••</b>, desno od naslova','Je naslovna vrstica skrčena? Najprej jo enkrat tapni.'],
+ share:['Tapni <b>Deli</b>','Share'],direct:['Tapni <b>Deli</b>, kvadrat s puščico','Share'],see:'Že vidiš kvadrat s puščico? Tapni ga in nadaljuj s 3. korakom.',
+ add:['Pomakni se navzdol in tapni <b>Dodaj na domači zaslon</b>','Add to Home Screen. Če vidiš »View More«, najprej tapni to. Ni na seznamu? Čisto na dnu tapni Uredi dejanja (Edit Actions) in ga dodaj.'],done:['Tapni <b>Dodaj</b>','Add. »Odpri kot spletno aplikacijo« (Open as Web App) naj bo vklopljeno.'],done18:['Tapni <b>Dodaj</b>','Add'],
+ pad:'zgoraj desno',bot:'na dnu zaslona',
+ after:'Od zdaj naprej',af:'SelfCare odpiraj z nove ikone, ne iz Safarija. Nove različice pridejo same.',
+ mv:'<b>Si že treniral/-a v Safariju?</b> Nova ikona začne prazna. Najprej v Safariju odpri Nastavitve (zobnik zgoraj desno) in shrani varnostno kopijo pasu. Nato jo v novi aplikaciji tam obnovi.',
+ inapp:'<b>Najprej odpri to stran v Safariju.</b> Zdaj si znotraj druge aplikacije, ki aplikacije SelfCare ne more dodati na domači zaslon. Kopiraj povezavo in jo prilepi v Safari.',
+ other:'<b>Koraki so za Safari.</b> Najlažje je, da kopiraš povezavo in jo odpreš tam.',cp:'Kopiraj povezavo',ok:'Kopirano ✓',
+ desk:'<b>To stran odpri na iPhonu.</b> Kopiraj povezavo in si jo pošlji.',and:'Imaš Android? <a href="get.html">Aplikacijo prenesi tukaj</a>.'}};
+function draw(){
+  const t=T[L],li=(ic,[a,b],x)=>`<li>${I[ic]}<div><b class="n"></b>${a}${x?', '+x:''}${b?`<small>${b}</small>`:''}</div></li>`;
+  const steps=V==='27'||V==='26'?[li(V==='27'?'menu':'dots',V==='27'?t.menu:t.dots),li('share',t.share),li('add',t.add),li('app',t.done)]
+    :[li('share',t.direct,V==='pad'?t.pad:t.bot),li('add',t.add),li('app',V==='pad'?t.done:t.done18)];
+  const box=k=>`<div class="box warn"><p>${t[k]}</p><button class="btn" id="cp">${t.cp}</button></div>`;
+  document.documentElement.lang=L;document.title=t.h;
+  document.getElementById('m').innerHTML=`<h1>${t.h}</h1><p class="sub">${t.s}</p>${inApp?box('inapp'):other?box('other'):!ios?box('desk'):''}
+<p class="q" id="vq">${t.q}</p><div class="seg" id="ver" role="group" aria-labelledby="vq">${[['27','iOS 27'],['26','iOS 26'],['18',t.old],['pad','iPad']].map(([k,n])=>`<button data-v="${k}" aria-pressed="${k===V}">${n}</button>`).join('')}</div>
+<p class="mut" style="font-size:15px;margin:6px 0 0">${t.qh}</p>
+<ol>${steps.join('')}</ol>${V==='27'||V==='26'?`<div class="box"><p>${t.see}</p></div>`:''}
+<h2>${t.after}</h2><div class="box"><p>${t.af}</p><p class="mut">${t.mv}</p></div>${ios?'':`<p class="mut" style="margin-top:18px">${t.and}</p>`}`;
+  for(const b of document.querySelectorAll('#lang button'))b.setAttribute('aria-pressed',b.dataset.l===L);
+  for(const b of document.querySelectorAll('#ver button'))b.onclick=()=>{V=b.dataset.v;draw()};
+  const c=document.getElementById('cp');if(c)c.onclick=()=>{const u=location.href.split(/[?#]/)[0]+'?lang='+L,ok=()=>{c.textContent=t.ok},fb=()=>prompt(t.cp,u);navigator.clipboard?navigator.clipboard.writeText(u).then(ok,fb):fb()}}
+for(const b of document.querySelectorAll('#lang button'))b.onclick=()=>{L=b.dataset.l;draw()};
+document.addEventListener('touchstart',()=>{},{passive:true});draw();
+</script>
+</body></html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SelfCare</title>
+<meta name="description" content="Oglej si kratek video in namesti aplikacijo. Watch the short video and install the app.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SelfCare: trening, joga, dihanje, meditacija">
+<meta property="og:description" content="1. Oglej si kratek video. 2. Namesti na Android ali iPhone.">
+<meta property="og:url" content="https://ocepekai-source.github.io/-iga-s-Bootcamp/get.html">
+<meta property="og:image" content="https://ocepekai-source.github.io/-iga-s-Bootcamp/icon-512.png">
+<meta property="og:image:width" content="512"><meta property="og:image:height" content="512">
+<meta name="twitter:card" content="summary">
+<!-- on iPhone this very page is added to the Home Screen: the manifest starts the app itself -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SelfCare">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b0d10">
+<script>if(navigator.standalone||matchMedia('(display-mode:standalone)').matches)location.replace('./')</script>
+<style>
+:root{color-scheme:dark;--bg:#0b0d10;--ink:#eef2f7;--mut:#a7b1bd;--card:#15191e;--line:#2a313a;--acc:#4da3ff;--on:#04101f}
+*{box-sizing:border-box}[hidden]{display:none!important}html{scroll-behavior:smooth;scroll-padding-top:14px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+.w{max-width:520px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom))}
+.hd{display:flex;gap:12px;align-items:center}.hd img{width:52px;height:52px;border-radius:12px}.hd b{font-size:22px;flex:1}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:3px}
+.seg button{flex:1;min-height:44px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;font-size:15px;font-weight:650;min-width:46px;white-space:nowrap;padding:0 8px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+.sub{color:var(--mut);margin:12px 0 0}
+section{margin-top:28px}h1{display:flex;align-items:center;gap:12px;font-size:24px;line-height:1.2;margin:0 0 12px;text-wrap:balance}
+h1 i{flex:none;width:36px;height:36px;border-radius:50%;background:var(--acc);color:var(--on);font:800 19px/36px system-ui,sans-serif;text-align:center}
+.vid{position:relative;width:min(100%,calc(72vh*.5571));width:min(100%,calc(72svh*.5571));aspect-ratio:390/700;margin:0 auto;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:#000}
+.vid video{width:100%;height:100%;display:block}
+.vid button{position:absolute;inset:0;width:100%;border:0;background:#0006;color:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-weight:700}
+.vid svg{width:84px;height:84px;border-radius:50%;background:var(--acc);padding:22px 20px 22px 26px;fill:var(--on)}.vid span{background:#000b;border-radius:99px;padding:6px 16px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;border-radius:15px;background:var(--acc);color:var(--on);font:inherit;font-weight:750;text-align:center;text-decoration:none;padding:8px 14px;margin-top:14px;cursor:pointer}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.os{gap:3px}.os button{min-height:58px;font-size:18px}.q{font-weight:650;margin:0 0 8px}
+ol{list-style:none;counter-reset:n;margin:14px 0 0;padding:0;display:grid;gap:10px}
+li{counter-increment:n;display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+li>svg{width:52px;height:52px;border-radius:12px;background:#262c34;color:var(--acc)}li img{width:52px;height:52px;border-radius:12px;display:block}
+li>div>b:first-child::before{content:counter(n) '. '}small{display:block;color:var(--mut);font-size:15px;margin-top:3px}
+li .btn{min-height:50px;margin-top:10px}
+.box{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:14px 0 0}.box p{margin:0}.box p+p{margin-top:8px}.warn{border-color:#a8861f;background:#201c10}
+details summary{cursor:pointer;font-weight:650;min-height:28px}details p{margin:8px 0 0!important;color:var(--mut)}
+.mut{color:var(--mut)}.sm{font-size:15px;margin:6px 0 0}a{color:var(--acc)}.btn:active,.seg button:active{opacity:.6}:focus-visible{outline:3px solid #cfe5ff;outline-offset:2px}
+</style>
+</head>
+<body><div class="w">
+<div class="hd"><img src="icon-192.png" alt=""><b>SelfCare</b><div class="seg" id="lang"><button data-l="sl" lang="sl" aria-label="Slovenščina">SL</button><button data-l="en" lang="en" aria-label="English">EN</button></div></div>
+<p class="sub" id="sub"></p>
+<section id="s1"><h1><i>1</i><span id="h1"></span></h1>
+<div class="vid"><video id="v" playsinline preload="none"></video><button id="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2l17 10L5 22z"/></svg><span id="len"></span></button></div>
+<button class="btn" id="next"></button></section>
+<section id="s2"><h1><i>2</i><span id="h2"></span></h1><p class="q" id="osq"></p>
+<div class="seg os" id="os" role="group" aria-labelledby="osq"><button data-o="a">Android</button><button data-o="i">iPhone</button></div>
+<div id="m" aria-live="polite"></div></section>
+</div>
+<noscript><div class="w"><a class="btn" href="ZigasBootcamp.apk">Android: prenesi / download</a><a class="btn alt" href="iphone.html">iPhone</a></div></noscript>
+<script>
+const qs=new URLSearchParams(location.search),ua=navigator.userAgent,$=i=>document.getElementById(i),get=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+let L=qs.get('lang')||get('kbcLang')||(/^(sl|hr|sr|bs)/i.test(navigator.language)?'sl':'en');if(L!=='sl')L='en';
+const pad=/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),ios=pad||/iPhone|iPod/.test(ua),andr=!ios&&/Android/.test(ua);
+let O=ios?'i':andr?'a':'';
+/* opened inside Viber, Instagram ...: iOS web views have no "Version/", Android ones say "wv" */
+const other=ios&&/CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|DuckDuckGo/.test(ua),inApp=ios?!other&&(!/Version\/\d+/.test(ua)||/Viber|Instagram|FBAN|FBAV|Messenger|Snapchat|TikTok|musical_ly|Line\/|LinkedInApp|GSA\//i.test(ua)):andr&&/; ?wv\)|Viber|Instagram|FBAN|FBAV/i.test(ua);
+/* Safari's Version/NN is the real one: since iOS 26 the "iPhone OS" number stays at 18 */
+const vn=+((ua.match(/Version\/(\d+)/)||[])[1]||0);let V=pad?'pad':!ios||!vn||vn>=27?'27':vn===26?'26':'18';
+let MB='86\u00a0MB';
+const svg=b=>`<svg viewBox="0 0 52 52" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
+const I={menu:svg('<rect x="13" y="15" width="26" height="14" rx="3"/><path d="M13 35h26M13 41h16"/>'),dots:svg('<circle cx="26" cy="26" r="14"/><path d="M19.500 26h.01M26 26h.01M32.500 26h.01" stroke-width="4"/>'),share:svg('<path d="M19 22h-3v18h20V22h-3M26 32V10M20 16l6-6 6 6"/>'),add:svg('<rect x="13" y="13" width="26" height="26" rx="6"/><path d="M26 20v12M20 26h12"/>'),saf:svg('<circle cx="26" cy="26" r="15"/><path d="M32 20l-4 8-8 4 4-8z"/>'),dl:svg('<path d="M26 12v20M18 25l8 8 8-8M14 40h24"/>'),file:svg('<path d="M17 11h12l7 7v23H17z"/><path d="M29 11v7h7"/>'),ok:svg('<rect x="11" y="17" width="30" height="18" rx="9"/><circle cx="32" cy="26" r="5" fill="currentColor"/>'),app:'<img src="apple-touch-icon.png" alt="">'};
+const T={
+sl:{sub:'Osebni trener za trening, jogo, terapijo, dihanje, pisarno in meditacijo. Brezplačno, brez računa, tvoji podatki ostanejo na telefonu.',
+ h1:'Poglej, kako deluje',len:'Predvajaj',next:'Všeč mi je, namesti ↓',h2:'Namesti aplikacijo',q:'Kateri telefon imaš?',vf:'Video se ni naložil. Preveri povezavo in poskusi znova.',
+ cp:'Kopiraj povezavo',ok:'Kopirano ✓',
+ ain:'<b>Odprto znotraj druge aplikacije.</b> Če se prenos ne začne, odpri stran v Chromu.',achr:'Odpri v Chromu',
+ a:[['dl','<b>Prenesi aplikacijo</b>','Če brskalnik opozori, da je datoteka lahko škodljiva, izberi »Vseeno prenesi« (Download anyway).','dl'],['file','<b>Odpri preneseno datoteko</b>','SelfCare.apk. Najdeš jo v obvestilih ali v mapi Prenosi.'],
+  ['ok','<b>Vklopi dovoljenje</b>','Telefon reče, da iz tega vira ne sme nameščati aplikacij. Tapni <b>Nastavitve</b>, vklopi <b>Dovoli iz tega vira</b> (Allow from this source) in se vrni nazaj.'],['app','<b>Tapni Namesti, nato Odpri</b>','Če telefon ponudi pregled aplikacije, ga dovoli in nato nadaljuj z namestitvijo.']],
+ dlb:'Prenesi za Android',why:['Zakaj telefon opozarja?','Aplikacije ni v Trgovini Play, zato Android pri namestitvi vpraša za dovoljenje. Po namestitvi lahko dovoljenje spet izklopiš.'],
+ sam:['Samsung ne pusti namestiti?','Odpri Nastavitve › Varnost in zasebnost › Samodejna blokada (Auto Blocker), jo izklopi in znova odpri datoteko. Po namestitvi jo spet vklopi.'],
+ aft:'<b>Posodobitve:</b> ko izide nova različica, te aplikacija obvesti. Tapneš Posodobi.',
+ ii:'<b>Najprej odpri stran v Safariju.</b> Znotraj Vibra ali druge aplikacije namestitev ne gre. Če spodnji gumb ne deluje, kopiraj povezavo in jo prilepi v Safari.',io:'<b>Koraki so za Safari.</b> Najlažje je, da stran odpreš tam.',isa:'Odpri v Safariju',
+ see0:'Se je povezava iz Vibra odprla v oknu z ikono kompasa? Najprej tapni kompas, da se stran odpre v Safariju.',
+ iq:'Kateri iOS imaš?',old:'Starejši',qh:'Ne veš? Odpri Nastavitve › Splošno › Informacije.',
+ menu:['<b>Tapni gumb strani</b>, levo od naslova','Videti je kot majhna stran ali črtice. Je naslovna vrstica skrčena? Najprej jo enkrat tapni.'],dots:['<b>Tapni •••</b>, desno od naslova','Je naslovna vrstica skrčena? Najprej jo enkrat tapni.'],
+ share:['<b>Tapni Deli</b>','Share, kvadrat s puščico.'],direct:['<b>Tapni Deli</b>, kvadrat s puščico','Share'],see:'Že vidiš kvadrat s puščico? Tapni ga in nadaljuj s 3. korakom.',
+ add:['<b>Tapni Dodaj na domači zaslon</b>','Add to Home Screen, malo nižje na seznamu. Če vidiš »View More«, najprej tapni to.'],done:['<b>Tapni Dodaj</b>','»Odpri kot spletno aplikacijo« (Open as Web App) naj bo vklopljeno.'],done18:['<b>Tapni Dodaj</b>','Add'],
+ pad:'zgoraj desno',bot:'na dnu zaslona',iaft:'<b>Od zdaj naprej</b> odpiraj SelfCare z nove ikone na domačem zaslonu. Posodablja se sam.',
+ desk:'<b>Namestitev poteka na telefonu.</b> Kopiraj povezavo in si jo pošlji.'},
+en:{sub:'Your personal coach for training, yoga, therapy, breathing, office breaks and meditation. Free, no account, your data stays on your phone.',
+ h1:'See how it works',len:'Play',next:'I like it, install ↓',h2:'Install the app',q:'Which phone do you have?',vf:'The video didn’t load. Check your connection and try again.',
+ cp:'Copy link',ok:'Copied ✓',
+ ain:'<b>You’re inside another app.</b> If the download doesn’t start, open this page in Chrome.',achr:'Open in Chrome',
+ a:[['dl','<b>Download the app</b>','If the browser warns that the file might be harmful, choose “Download anyway”.','dl'],['file','<b>Open the downloaded file</b>','SelfCare.apk. It is in your notifications or in the Downloads folder.'],
+  ['ok','<b>Turn on the permission</b>','Your phone says it can’t install apps from this source. Tap <b>Settings</b>, turn on <b>Allow from this source</b> and go back.'],['app','<b>Tap Install, then Open</b>','If the phone offers to scan the app, let it, then continue installing.']],
+ dlb:'Download for Android',why:['Why does my phone warn me?','The app is not on Google Play, so Android asks for permission to install it. You can turn the permission off again afterwards.'],
+ sam:['Samsung won’t let you install?','Open Settings › Security and privacy › Auto Blocker, turn it off and open the file again. Turn it back on after installing.'],
+ aft:'<b>Updates:</b> the app tells you when there is a new version. You tap Update.',
+ ii:'<b>Open this page in Safari first.</b> It can’t be installed from inside Viber or another app. If the button below does nothing, copy the link and paste it in Safari.',io:'<b>These steps are for Safari.</b> The easiest way is to open the page there.',isa:'Open in Safari',
+ see0:'Opened the link from Viber and see a compass icon? Tap the compass first, so the page opens in Safari.',
+ iq:'Which iOS do you have?',old:'Older',qh:'Not sure? Settings › General › About.',
+ menu:['<b>Tap the page button</b>, left of the address','It looks like a small page or lines. Address bar shrunk? Tap it once first.'],dots:['<b>Tap •••</b>, right of the address','Address bar shrunk? Tap it once first.'],
+ share:['<b>Tap Share</b>','The square with the arrow.'],direct:['<b>Tap Share</b>, the square with the arrow',''],see:'Do you already see the square with the arrow? Tap it and skip to step 3.',
+ add:['<b>Tap Add to Home Screen</b>','A bit lower in the list. If you see “View More”, tap that first.'],done:['<b>Tap Add</b>','Leave “Open as Web App” on.'],done18:['<b>Tap Add</b>',''],
+ pad:'top right',bot:'at the bottom of the screen',iaft:'<b>From now on</b> open SelfCare from the new icon on your Home Screen. It updates itself.',
+ desk:'<b>You install it on your phone.</b> Copy the link and send it to yourself.'}};
+const page=()=>location.href.split(/[?#]/)[0]+'?lang='+L;
+const li=([ic,a,b,dl])=>`<li>${I[ic]}<div>${a}${b?`<small>${b}</small>`:''}${dl?`<a class="btn" id="dl" href="ZigasBootcamp.apk" download="SelfCare.apk">${T[L].dlb} (${MB})</a>`:''}</div></li>`,det=([a,b])=>`<details class="box"><summary>${a}</summary><p>${b}</p></details>`;
+function inst(){const t=T[L],cp=`<button class="btn alt" id="cp">${t.cp}</button>`,desk=!ios&&!andr?`<div class="box warn"><p>${t.desk}</p>${cp}</div>`:'',u=page();
+ if(O==='a')return desk+(andr&&inApp?`<div class="box warn"><p>${t.ain}</p><a class="btn alt" href="intent://${u.replace(/^https?:\/\//,'')}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(u)};end">${t.achr}</a></div>`:'')+`<ol>${t.a.map(li).join('')}</ol>${det(t.sam)}${det(t.why)}<div class="box"><p>${t.aft}</p></div>`;
+ if(O==='i'){const go=ios&&(inApp||other),n=V==='27'||V==='26',x=(p,w)=>[p[0]+', '+w,p[1]],s=n?[[V==='27'?'menu':'dots',...(V==='27'?t.menu:t.dots)],['share',...t.share],['add',...t.add],['app',...t.done]]:[['share',...x(t.direct,V==='pad'?t.pad:t.bot)],['add',...t.add],['app',...(V==='pad'?t.done:t.done18)]];
+  return desk+(go?`<div class="box warn"><p>${inApp?t.ii:t.io}</p><a class="btn" href="x-safari-${u}">${t.isa}</a>${cp}</div>`:`<div class="box warn"><p>${t.see0}</p></div>`)+
+  `<p class="q" id="vq" style="margin-top:18px">${t.iq}</p><div class="seg" id="ver" role="group" aria-labelledby="vq">${[['27','iOS 27'],['26','iOS 26'],['18',t.old],['pad','iPad']].map(([k,m])=>`<button data-v="${k}" aria-pressed="${k===V}">${m}</button>`).join('')}</div><p class="mut sm">${t.qh}</p><ol>${s.map(li).join('')}</ol>${n?`<div class="box"><p>${t.see}</p></div>`:''}<div class="box"><p>${t.iaft}</p></div>`}
+ return''}
+/* the films: video/<sl|en>-<a|i>.mp4. The iPhone one leaves out the automatic backup, which needs the Android app */
+const D={"sl-a": 130, "en-a": 130, "sl-i": 122, "en-i": 121},v=$('v'),film=()=>L+'-'+(O==='i'?'i':'a');let on='';
+const fmt=s=>Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0');
+/* the poster and the length; a film that is already open keeps playing unless the language changed */
+function cover(){const f=film();if(on&&on.slice(0,2)===L)return;stop();v.poster='video/'+L+'.jpg';$('len').textContent=T[L].len+' · '+fmt(D[f])}
+function stop(){v.pause();v.removeAttribute('src');v.controls=false;v.load();on='';$('play').hidden=false}
+$('play').onclick=async()=>{const f=film(),u='video/'+f+'.mp4';on=f;$('play').hidden=true;v.controls=true;
+ /* the app's offline helper answers without byte ranges, which Safari needs for a film: load it whole there */
+ if(navigator.serviceWorker&&navigator.serviceWorker.controller){try{const b=await(await fetch(u)).blob();if(on!==f)return;v.src=URL.createObjectURL(b)}catch(e){v.src=u}}else v.src=u;
+ v.play().catch(()=>{})};
+v.onerror=()=>{if(!on||!v.getAttribute('src'))return;stop();$('len').textContent=T[L].vf};
+v.onended=()=>{stop();cover();$('s2').scrollIntoView()};
+function draw(){const t=T[L];document.documentElement.lang=L;for(const k of['sub','h1','h2','next'])$(k).textContent=t[k];$('osq').textContent=t.q;
+ for(const b of document.querySelectorAll('#lang button'))b.setAttribute('aria-pressed',b.dataset.l===L);for(const b of document.querySelectorAll('#os button'))b.setAttribute('aria-pressed',b.dataset.o===O);
+ $('m').innerHTML=inst();cover();for(const b of document.querySelectorAll('#ver button'))b.onclick=()=>{V=b.dataset.v;draw();document.querySelector(`#ver [data-v="${V}"]`).focus({preventScroll:true})};
+ const c=$('cp');if(c)c.onclick=()=>{const u=page(),ok=()=>{c.textContent=t.ok},fb=()=>prompt(t.cp,u);navigator.clipboard?navigator.clipboard.writeText(u).then(ok,fb):fb()}}
+for(const b of document.querySelectorAll('#lang button'))b.onclick=()=>{L=b.dataset.l;draw()};
+for(const b of document.querySelectorAll('#os button'))b.onclick=()=>{O=b.dataset.o;draw()};
+$('next').onclick=()=>{v.pause();$('s2').scrollIntoView()};
+document.addEventListener('touchstart',()=>{},{passive:true});draw();
+fetch('update.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{MB=Math.round(j.size/1e6)+'\u00a0MB';const d=$('dl');if(d)d.textContent=T[L].dlb+' ('+MB+')'}).catch(()=>{});
+</script>
+</body></html>
