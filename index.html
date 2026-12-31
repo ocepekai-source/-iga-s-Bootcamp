@@ -1146,6 +1146,7 @@ const f=()=>{const r=b=>(['goTrain','goYoga','goTher','goBr'].indexOf(b.id)+1)||
     <div class="vrow"><label for="vSel" class="small mut">Voice</label><select id="vSel"><option>Phone default voice</option></select><button class="btn ghost tv" id="vTest">Test</button></div><p class="small mut" id="vHint" hidden>Voice sounds robotic? On iPhone open Settings, Accessibility, Spoken Content, Voices, English, and download a voice marked Enhanced or Premium (for example Daniel, Evan or Nathan). Then reopen this app and pick it here.</p></div>
   <div class="card" id="setSex"><h3>Training for</h3><div class="src two" id="sexSeg"><button data-v="w">Woman</button><button data-v="m">Man</button></div><p class="small mut" style="margin:8px 0 0">Man: about 20% more arms and upper body, and blue colors.</p></div>
   <div class="card"><h3>Display</h3><button class="swr" role="switch" aria-checked="false" id="nightB"><span>🌙 Night mode<small>Darker screens during a session</small></span><i class="sw"></i></button><button class="swr" role="switch" aria-checked="true" id="wkSet" data-nt></button></div>
+  <div class="card"><button class="swr" role="switch" aria-checked="false" id="holSet" data-nt></button></div>
   <div id="setRm" data-nt hidden></div>
   <div class="card bk" id="bkCard"><h3>💾 Backup</h3><div id="bkAuto" data-nt hidden></div><p class="small mut" id="bkInfo">Your belt, history and settings live only on this phone. Save a backup, so a new phone or a deleted app doesn't wipe them.</p><p class="small" id="bkLast"></p>
     <div class="row3"><button class="btn" id="bkSave">Save file</button><button class="btn ghost" id="bkCopy">Copy code</button></div>
@@ -1253,6 +1254,21 @@ const f=()=>{const r=b=>(['goTrain','goYoga','goTher','goBr'].indexOf(b.id)+1)||
   <div class="ctl" id="ctl"><button id="back" aria-label="Previous">⏮</button><button class="pp" id="pp">Pause</button><button id="skip" aria-label="Next">⏭</button></div></div>
 </div>
 
+<script id="holJs">/* ---------- holJs: active holiday (holiday-patch/patch_hol.py). Asked for by Nejc, 31 Dec 2026: a week of skiing, cycling or sea without the app, everything is on pause and nothing fades.
+   A switch in Settings, nothing else to set. Key kbcHol = [[from, to], ...], to = 0 while it is on; also in the backup. All fading is counted in active time: W(t) = t without the holidays before it. Without a holiday W(t) = t.
+   Training during a holiday counts as always ---------- */
+(function(){let V=[];try{V=(JSON.parse(localStorage.getItem('kbcHol')||'[]')||[]).filter(x=>x&&x[0]>0&&(!x[1]||x[1]>x[0]))}catch(e){V=[]}
+const day=t=>{const d=new Date(t);return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const H=window.__hol={get V(){return V},on:()=>{const l=V[V.length-1];return!!l&&!l[1]},from:()=>H.on()?V[V.length-1][0]:0,
+ W:t=>{let o=t;for(const[a,b]of V)if(a<t)o-=Math.min(b||t,t)-a;return o},
+ /* the way back: when a point of active time comes on the calendar. While a holiday is on, it is taken to end now */
+ R:w=>{for(const[a,b]of V)if(w>a)w+=Math.max(0,(b||Date.now())-a);return w},
+ /* whole calendar days of holiday since t, for the goal: its start moves on by that much, so the days left and the plan of the week stand still */
+ days:t=>V.reduce((n,[a,b])=>n+Math.max(0,day(b||Date.now())-day(Math.max(a,t))),0),
+ hit:(a,b)=>V.some(x=>x[0]<b&&(x[1]||Date.now())>a),
+ set:v=>{if(v===H.on())return;const n=Date.now(),l=V[V.length-1];if(v)V.push([n,0]);else if(n-l[0]<6e4)V.pop();else l[1]=n;try{localStorage.setItem('kbcHol',JSON.stringify(V))}catch(e){}}};
+})();
+</script>
 <script id="heroJs">/* ---------- hero, aura and power meters. Made by aura-proposal/build.py ---------- */
 (function(){
 /* Six original anime-style heroes, drawn as layered paths. hero(style 0..2, woman 0/1, belt colour) -> {svg, sil(colour,width)}. Box: 0 0 200 300 */
@@ -1392,6 +1408,7 @@ const meter=(i,v,c=COL,from)=>{const n=nm(i),l=lvl(v);return `<div class="pmR${l
 const DAY=864e5,GR=5,KEEP=.25,KIND=['chi','prana','mana'],dayN=t=>Math.round(new Date(t).setHours(0,0,0,0)/DAY);
 /* ALSO = what other sections add besides their own attribute, by the kind names of History: how many counted minutes one minute gives (Nejc, 30 Dec). always a quarter: of yoga for Chi, of an easy workout for Strength, .25 * LEVEL.e.
    less(p): that share for Strength falls smoothly as Strength p rises, a quarter up to .2, a fifth near .45, an eighth from .75 on. Workouts always count in full. share(kind, attribute, p) = ALSO with it */
+const HW=t=>window.__hol?window.__hol.W(t):t;
 const kn=x=>x.k||(x.b?'br':'yoga'),worth=x=>(G.ALSO[kn(x)]||{}).chi||1;
 const G=window.__grow={ALSO:{yoga:{str:.195},ther:{chi:.25,str:.195},off:{chi:.25}},RULE:{str:{total:520,week:61},chi:{total:600,week:70},prana:{total:400,week:47,day:20},mana:{total:400,week:47}},LEVEL:{e:.78,m:1,h:1.05},
  less:p=>{const x=Math.min(1,Math.max(0,(p-.2)/.55));return 1-x*x*(3-2*x)/2},share:(kd,k,p)=>((G.ALSO[kd]||{})[k]||0)*(k==='str'?G.less(p):1),
@@ -1399,21 +1416,22 @@ const G=window.__grow={ALSO:{yoga:{str:.195},ther:{chi:.25,str:.195},off:{chi:.2
  fade:(p,d)=>d>GR?Math.max(0,(p+.5)*Math.exp(-.008*(d-GR))-.5):p,
  /* state s: p = value at the time t, u = safe until, v = end of the slower fading, h = share of KEEP reached */
  keep:k=>G.RULE[k].week*KEEP,
- at:(s,t)=>{if(!s.t)return 0;const a=Math.max(s.t,s.u),d=(Math.max(0,Math.min(t,s.v)-a)*(1-s.h)+Math.max(0,t-Math.max(a,s.v)))/DAY;return d>0?Math.max(0,(s.p+.5)*Math.exp(-.008*d)-.5):s.p},
- hold:(s,ts,h,fresh)=>{s.h=Math.min(1,h);s.v=ts+GR*DAY;s.u=fresh||h>.999?s.v:s.u||0},
+ at:(s,t)=>{if(!s.t)return 0;t=HW(t);const a=Math.max(HW(s.t),s.u),d=(Math.max(0,Math.min(t,s.v)-a)*(1-s.h)+Math.max(0,t-Math.max(a,s.v)))/DAY;return d>0?Math.max(0,(s.p+.5)*Math.exp(-.008*d)-.5):s.p},
+ hold:(s,ts,h,fresh)=>{s.h=Math.min(1,h);s.v=HW(ts)+GR*DAY;s.u=fresh||h>.999?s.v:s.u||0},
  need:(k,a,b)=>Math.max(0,(G.E(b)-G.E(a))*G.RULE[k].total),
  days:(k,a,b)=>Math.ceil(G.need(k,a,b)/G.RULE[k].week*7-1e-6),
  plan:(k,a,b,d)=>{const r=G.RULE[k],min=G.need(k,a,b),week=min/Math.max(1,d)*7;return{min,week,ok:G.days(k,a,b)<=d,best:G.P(Math.min(1,G.E(a)+r.week*d/7/r.total))}},
  /* one session of v minutes: s = {p,last,q}, r = {total, week, day}. Returns the minutes that counted */
- add:(s,ts,v,r)=>{const n=dayN(ts),sum=a=>a.reduce((x,y)=>x+y.m,0);s.p=G.at(s,ts);const fresh=!s.p;s.q=s.q.filter(y=>y.n>n-7);
-  let m=Math.min(v,r.week-sum(s.q));if(r.day)m=Math.min(m,r.day-sum(s.q.filter(y=>y.n===n)));m=m>1e-6?m:0;s.q.push({n,m});s.p=G.P(G.E(s.p)+m/r.total);s.t=ts;if(!r.own)G.hold(s,ts,G.wk(s,ts)/r.week/KEEP,fresh);return m},
+ add:(s,ts,v,r)=>{const n=dayN(ts),A=dayN(HW(ts)),sum=a=>a.reduce((x,y)=>x+y.m,0);s.p=G.at(s,ts);const fresh=!s.p;s.q=s.q.filter(y=>y.n>n-7||y.a>A-7);
+  let m=Math.min(v,r.week-sum(s.q.filter(y=>y.n>n-7)));if(r.day)m=Math.min(m,r.day-sum(s.q.filter(y=>y.n===n)));m=m>1e-6?m:0;s.q.push({n,m,a:A});s.p=G.P(G.E(s.p)+m/r.total);s.t=ts;if(!r.own)G.hold(s,ts,G.wka(s,ts)/r.week/KEEP,fresh);return m},
+ wka:(s,t)=>s.q.filter(y=>y.a>dayN(HW(t))-7).reduce((x,y)=>x+y.m,0),
  wk:(s,t)=>s.q.filter(y=>y.n>dayN(t)-7).reduce((x,y)=>x+y.m,0),
  now:(t=Date.now())=>{const e=energy(window.__yg?window.__yg():[],t);return{str:window.__fit(t)/10,chi:e[0]/MAX,prana:e[1]/MAX,mana:e[2]/MAX}}};
 const kind=x=>x.k?(x.k==='med'?2:x.k==='off'||x.k==='ther'?0:-1):x.b?1:0;
 const info=(yg,now=Date.now())=>{const S=KIND.map(()=>({p:0,t:0,q:[],max:0,got:0}));
  for(const x of [...(yg||[])].sort((a,b)=>a.ts-b.ts)){const i=kind(x);if(i<0||!(x.min>0)||x.ts>now)continue;const s=S[i];s.got=G.add(s,x.ts,x.min*worth(x),G.RULE[KIND[i]]);s.max=Math.max(s.max,s.p)}
  /* p and max in points, 700 = full; got = minutes of the last session that counted, wk = minutes counted in the last 7 days */
- return S.map(s=>{const p=G.at(s,now);return{p:p*MAX,lost:(s.p-p)*MAX,safe:s.u||0,max:s.max*MAX,got:s.got,wk:G.wk(s,now)}})};
+ return S.map(s=>{const p=G.at(s,now);return{p:p*MAX,lost:(s.p-p)*MAX,safe:s.u?(window.__hol?window.__hol.R(s.u):s.u):0,max:s.max*MAX,got:s.got,wk:G.wk(s,now)}})};
 const energy=(yg,now)=>info(yg,now).map(e=>e.p);
 /* end of a session: what it brought. base = the log without this session, x = the session */
 const gain=(base,x)=>{const i=kind(x);if(i<0)return'';const a=energy(base,x.ts)[i],B=info([...base,x],x.ts)[i],b=B.p,l=lvl(b),up=l>lvl(a),r=G.RULE[KIND[i]],d1=v=>{const s=String(Math.round(v/MAX*1000)/10);return slo()?s.replace('.',','):s},n=Math.ceil((LVS[l+1]-b)/MAX*100);
@@ -3075,9 +3093,9 @@ function beltUp(){const b=sess.promo;if(!b)return;const o=$('beltUp');{const e=o
 const GRACE=5,LEAK=d=>Math.min(d,3)*4+Math.max(0,d-3)*2,leak=(p,days)=>Math.max(0,p-LEAK(Math.max(0,Math.floor(days)-GRACE)));
 /* u: points are safe until then. EXT: days a therapy session or office break adds, counted from the last workout or from the session itself, whichever is later. They do not add up, so ten breaks a day keep points as long as one */
 const EXT={ther:5,off:2};
-function rankNow(){let p=0,b=0,m=0,last=null,u=0,tr=0;const D=864e5,lost=(p,t)=>leak(p,(t-u)/D+GRACE);
-  for(const x of [...(hist.sess||[]),...(hist.yg||[])].sort((a,b)=>a.ts-b.ts)){if(x.y&&!x.p&&!EXT[x.k])continue;if(last!=null)p=lost(p,x.ts);p+=ptsOf(x);m=Math.max(m,p);b=Math.max(b,beltOf(p));last=x.ts;const e=EXT[x.k];if(x.y&&e)u=Math.max(u,x.ts+e*D,tr?tr+(GRACE+e)*D:0);else{tr=x.ts;u=Math.max(u,tr+GRACE*D)}}
-  const idle=last==null?0:(Date.now()-last)/D,p2=last==null?0:lost(p,Date.now());return {p:p2,b,m,lost:p-p2,idle,u}}
+function rankNow(){let p=0,b=0,m=0,last=null,u=0,tr=0;const D=864e5,HO=window.__hol||{W:t=>t,R:t=>t},lost=(p,t)=>leak(p,(HO.W(t)-u)/D+GRACE);
+  for(const x of [...(hist.sess||[]),...(hist.yg||[])].sort((a,b)=>a.ts-b.ts)){if(x.y&&!x.p&&!EXT[x.k])continue;if(last!=null)p=lost(p,x.ts);p+=ptsOf(x);m=Math.max(m,p);b=Math.max(b,beltOf(p));last=x.ts;const e=EXT[x.k];const xw=HO.W(x.ts);if(x.y&&e)u=Math.max(u,xw+e*D,tr?tr+(GRACE+e)*D:0);else{tr=xw;u=Math.max(u,tr+GRACE*D)}}
+  const idle=last==null?0:(Date.now()-last)/D,p2=last==null?0:lost(p,Date.now());return {p:p2,b,m,lost:p-p2,idle,u:u?HO.R(u):0}}
 function rankUI(){const r=rankNow(),i=r.b,b=BELTS[i],nx=BELTS[i+1],pc=nx?Math.max(0,Math.round(100*(r.p-b.p)/(nx.p-b.p))):100,pp=Math.round(r.p);
   $('rank').innerHTML=`<span class="belt" style="background:${b.bg}"></span><span class="rk"><span class="rt"><span><b>${b.j}</b> · ${b.n}</span><small>${r.lost>0?'missed you 💪 ':''}${nx?`${pp}/${nx.p}`:'Sensei 🥋'}</small></span><span class="rbar"><i style="width:${pc}%"></i></span></span><span class="go">›</span>`;
   const tot=Math.round((hist.sess||[]).concat(hist.yg||[]).reduce((a,x)=>a+ptsOf(x),0)),hr=$('hRank');
@@ -3690,7 +3708,7 @@ $('hvLine').onclick=$('hvLine2').onclick=hvOpen;$('hvOk').onclick=()=>{$('hvAsk'
 $('bkNudge').onclick=()=>{window.__openSet('vHome');setTimeout(()=>$('bkCard').scrollIntoView({block:'start'}),60)};
 /* ---------- backup and restore: one file or one code with settings, favorites, ratings, belt and history ---------- */
 const BKT='ZBC1:',isApp=!!window.AndroidApp;
-const bkJSON=()=>JSON.stringify({app:'zigas-bootcamp',v:1,ts:Date.now(),st,hist,yoga:(()=>{try{return JSON.parse(localStorage.getItem('kbcYoga')||'null')}catch(e){return null}})(),breath:(()=>{try{return JSON.parse(localStorage.getItem('kbcBreath')||'null')}catch(e){return null}})(),med:(()=>{try{return JSON.parse(localStorage.getItem('kbcMed')||'null')}catch(e){return null}})(),goal:(()=>{try{return JSON.parse(localStorage.getItem('kbcGoal')||'null')}catch(e){return null}})(),ther:(()=>{try{return JSON.parse(localStorage.getItem('kbcTher')||'null')}catch(e){return null}})(),off:(()=>{try{return JSON.parse(localStorage.getItem('kbcOff')||'null')}catch(e){return null}})()});
+const bkJSON=()=>JSON.stringify({app:'zigas-bootcamp',v:1,ts:Date.now(),st,hist,yoga:(()=>{try{return JSON.parse(localStorage.getItem('kbcYoga')||'null')}catch(e){return null}})(),breath:(()=>{try{return JSON.parse(localStorage.getItem('kbcBreath')||'null')}catch(e){return null}})(),med:(()=>{try{return JSON.parse(localStorage.getItem('kbcMed')||'null')}catch(e){return null}})(),goal:(()=>{try{return JSON.parse(localStorage.getItem('kbcGoal')||'null')}catch(e){return null}})(),hol:window.__hol?window.__hol.V:[],ther:(()=>{try{return JSON.parse(localStorage.getItem('kbcTher')||'null')}catch(e){return null}})(),off:(()=>{try{return JSON.parse(localStorage.getItem('kbcOff')||'null')}catch(e){return null}})()});
 const bkCode=()=>BKT+btoa(unescape(encodeURIComponent(bkJSON())));
 function bkParse(t){t=(t||'').trim();try{if(t[0]==='{')return JSON.parse(t);const i=t.indexOf(BKT);if(i<0)return null;return JSON.parse(decodeURIComponent(escape(atob(t.slice(i+BKT.length).replace(/[^A-Za-z0-9+/=]/g,'')))))}catch(e){return null}}
 const bkMsg=t=>{$('bkMsg').textContent=t};
@@ -3699,7 +3717,7 @@ const bkDone=()=>{st.bk=Date.now();save();bkLast();home()};
 function bkApply(d){if(!d||d.app!=='zigas-bootcamp'||!d.st||!d.hist){bkMsg("That doesn't look like a SelfCare backup. Copy the whole code and try again.");return}
   const n=(d.hist.sess||[]).length,when=new Date(d.ts).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
   if(!confirm(`Restore the backup from ${when} with ${n} workout${n===1?'':'s'}? It replaces what is on this phone now.`))return;
-  try{localStorage.setItem('kbc',JSON.stringify(Object.assign({},d.st,{bk:Date.now()})));localStorage.setItem('kbcHist',JSON.stringify(d.hist));if(d.yoga)localStorage.setItem('kbcYoga',JSON.stringify(d.yoga));if(d.breath)localStorage.setItem('kbcBreath',JSON.stringify(d.breath));if(d.med)localStorage.setItem('kbcMed',JSON.stringify(d.med));if(d.ther)localStorage.setItem('kbcTher',JSON.stringify(d.ther));if(d.off)localStorage.setItem('kbcOff',JSON.stringify(d.off));if(d.goal)localStorage.setItem('kbcGoal',JSON.stringify(d.goal));else localStorage.removeItem('kbcGoal');localStorage.setItem('kbcTs',Date.now());localStorage.removeItem('kbcRun');localStorage.removeItem('kbcCont')}catch(e){bkMsg('Could not restore: '+e.message);return}
+  try{localStorage.setItem('kbc',JSON.stringify(Object.assign({},d.st,{bk:Date.now()})));localStorage.setItem('kbcHist',JSON.stringify(d.hist));if(d.yoga)localStorage.setItem('kbcYoga',JSON.stringify(d.yoga));if(d.breath)localStorage.setItem('kbcBreath',JSON.stringify(d.breath));if(d.med)localStorage.setItem('kbcMed',JSON.stringify(d.med));if(d.ther)localStorage.setItem('kbcTher',JSON.stringify(d.ther));if(d.off)localStorage.setItem('kbcOff',JSON.stringify(d.off));if(d.goal)localStorage.setItem('kbcGoal',JSON.stringify(d.goal));else localStorage.removeItem('kbcGoal');if(d.hol&&d.hol.length)localStorage.setItem('kbcHol',JSON.stringify(d.hol));else localStorage.removeItem('kbcHol');localStorage.setItem('kbcTs',Date.now());localStorage.removeItem('kbcRun');localStorage.removeItem('kbcCont')}catch(e){bkMsg('Could not restore: '+e.message);return}
   location.reload()}
 $('bkSave').onclick=async()=>{const name='selfcare-backup-'+new Date().toISOString().slice(0,10)+'.json',data=bkJSON();
   try{const f=new File([data],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'SelfCare backup'});bkDone();bkMsg('Backup saved. Keep it in Files, iCloud or an email to yourself.');return}}catch(e){if(e&&e.name==='AbortError')return}
@@ -4074,7 +4092,7 @@ window.__str=(now=Date.now(),yg=window.__yg())=>{const G=window.__grow,T=st.sex=
   for(const s of hist.sess||[])if(s.ts<=now&&s.g&&Object.keys(s.g).length)L.push({ts:s.ts,v:k=>(s.g[k]||0)/60});
   for(const x of yg){const kd=x.k||(x.b?'br':'yoga'),w=x.min*((G.ALSO[kd]||{}).str||0);if(!(w>0)||x.ts>now)continue;const c=partsOf(x,kd);L.push({ts:x.ts,also:1,v:k=>w/R.total*T[k]*(c?(c[k]||0)*K.length:1)})}
   for(const s of L.sort((a,b)=>a.ts-b.ts)){const p=K.reduce((a,k)=>a+G.at(S[k],s.ts),0)/K.length,f=s.also?G.less(p):1;for(const k of K)G.add(S[k],s.ts,s.v(k)*f,{total:T[k],week:T[k]*wk,own:1});
-    const h=K.reduce((a,k)=>a+G.wk(S[k],s.ts),0)/TW*4;for(const k of K)G.hold(S[k],s.ts,h,!p)}
+    const h=K.reduce((a,k)=>a+G.wka(S[k],s.ts),0)/TW*4;for(const k of K)G.hold(S[k],s.ts,h,!p)}
   for(const k of K)o[k]=G.at(S[k],now)*10;return o};
 window.__fit=(now,yg)=>{const o=window.__str(now,yg),K=Object.keys(o);return K.reduce((a,k)=>a+o[k],0)/K.length};
 function stats(){wkLine();try{rankUI()}catch(e){}
@@ -4365,7 +4383,7 @@ function wkName(t){const w0=monday(Date.now());if(t===w0)return 'This week';if(t
 const sumMin=L=>Math.round(L.reduce((a,s)=>a+(+s.min||0),0)),minT=m=>m>=600?Math.round(m/60)+' h':m+' min';
 function cal(A){const now=new Date(),d=new Date(now.getFullYear(),now.getMonth()+mo,1),y=d.getFullYear(),m=d.getMonth(),n=new Date(y,m+1,0).getDate(),off=(d.getDay()+6)%7,by={};
   for(const s of A){const z=new Date(s.ts);if(z.getFullYear()===y&&z.getMonth()===m)(by[z.getDate()]=by[z.getDate()]||new Set()).add(s.k)}
-  const days=new Set(A.map(s=>day0(s.ts)));let st=0;const c=new Date(day0(Date.now()));if(!days.has(c.getTime()))c.setDate(c.getDate()-1);while(days.has(c.getTime())){st++;c.setDate(c.getDate()-1)}
+  const days=new Set(A.map(s=>day0(s.ts)));let st=0;const c=new Date(day0(Date.now()));if(!days.has(c.getTime()))c.setDate(c.getDate()-1);for(;;){const t=c.getTime();if(days.has(t))st++;else if(!(st+[...days].some(x=>x<t)&&window.__hol&&window.__hol.hit(t,t+DAY)))break;c.setDate(c.getDate()-1)}
   const old=A.length&&A[A.length-1].ts<d.getTime(),wd=[...Array(7).keys()].map(i=>new Date(2024,0,1+i).toLocaleDateString('en-GB',{weekday:'narrow'}));
   let h=`<div class="hcT"><button data-mo="-1" aria-label="Previous month" ${old?'':'disabled'}>‹</button><b data-nt>${d.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b><button data-mo="1" aria-label="Next month" ${mo<0?'':'disabled'}>›</button></div><div class="hcG" data-nt>${wd.map(x=>`<small>${x}</small>`).join('')}${'<i></i>'.repeat(off)}`;
   for(let i=1;i<=n;i++){const k=by[i],t=!mo&&i===now.getDate();h+=`<button class="${t?'now':''}${k?' has':''}" ${k?`data-d="${new Date(y,m,i).getTime()}"`:'disabled'}>${i}<span>${k?['train','yoga','ther','br','med','off'].filter(z=>k.has(z)).map(z=>`<u class="k-${z}"></u>`).join(''):''}</span></button>`}
@@ -4520,7 +4538,7 @@ belt(e){const {r,b,nx,pc}=belt(),off=!!q('goOffice'),dn=r.lost>0,safe=r.u&&(r.p>
   /* the first points go one day after r.u */
   d=safe?new Date(r.u+DAY).toLocaleDateString(window.__lang==='sl'?'sl-SI':'en-GB',{weekday:'long',day:'numeric',month:'numeric'}):'';
   e.innerHTML=`<div class="meNow"><div class="rt"><span class="belt" style="background:${b.bg}"></span><span><b>${b.j}</b> · ${tr(b.n)}</span></div><span class="rbar"><i style="width:${pc}%"></i></span><small>${nx?L(`${Math.round(r.p)} of ${nx.p} points`,`${Math.round(r.p)} od ${nx.p} točk`):L('Highest belt reached','Dosežen najvišji pas')}</small></div>
-  ${safe?`<div class="meSafe${dn?' dn':''}"><span>${dn?'🍂':'🛡️'}</span><span>${dn?L('Your points are fading. Any workout stops it.','Točke počasi padajo. Vsaka vadba to ustavi.'):L(`Points are safe until ${d}.`,`Točke so varne do: ${d}`)}<small>${off?L('An office break extends this by 2 days, therapy by 5.','Odmor v pisarni to podaljša za 2 dni, terapija za 5.'):L('Therapy extends this by 5 days.','Terapija to podaljša za 5 dni.')}</small></span></div>`:''}
+  ${safe&&window.__hol&&window.__hol.on()?`<div class="meSafe"><span>🏖️</span><span>${L('Active holiday: your points are on pause.','Aktivni dopust: točke so na pavzi.')}</span></div>`:safe?`<div class="meSafe${dn?' dn':''}"><span>${dn?'🍂':'🛡️'}</span><span>${dn?L('Your points are fading. Any workout stops it.','Točke počasi padajo. Vsaka vadba to ustavi.'):L(`Points are safe until ${d}.`,`Točke so varne do: ${d}`)}<small>${off?L('An office break extends this by 2 days, therapy by 5.','Odmor v pisarni to podaljša za 2 dni, terapija za 5.'):L('Therapy extends this by 5 days.','Terapija to podaljša za 5 dni.')}</small></span></div>`:''}
   <ul class="meLad">${BELTS.map((x,k)=>`<li class="${k===r.b?'me':''}"><span class="belt" style="background:${x.bg}"></span><b>${x.j}</b>${tr(x.n)}<em>${x.p}</em></li>`).join('')}</ul>
   <button class="btn ghost" id="meRule">${L('How do I earn points?','Kako zbiram točke?')}</button>`;q('meRule').onclick=()=>{rankUI();q('rankInfo').hidden=false}}};
 function draw(){q('meT').textContent=name()||L('Me','Jaz');q('meHist').textContent=L('History','Zgodovina');
@@ -6562,7 +6580,7 @@ function home(){const v=q('ofBody');
   all('[data-sw]',b=>{const i=P.indexOf(b.dataset.sw),e=B[b.dataset.sw],c=O.filter(x=>!P.includes(x.id)&&!(D.sit&&x.st)),s=c.filter(x=>x.c===e.c),l=s.length?s:c;if(!l.length)return;P[i]=l[Math.random()*l.length|0].id;open='p'+P[i];re()});
   q('ofMix').onclick=()=>{build(P);open='';re()};q('ofGo').onclick=start;if(window.__secUI)window.__secUI('vOff',true)}
 /* ---- optional break reminder (native part: Remind.java). Off until turned on; not shown where the bridge is missing, as on the web ---- */
-const AR=!window.__guest&&window.AndroidRemind||null;let rOpen=0,rErr='';
+const AR=!window.__guest&&window.AndroidRemind||null;let rOpen=0,rErr='';if(AR)window.__offRm={get:()=>rGet(),on:v=>rSet({on:v},true)};
 const rGet=()=>{let d={};try{d=JSON.parse(AR.state()||'{}')}catch(e){}return Object.assign({on:0,every:60,from:480,to:960,wd:1,perm:true,next:0},d)};
 const rTx=()=>({title:L('Time for a short break','Čas za kratek odmor'),skip:L('Not today','Danes ne več'),channel:L('Break reminder','Opomnik za odmor'),
  texts:[L('Look away from the screen and move a little. 2 minutes are enough.','Poglej stran od zaslona in se malo razgibaj. 2 minuti sta dovolj.'),L('Your shoulders and neck could use a stretch.','Rame in vrat bi se rade pretegnile.'),L('Look at something far away and let your eyes rest.','Poglej nekaj daleč stran, da se oči spočijejo.'),L('Sat for a while? A short break wakes you up.','Že dolgo sediš? Kratek odmor te prebudi.')]});
@@ -6879,7 +6897,7 @@ const kit=()=>window.__tdKit,yk=()=>window.__ygKit;
 function data(){const st=rd('kbc'),dn=st.day&&st.day.d===new Date().toDateString()?st.day:null,Y=window.__yogaT.Y;let bal=null;try{bal=kit().bal()}catch(e){}
   return{s:rd('kbcHist').sess||[],y:Y.log||[],m:window.__medHist?window.__medHist().log:[],b:window.__brHist?window.__brHist().log:[],o:{goal:+(st.goal||3),tired:!!dn&&!dn.sg&&(dn.f==='tired'||dn.f==='hurt'),next:Y.next,bal}}}
 window.__today=()=>{const D=data();return body(Date.now(),D.s,D.y,D.o)};
-function draw(){const e=q('ygStart');if(!e)return;if(window.__goalTd&&window.__goalTd(e))return;const now=Date.now(),D=data(),B=body(now,D.s,D.y,D.o),M=mind(now,D.s,D.m,D.b),t=r=>L(r[0],r[1]);
+function draw(){const e=q('ygStart');if(!e)return;if(window.__hol&&window.__hol.on()){e.hidden=false;e.innerHTML=`<div class="tdG"><button class="tdC" id="tdH" style="grid-column:1/3"><small class="tdL">${L('Everything is on pause, nothing fades','Vse je na pavzi, nič ne pada')}</small><b>🏖️ ${L('Active holiday','Aktivni dopust')}</b><small class="tdR">${L('Back? Turn it off in Settings','Si nazaj? Izklopi ga v Nastavitvah')}</small></button></div>`;q('tdH').onclick=()=>{window.__openSet();q('holSet').scrollIntoView({block:'center'})};return}if(window.__goalTd&&window.__goalTd(e))return;const now=Date.now(),D=data(),B=body(now,D.s,D.y,D.o),M=mind(now,D.s,D.m,D.b),t=r=>L(r[0],r[1]);
   const b={train:['💪',L('Training','Trening')],light:['🌿',L('Light training','Lahek trening')],yoga:['🧘',B.aft?L('Stretching','Raztezanje'):L('Gentle yoga','Nežna joga')],done:['✓',L('Enough for today','Za danes dovolj')]}[B.k];
   const m=M.k==='done'?['✓',L('Done for today','Za danes opravljeno')]:M.k==='med'?['🪷',window.__medHist().n(M.id)]:['🌬️',window.__brHist().n(M.id)];
   const card=(id,l,x,r,dn)=>`<${dn?'div':'button'} class="tdC${dn?' dn':''}" id="${id}"><small class="tdL">${l}</small><b>${x[0]} ${x[1]}</b><small class="tdR">${r}</small></${dn?'div':'button'}>`;
@@ -6997,8 +7015,10 @@ const eff=(k,p)=>p>0?G().need(k,0,p):0;
 /* ---- the week ---- */
 const left=(k,t)=>Math.ceil((D.cur.ts+D.cur.k[k].d*DAY-t)/DAY-1e-6),wkStart=()=>{const c=D.cur;return new Date(new Date(c.ts).setHours(0,0,0,0)).setDate(new Date(c.ts).getDate()+7*c.w.n)};
 const reached=(k,p)=>p>=D.cur.k[k].to-.004;
+/* active holiday: hz = when the goal was set, hd = days of holiday already added to its start */
+const hol=()=>{const c=D.cur;if(!c||!window.__hol)return;const n=window.__hol.days(c.hz||c.ts);if(n===(c.hd||0))return;const d=new Date(c.ts);d.setDate(d.getDate()+n-(c.hd||0));c.hz=c.hz||c.ts;c.ts=d.getTime();c.hd=n;save()};
 /* the numbers of a week are fixed when it starts, so the list does not change while you work on it */
-function roll(){const c=D.cur;if(!c)return;const n=Math.max(0,Math.floor((dn(Date.now())-dn(c.ts))/7));
+function roll(){const c=D.cur;if(!c)return;hol();const n=Math.max(0,Math.floor((dn(Date.now())-dn(c.ts))/7));
   if(!c.w||c.w.n!==n){const was=c.w,P=G().now(),Q={},t=c.ts+n*7*DAY;
     for(const k of KS){const g=c.k[k];
       if(!g){if(c.keep&&P[k]>.02)Q[k]=hold(k);continue}
@@ -7037,7 +7057,7 @@ const vName=(k,v)=>k==='str'?T(LN[lvNow()]):k==='chi'?T(YN[v]):k==='prana'?windo
 function go(k){const l=D.cur.w.q[k].len,v=vr(k);document.body.classList.remove('ther','yoga','br','office','med');
   if(k==='str')window.__goalKit.train(l);else if(k==='chi')window.__goalKit.yoga(l,v);else if(k==='prana')window.__brOpen(v,FAST.includes(v)?0:l);else window.__medOpen(v,l)}
 /* ---- where you are ---- */
-function state(){const P=G().now(),c=D.cur,now=Date.now();return KS.filter(k=>c.k[k]).map(k=>{const g=c.k[k],p=P[k],e0=eff(k,g.f),e1=eff(k,g.to),e=eff(k,p),x=Math.max(0,Math.min(1,(now-c.ts)/(g.d*DAY))),W=Math.max(1,(e1-e0)/g.d*7),lag=(e0+(e1-e0)*x-e)/W,dl=left(k,now),hit=reached(k,p)||!!g.hit;
+function state(){hol();const P=G().now(),c=D.cur,now=Date.now();return KS.filter(k=>c.k[k]).map(k=>{const g=c.k[k],p=P[k],e0=eff(k,g.f),e1=eff(k,g.to),e=eff(k,p),x=Math.max(0,Math.min(1,(now-c.ts)/(g.d*DAY))),W=Math.max(1,(e1-e0)/g.d*7),lag=(e0+(e1-e0)*x-e)/W,dl=left(k,now),hit=reached(k,p)||!!g.hit;
     if(hit&&!g.hit){g.hit=now;save()}
     const pl=hit||dl<=0?null:G().plan(k,p,g.to,dl);
     return{k,p,g,dl,hit,fr:hit?1:Math.max(0,Math.min(1,(e-e0)/(e1-e0||1))),over:!hit&&dl<=0,pl,st:hit?'hit':dl<=0?'over':lag>1.5?'far':lag>.6?'late':lag<-.5?'ahead':'ok'}})}
@@ -7100,7 +7120,7 @@ function drawV(){const c=D.cur,x=q('gX'),S=state(),t=today(),N=G().now(),F=Objec
   const wk=Object.keys(t.o).map(k=>{const o=t.o[k],r=[];for(let i=0;i<o.done;i++)r.push('d');for(let i=0;i<o.reg;i++)r.push('');for(let i=0;i<o.pend-o.reg;i++)r.push('o');for(let i=0;i<o.sk;i++)r.push('s');
     return`<div class="gW" data-k="${k}" style="--c:${K[k].c}"><span class="em">${K[k].em}</span><span class="gx"><b>${T(K[k].w)}</b> <small>${L(`${o.done} of ${o.n-o.sk}`,`${o.done} od ${o.n-o.sk}`)} · ${o.len} min${o.keep?` · ${L('to keep it','za ohranjanje')}`:''}</small><span class="p" aria-hidden="true">${r.map(z=>`<i class="${z}"></i>`).join('')}</span>${o.sk?`<button class="lnk" data-un>${L(`Skipped ${o.sk}, bring back`,`Preskočeno: ${o.sk}, vrni`)}</button>${(o.n-o.sk)*o.len<clock(k,keepW(k))?`<small style="display:block">${L('With this little, the meter can slowly fade.','S tako malo vadbe lahko merilnik počasi upada.')}</small>`:''}`:''}</span>${o.pend?`<button class="btn ghost" data-go>${L('Start','Začni')}</button>`:'<b>✓</b>'}</div>`}).join('');
   const H=list().filter(s=>s.ts>=c.first).sort((a,b)=>b.ts-a.ts),mn=Math.round(H.reduce((a,s)=>a+(+s.min||0),0)),opt=Object.values(t.o).some(o=>o.pend>o.reg);
-  x.innerHTML=stageBox(N,F)+(end?`<div class="gSum"><b>${all?`🎉 ${L('Goal reached. Well done!','Cilj je dosežen. Bravo!')}`:L('The time is up','Rok je potekel')}</b><p>${all?L('What is pale above is now yours.','Kar je bilo prej bledo, je zdaj tvoje.'):L(`You covered ${pct} % of the way. All of it stays yours.`,`Do cilja ti je uspelo ${pct} % poti. To ostane tvoje.`)}</p><button class="btn" id="gNew" style="width:100%;margin-top:10px">${L('Set a new goal','Postavi nov cilj')}</button></div>`:'')+
+  x.innerHTML=stageBox(N,F)+(!end&&window.__hol&&window.__hol.on()?`<div class="gOk"><b>🏖️ ${L('Active holiday','Aktivni dopust')}</b>${L('The goal and its date are on pause.','Cilj in njegov rok sta na pavzi.')}</div>`:'')+(end?`<div class="gSum"><b>${all?`🎉 ${L('Goal reached. Well done!','Cilj je dosežen. Bravo!')}`:L('The time is up','Rok je potekel')}</b><p>${all?L('What is pale above is now yours.','Kar je bilo prej bledo, je zdaj tvoje.'):L(`You covered ${pct} % of the way. All of it stays yours.`,`Do cilja ti je uspelo ${pct} % poti. To ostane tvoje.`)}</p><button class="btn" id="gNew" style="width:100%;margin-top:10px">${L('Set a new goal','Postavi nov cilj')}</button></div>`:'')+
   S.map(s=>`<div class="gB" style="--c:${K[s.k].c}"><div class="t"><b>${T(K[s.k].n)}</b><em class="${/far|late|over/.test(s.st)?'bad':'ok'}">${T(ST[s.st])}</em></div><div class="tr"><u style="left:0;width:${pc(s.g.to)}%"></u><i style="width:${pc(s.p)}%"></i><s style="left:${pc(s.g.to)}%"></s></div><small>${L(`Now ${pc(s.p)} %, goal ${pc(s.g.to)} %, start ${pc(s.g.f)} %`,`Zdaj ${pc(s.p)} %, cilj ${pc(s.g.to)} %, začetek ${pc(s.g.f)} %`)}${s.dl>0&&!s.hit?` · ${L('left:','še')} ${dTxt(s.dl)}`:''}</small></div>`).join('')+
   (end||S.length>3?'':`<div class="gAdd"><span>${L('Add a goal for:','Dodaj cilj za:')}</span>${KS.filter(k=>!c.k[k]&&N[k]<.99).map(k=>`<button data-add style="--c:${K[k].c}">+ ${T(K[k].a)}</button>`).join('')}</div>`)+
   (end?'':bad.map(s=>{const m=Math.ceil(least(s.k,s.p,s.g.to)*1.1),b=s.pl?Math.floor(s.pl.best*100)/100:s.p;return`<div class="gBad" data-k="${s.k}">${s.over?L(`The time for ${T(K[s.k].a)} is up.`,`Rok za ${T(K[s.k].a)} je potekel.`):L(`By ${when(Date.now()+s.dl*DAY)} you can reach about ${pc(b)} % for ${T(K[s.k].a)}.`,`Do ${when(Date.now()+s.dl*DAY)} lahko za ${T(K[s.k].a)} prideš do približno ${pc(b)} %.`)}<div><button class="btn" data-xd="${m}">${L('New date:','Nov rok:')} ${when(Date.now()+m*DAY)}</button><button class="btn ghost" data-xt="${b}">${L('Goal','Cilj')} ${pc(b)} %</button></div></div>`}).join('')+
@@ -7160,15 +7180,15 @@ const hm=(m,z)=>(z?String(m/60|0).padStart(2,'0'):m/60|0)+':'+String(m%60).padSt
 const swr=(id,on,t,s)=>`<button class="swr" id="${id}" role="switch" aria-checked="${!!on}"><span>${t}<small>${s}</small></span><i class="sw"></i></button>`;
 /* ---- reminder. The texts of the next 14 days go to the phone in advance; an empty one keeps that day quiet ---- */
 const rs=()=>js(()=>AR.planState(),{on:0,at:1080,next:0,perm:true});
-function days(){const now=Date.now(),g=window.__goalDays(14);if(g)return g;const o={},d=day(now,0);if(all().some(s=>dkey(new Date(s.ts))===dkey(d)))o[dkey(d)]='';return o}
+function days(){const now=Date.now();if(window.__hol&&window.__hol.on()){const o={};for(let i=0;i<14;i++)o[dkey(day(now,i))]='';return o}const g=window.__goalDays(14);if(g)return g;const o={},d=day(now,0);if(all().some(s=>dkey(new Date(s.ts))===dkey(d)))o[dkey(d)]='';return o}
 let pushed='';
 function push(c){if(!AR)return;const s=rs(),d=Object.assign({on:s.on,at:s.at},c);if(!d.on&&!c)return;
-  const x=JSON.stringify({on:d.on,at:d.at,days:d.on?days():{},title:L('Your plan for today','Danes po načrtu'),channel:L('Plan reminder','Opomnik za načrt'),more:L('Open the app and pick something for today.','Odpri aplikacijo in izberi nekaj za danes.')});
+  const x=JSON.stringify({on:d.on,at:d.at,days:d.on?days():{},title:L('Your plan for today','Danes po načrtu'),channel:L('Plan reminder','Opomnik za načrt'),more:window.__hol&&window.__hol.on()?'':L('Open the app and pick something for today.','Odpri aplikacijo in izberi nekaj za danes.')});
   if(x===pushed&&!c)return;pushed=x;AR.planSet(x)}
 function nxt(s){const D=days(),now=Date.now();for(let i=0;i<14;i++){const d=day(now,i),k=dkey(d);d.setHours(s.at/60|0,s.at%60,0,0);if(d.getTime()<=now||D[k]==='')continue;
   return(i===0?L('today','danes'):i===1?L('tomorrow','jutri'):L(['on Sunday','on Monday','on Tuesday','on Wednesday','on Thursday','on Friday','on Saturday'],['v nedeljo','v ponedeljek','v torek','v sredo','v četrtek','v petek','v soboto'])[d.getDay()])+L(' around ',' okoli ')+hm(s.at)}return''}
 function rem(e){if(!e||!AR)return;const s=rs(),bad=s.on&&!s.perm,n=s.on&&!bad?nxt(s):'';e.setAttribute('data-nt','');e.hidden=false;
-  e.innerHTML=`<div class="ofRm${s.on?' on':''}">`+swr('',s.on,'🔔 '+L('Remind me of the plan','Opomni me na načrt'),!s.on?L('A notification on your phone at the time you choose','Obvestilo na telefon ob uri, ki jo izbereš'):bad?L('Notifications are turned off on your phone','Obvestila so na telefonu izklopljena'):n?L('Next: ','Naslednji: ')+n:'')+
+  e.innerHTML=`<div class="ofRm${s.on?' on':''}">`+swr('',s.on,'🔔 '+L('Remind me of the plan','Opomni me na načrt'),!s.on?L('A notification on your phone at the time you choose','Obvestilo na telefon ob uri, ki jo izbereš'):bad?L('Notifications are turned off on your phone','Obvestila so na telefonu izklopljena'):n?L('Next: ','Naslednji: ')+n:window.__hol&&window.__hol.on()?L('Quiet during your active holiday','Med aktivnim dopustom je tiho'):'')+
   (bad?`<p class="rmBad">${L('Allow notifications for this app, otherwise the reminder cannot reach you.','Dovoli obvestila za to aplikacijo, sicer te opomnik ne more doseči.')}</p><button class="btn sm" data-fix>${L('Open phone settings','Odpri nastavitve telefona')}</button>`:'')+
   (s.on?`<div class="rmT" style="margin-top:8px"><span>${L('Time','Ura')}</span><input type="time" value="${hm(s.at,1)}" aria-label="${L('Time of the reminder','Ura opomnika')}"></div><p class="small mut" style="margin:8px 0 0">${window.__goalOn()?L('Quiet on rest days and once the plan for the day is done.','Na dan počitka in po opravljenem načrtu za ta dan je tiho.'):L('Without a goal it simply invites you to a session. Quiet if you have already done one that day.','Brez cilja te samo povabi k vadbi. Če je ta dan ena že za tabo, je tiho.')} ${L('It can come a few minutes late.','Pride lahko nekaj minut pozneje.')}</p>`:'')+'</div>';
   e.querySelector('.swr').onclick=()=>{const on=s.on?0:1;push({on});if(on&&!rs().perm)AR.ask();drawR()};
@@ -7215,7 +7235,7 @@ if(AB){window.__bkNudge=nudge;
 /* ---- when: a few seconds after something was saved, never in the middle of a session, and always when the app leaves the screen ---- */
 let tm=0;const sync=()=>{clearTimeout(tm);tm=0;try{push()}catch(e){console.error(e)}try{store()}catch(e){console.error(e)}};
 const soon=()=>{clearTimeout(tm);tm=setTimeout(()=>busy()?soon():sync(),4000)};
-{const o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){o.call(this,k,v);if(/^kbc(Hist|Yoga|Ther|Breath|Med|Off|Goal|Lang)?$/.test(k))soon()}}
+{const o=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){o.call(this,k,v);if(/^kbc(Hist|Yoga|Ther|Breath|Med|Off|Goal|Lang|Hol)?$/.test(k))soon()}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)sync();else{soon();if(!busy()){drawR();drawB()}}});
 (window.__relang=window.__relang||[]).push(()=>{drawR();drawB();soon()});
 drawR();drawB();nudge();soon();window.__autoT={sync,days,nxt,mark,bs,rs};
@@ -7270,12 +7290,14 @@ function ideas(d,g){const A=d.A,o=[],add=(i,e,s)=>o.push([i,e,s]),care=window.__
       const nx=O.map(s=>s.k).filter(k=>W[k]&&W[k].reg>0).sort((a,b)=>W[b].reg-W[a].reg)[0],r=nx?rest(nx):'';add('*ok','The goal is on track, keep going.'+r,'Cilj gre po načrtu, kar tako naprej.'+r);return o}
     /* finished since the start of last week: say it once, later the general ideas follow */
     const c=window.__goalT.D.cur,when=Math.max(...g.S.map(s=>s.g.hit||c.ts+s.g.d*DAY));if(when>=d.w){g.S.every(s=>s.hit)?add('*hit','The goal is reached, well done! If you like, set a new one.','Cilj je dosežen, bravo! Če želiš, si postavi novega.'):add('*over','The time for your goal is up. If you like, set a new one.','Rok za cilj je potekel. Če želiš, si postavi novega.');return o}}
+  const hd=window.__hol&&window.__hol.hit(d.w,d.end);
+  if(!d.n&&hd){add('*hol','Welcome back. Everything waited for you where you left it.','Lepo, da si nazaj. Vse te je počakalo tam, kjer je bilo.');return o}
   if(!d.n){add('*ease','Start easy: one short training or 10 minutes of yoga is plenty.','Začni na lahko: en kratek trening ali 10 minut joge je dovolj.');return o}
   if(d.tr>5)add('*rest','The body also gets stronger at rest. Take at least one day off from training this week.','Telo se krepi tudi med počitkom. Ta teden si vzemi vsaj en dan brez treninga.');
   const hurt=num(A,'ther')>0||care.length>1;
   if(num(A,'train')>1&&!num(A,'yoga'))add('yoga','Perhaps add 15 minutes of yoga this week, to stretch what has been working.','Ta teden lahko dodaš 15 minut joge, da raztegneš, kar je delalo.');
   if(!hurt&&window.__wkKit.bal()){const k=d.low.find(k=>!(SORE[k]||[]).some(c=>care.includes(c)));if(k)add('area',`The next training could have a little more for your ${AR[k][0]}.`,`Naslednji trening ima lahko malo več vaj za ${AR[k][2]}.`)}
-  if(d.avg&&d.min<.6*d.avg)add('more','The week was shorter than usual. One short session more and the rhythm is back.','Teden je bil krajši kot običajno. Ena kratka vadba več in ritem je spet tu.');
+  if(!hd&&d.avg&&d.min<.6*d.avg)add('more','The week was shorter than usual. One short session more and the rhythm is back.','Teden je bil krajši kot običajno. Ena kratka vadba več in ritem je spet tu.');
   if(!hurt&&!num(A,'train')&&num(A,'yoga'))add('train','Yoga goes well with one short strength training.','K jogi se lepo poda en kratek trening za moč.');
   if(!num(A,'br')&&!num(A,'med'))add('mind','For the mind: 5 minutes of breathing or meditation, for example in the evening.','Za um: 5 minut dihanja ali meditacije, na primer zvečer.');
   add('*good','A good rhythm. Keep going like this.','Dober ritem. Kar tako naprej.');return o}
@@ -7285,7 +7307,7 @@ const list=a=>a.join(', ');
 function body(d,now){const g=goal(d,now),K=KN(),n=d.n,i=now?idea(d,g):null;
   const ST={hit:['reached ✓','doseženo ✓'],over:['time is up','rok je potekel'],far:['behind','zadaj'],late:['a little behind','malo zadaj'],ahead:['ahead of plan','pred načrtom'],ok:['on track','na poti']};
   const lack=d.miss.map(k=>T(SN[k])).concat(d.low.map(k=>T(AR[k])));
-  return{i,g,h:(n?`<div class="hxSt"><div><b>${n}</b><small>${L(n===1?'session':'sessions',plS(n,['vadba','vadbi','vadbe','vadb']))}</small></div><div><b>${d.min}</b><small>${L(d.min===1?'minute':'minutes',plS(d.min,['minuta','minuti','minute','minut']))}</small></div><div><b>${d.days}</b><small>${L(d.days===1?'active day':'active days',plS(d.days,['aktiven dan','aktivna dneva','aktivni dnevi','aktivnih dni']))}</small></div></div>`:`<p>${L('No sessions last week. That’s fine, a new week is a new start.','Prejšnji teden ni bilo vadb. Nič hudega, nov teden je nov začetek.')}</p>`)
+  return{i,g,h:(n?`<div class="hxSt"><div><b>${n}</b><small>${L(n===1?'session':'sessions',plS(n,['vadba','vadbi','vadbe','vadb']))}</small></div><div><b>${d.min}</b><small>${L(d.min===1?'minute':'minutes',plS(d.min,['minuta','minuti','minute','minut']))}</small></div><div><b>${d.days}</b><small>${L(d.days===1?'active day':'active days',plS(d.days,['aktiven dan','aktivna dneva','aktivni dnevi','aktivnih dni']))}</small></div></div>`:window.__hol&&window.__hol.hit(d.w,d.end)?`<p>🏖️ ${L('Active holiday, everything was on pause.','Aktivni dopust, vse je bilo na pavzi.')}</p>`:`<p>${L('No sessions last week. That’s fine, a new week is a new start.','Prejšnji teden ni bilo vadb. Nič hudega, nov teden je nov začetek.')}</p>`)
    +(d.top.length?`<p><small>${L('Most trained','Največ so delali')}</small><b>${list(d.top.map(k=>T(AR[k])))}</b></p>`:'')
    +(n&&lack.length?`<p><small>${L('Little or none','Malo ali nič')}</small>${list(lack)}</p>`:'')
    +(g?g.R.map(r=>`<div class="wkG" style="--c:${K[r.k].c}"><div class="t"><b>${T(K[r.k].n)}</b><span>${L(`${pc(r.p)} %, goal ${pc(r.to)} %`,`${pc(r.p)} %, cilj ${pc(r.to)} %`)}</span></div><div class="tr"><i style="width:${pc(r.p)}%"></i><s style="left:${pc(r.to)}%"></s></div><small>${(g.nw?[]:[(now?L('last week ','prejšnji teden '):L('that week ','v tem tednu '))+(r.d>0?'+':r.d<0?'−':'')+Math.abs(r.d)+' %']).concat(r.s?[T(ST[r.s.st])]:[],r.s&&!r.s.hit&&r.s.dl>0?[L('left: ','še ')+dTxt(r.s.dl)]:[]).join(' · ')}</small></div>`).join(''):'')
@@ -7306,7 +7328,7 @@ function show(cold){if(Z.off||!W.hidden||q('vStart').hidden||other())return;cons
   try{if((JSON.parse(localStorage.getItem('kbcRun')||'{}').seq||[]).length)return}catch(e){}
   const w=mon(Date.now(),-1);if(Z.seen>=id(w))return;const d=data(w);
   /* nothing for a new user, and silence after four empty weeks */
-  if(!d.n&&!d.act.length)return;
+  if(!d.n&&!d.act.length)return;if(!d.n&&window.__hol&&window.__hol.hit(d.w,d.end))return;
   cur={w};draw();W.hidden=false;if(O)O.hidden=true}
 const safe=c=>{try{show(c)}catch(e){W.hidden=true;console.error(e)}};
 document.addEventListener('DOMContentLoaded',()=>safe(true));document.addEventListener('visibilitychange',()=>{if(!document.hidden)safe(false)});
@@ -7354,6 +7376,15 @@ let to='';try{to=sessionStorage.getItem('kbcGuestTo')||'';sessionStorage.removeI
 try{history.scrollRestoration='manual'}catch(e){}
 addEventListener('load',()=>setTimeout(()=>{if(HOME[to])window[HOME[to]]();window.scrollTo(0,0)},0));
 })();
+</script>
+<script id="holUiJs">/* ---------- the switch of the active holiday in Settings, see holJs ---------- */
+(function(){const S=document.getElementById('holSet'),H=window.__hol,L=(e,s)=>window.__lang==='sl'?s:e;if(!S||!H)return;
+const sw=()=>{const on=H.on(),d=on?new Date(H.from()).toLocaleDateString(L('en-GB','sl-SI'),{day:'numeric',month:'numeric'}):'';
+  S.innerHTML=`<span>🏖️ ${L('Active holiday','Aktivni dopust')}<small>${on?L(`Since ${d}. Everything is on pause, nothing fades. Turn it off when you are back.`,`Od ${d} je vse na pavzi in nič ne pada. Ko se vrneš, ga izklopi.`):L('Skiing, cycling, the sea: active without the app. Everything is on pause and nothing fades.','Smučanje, kolesarjenje, morje: aktivno, a brez aplikacije. Vse gre na pavzo in nič ne pada.')}</small></span><i class="sw"></i>`;S.setAttribute('aria-checked',on)};
+/* the reminder of office breaks goes off with the holiday and comes back after it, only if it was on (kbcHolRm) */
+const rm=()=>{const R=window.__offRm;if(!R)return;try{if(H.on()){if(+R.get().on){R.on(0);localStorage.setItem('kbcHolRm','1')}}else if(localStorage.getItem('kbcHolRm')){localStorage.removeItem('kbcHolRm');R.on(1)}}catch(e){console.error(e)}};
+S.onclick=()=>{H.set(!H.on());rm();sw();if(window.__planRm)window.__planRm(document.getElementById('setRm'));for(const f of['__goalBtn','__goalMe','__wkLine','__tdDraw','__meBtn'])try{if(window[f])window[f]()}catch(e){console.error(e)}};
+sw();(window.__relang=window.__relang||[]).push(sw)})();
 </script>
 <script id="gdJs">/* ---------- guide through the app, about two minutes, with voice. Made by guide-patch/patch_guide.py.
    The screens are the app itself: this page once more in a frame (demo.js) with made-up data, so they are always up to date. Only the greeting, the character and the end are drawn here, the character from window.__heroKit.

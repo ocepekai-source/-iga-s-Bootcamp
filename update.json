@@ -1,25 +1,25 @@
 {
- "code": 88,
- "name": "3.67",
+ "code": 89,
+ "name": "3.68",
  "apk": "ZigasBootcamp.apk",
- "size": 86463019,
- "sha256": "283a9a24d19535112fcb2f7755472333c3311eb7dbbbce6d8a8029912777886b",
+ "size": 86465233,
+ "sha256": "fde6f054c4d35158f7eae5f538d361079e476304eecab67bd3766d9f800ff181",
  "notes": {
-  "en": "New: a small \"Guest\" button on the start screen and in every section. Somebody else can train, or you can just look around, and nothing counts: your points, history, goal and avatar stay as they are.",
-  "sl": "Novo: majhen gumb »Gost« na začetnem zaslonu in v vsakem sklopu. Vadi lahko nekdo drug ali pa si aplikacijo samo ogledaš, nič se ne šteje: tvoje točke, zgodovina, cilj in avatar ostanejo, kot so."
+  "en": "New in Settings: Active holiday. Skiing, cycling or a week by the sea: turn it on and everything is on pause, nothing fades. Turn it off when you are back and it all goes on from where it stopped.",
+  "sl": "Novo v Nastavitvah: Aktivni dopust. Smučanje, kolesarjenje ali teden na morju: vklopi ga in vse gre na pavzo, nič ne pada. Ko se vrneš, ga izklopi in vse gre naprej od tam, kjer se je ustavilo."
  },
  "patches": {
+  "88": {
+   "file": "patches/88-89.bin",
+   "size": 814944
+  },
   "87": {
-   "file": "patches/87-88.bin",
-   "size": 813142
+   "file": "patches/87-89.bin",
+   "size": 815582
   },
   "86": {
-   "file": "patches/86-88.bin",
-   "size": 814243
-  },
-  "85": {
-   "file": "patches/85-88.bin",
-   "size": 814399
+   "file": "patches/86-89.bin",
+   "size": 816416
   }
  }
 }
