@@ -1,0 +1,25 @@
+{
+ "code": 114,
+ "name": "3.48-beta46",
+ "apk": "BootCamp-Beta.apk",
+ "size": 86458203,
+ "sha256": "0a63637169918b980c203eb648bd682baad3e8ba4d60ef562583500ed0afa52e",
+ "notes": {
+  "en": "Therapy moves are now slow and smooth, and the counting follows them. Before, a session hurried every repetition into 3 seconds. Holds count only once you are in position, so sessions take a little longer. Woman or man is now the first choice in Settings.",
+  "sl": "Vaje v Terapiji so zdaj počasne in tekoče, štetje pa jim sledi. Prej je vadba vsako ponovitev stisnila v 3 sekunde. Zadržek se šteje šele, ko si v položaju, zato vadbe trajajo malo dlje. Izbira ženska ali moški je zdaj prva v Nastavitvah."
+ },
+ "patches": {
+  "111": {
+   "file": "patches/111-114.bin",
+   "size": 817648
+  },
+  "112": {
+   "file": "patches/112-114.bin",
+   "size": 816905
+  },
+  "113": {
+   "file": "patches/113-114.bin",
+   "size": 816379
+  }
+ }
+}
