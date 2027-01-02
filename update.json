@@ -1,25 +1,25 @@
 {
- "code": 89,
- "name": "3.68",
+ "code": 90,
+ "name": "3.69",
  "apk": "ZigasBootcamp.apk",
- "size": 86465233,
- "sha256": "fde6f054c4d35158f7eae5f538d361079e476304eecab67bd3766d9f800ff181",
+ "size": 86466793,
+ "sha256": "847f2f827fe569ae7d7d459df3225689e63d0d80574ed9f7f8fb5a8b4e1e599a",
  "notes": {
-  "en": "New in Settings: Active holiday. Skiing, cycling or a week by the sea: turn it on and everything is on pause, nothing fades. Turn it off when you are back and it all goes on from where it stopped.",
-  "sl": "Novo v Nastavitvah: Aktivni dopust. Smučanje, kolesarjenje ali teden na morju: vklopi ga in vse gre na pavzo, nič ne pada. Ko se vrneš, ga izklopi in vse gre naprej od tam, kjer se je ustavilo."
+  "en": "Therapy moves are now slow and smooth, and the counting follows them. Before, a session hurried every repetition into 3 seconds. Holds count only once you are in position, so sessions take a little longer. Woman or man is now the first choice in Settings.",
+  "sl": "Vaje v Terapiji so zdaj počasne in tekoče, štetje pa jim sledi. Prej je vadba vsako ponovitev stisnila v 3 sekunde. Zadržek se šteje šele, ko si v položaju, zato vadbe trajajo malo dlje. Izbira ženska ali moški je zdaj prva v Nastavitvah."
  },
  "patches": {
-  "88": {
-   "file": "patches/88-89.bin",
-   "size": 814944
-  },
   "87": {
-   "file": "patches/87-89.bin",
-   "size": 815582
+   "file": "patches/87-90.bin",
+   "size": 817365
   },
-  "86": {
-   "file": "patches/86-89.bin",
-   "size": 816416
+  "88": {
+   "file": "patches/88-90.bin",
+   "size": 816735
+  },
+  "89": {
+   "file": "patches/89-90.bin",
+   "size": 816240
   }
  }
 }
